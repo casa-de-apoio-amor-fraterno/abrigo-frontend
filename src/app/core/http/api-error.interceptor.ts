@@ -20,6 +20,11 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
       // localStorage, nunca se ele ainda era válido, então o app ficava
       // preso mandando pra sempre um token morto em cada requisição, sem
       // nunca devolver a pessoa pro login.
+      if (error.status === 403 && error.error?.detail === 'Troca de senha obrigatória') {
+        authService.exigirTrocaDeSenha();
+        void router.navigate(['/trocar-senha']);
+      }
+
       if (error.status === 401 && !req.url.endsWith('/auth/login')) {
         authService.logout();
         void router.navigate(['/login']);

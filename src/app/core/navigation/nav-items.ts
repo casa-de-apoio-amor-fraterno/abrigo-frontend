@@ -2,6 +2,8 @@ export interface NavItem {
   rota: string;
   rotulo: string;
   icone: string;
+  /** Se informado, o item só aparece para esses perfis. */
+  perfis?: string[];
 }
 
 // Ordem por uso real (decisão do time, 2026-09-26): mais usados primeiro.
@@ -15,7 +17,8 @@ export const NAV_ITEMS: NavItem[] = [
   { rota: '/voluntarios', rotulo: 'Voluntários', icone: 'volunteer_activism' },
   { rota: '/materiais', rotulo: 'Materiais', icone: 'category' },
   { rota: '/solicitacoes-cadastro', rotulo: 'Cadastros de pacientes', icone: 'how_to_reg' },
-  { rota: '/relatorios', rotulo: 'Relatórios', icone: 'summarize' }
+  { rota: '/relatorios', rotulo: 'Relatórios', icone: 'summarize' },
+  { rota: '/usuarios', rotulo: 'Usuários', icone: 'manage_accounts', perfis: ['Administrador'] }
 ];
 
 /** Itens visíveis diretamente na barra inferior do mobile; o restante fica em "Mais". */

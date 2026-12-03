@@ -12,6 +12,8 @@ export interface Sessao {
   token: string;
   perfil: string;
   usuario_id: number;
+  /** True => a API só libera `/auth/alterar-senha` até a senha ser trocada. */
+  trocar_senha: boolean;
 }
 
 export interface LoginPayload {
@@ -37,6 +39,37 @@ export class AuthService {
         localStorage.setItem(CHAVE_SESSAO, JSON.stringify(sessao));
       })
     );
+  }
+
+  /** Troca a própria senha; ao concluir, libera o uso do sistema. */
+  alterarSenha(senhaAtual: string, novaSenha: string): Observable<void> {
+    return this.http
+      .post<void>(`${this.resource}/alterar-senha`, { senha_atual: senhaAtual, nova_senha: novaSenha })
+      .pipe(tap(() => this.marcarSenhaTrocada()));
+  }
+
+  precisaTrocarSenha(): boolean {
+    return this.sessao()?.trocar_senha === true;
+  }
+
+  /** Chamado quando a API responde 403 "Troca de senha obrigatória" (sessão
+   * antiga, sem a flag no localStorage). */
+  exigirTrocaDeSenha(): void {
+    this.atualizarSessao({ trocar_senha: true });
+  }
+
+  private marcarSenhaTrocada(): void {
+    this.atualizarSessao({ trocar_senha: false });
+  }
+
+  private atualizarSessao(parcial: Partial<Sessao>): void {
+    const atual = this.sessao();
+    if (!atual) {
+      return;
+    }
+    const nova = { ...atual, ...parcial };
+    this.sessao.set(nova);
+    localStorage.setItem(CHAVE_SESSAO, JSON.stringify(nova));
   }
 
   logout(): void {

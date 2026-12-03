@@ -1,11 +1,18 @@
 import { Routes } from '@angular/router';
 
-import { authGuard } from './core/auth/auth.guard';
+import { authGuard, trocaSenhaGuard } from './core/auth/auth.guard';
+import { perfilGuard } from './core/auth/perfil.guard';
 
 export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./core/auth/login/login.page').then((m) => m.LoginPage)
+  },
+  {
+    path: 'trocar-senha',
+    canActivate: [trocaSenhaGuard],
+    loadComponent: () =>
+      import('./core/auth/trocar-senha/trocar-senha.page').then((m) => m.TrocarSenhaPage)
   },
   {
     // Público, sem authGuard — é assim que o paciente se auto-cadastra
@@ -58,6 +65,29 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/pessoas/cadastro/pessoa-cadastro-dialog.page').then(
                 (m) => m.PessoaCadastroDialogPage
+              )
+          }
+        ]
+      },
+      {
+        path: 'usuarios',
+        canActivate: [perfilGuard],
+        data: { perfis: ['Administrador'] },
+        loadComponent: () =>
+          import('./features/usuarios/consulta/usuario-consulta.page').then((m) => m.UsuarioConsultaPage),
+        children: [
+          {
+            path: 'novo',
+            loadComponent: () =>
+              import('./features/usuarios/cadastro/usuario-cadastro-dialog.page').then(
+                (m) => m.UsuarioCadastroDialogPage
+              )
+          },
+          {
+            path: ':id/editar',
+            loadComponent: () =>
+              import('./features/usuarios/cadastro/usuario-cadastro-dialog.page').then(
+                (m) => m.UsuarioCadastroDialogPage
               )
           }
         ]

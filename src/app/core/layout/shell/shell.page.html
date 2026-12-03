@@ -55,7 +55,7 @@
   <mat-sidenav-container class="shell__body">
     <mat-sidenav class="shell__sidenav" mode="side" opened>
       <nav class="shell__nav">
-        @for (item of navItems; track item.rota) {
+        @for (item of navItems(); track item.rota) {
           <a [routerLink]="item.rota" routerLinkActive="shell__nav-item--ativo" class="shell__nav-item">
             <mat-icon>{{ item.icone }}</mat-icon>
             <span class="shell__nav-item-label">{{ item.rotulo }}</span>
@@ -72,7 +72,7 @@
       </main>
 
       <nav class="shell__bottom-nav">
-        @for (item of navItensPrincipais; track item.rota) {
+        @for (item of navItensPrincipais(); track item.rota) {
           <a [routerLink]="item.rota" routerLinkActive="shell__bottom-item--ativo" class="shell__bottom-item">
             <mat-icon>{{ item.icone }}</mat-icon>
             <span>{{ item.rotulo }}</span>
@@ -88,7 +88,7 @@
           <span>Mais</span>
         </button>
         <mat-menu #menuMais="matMenu" xPosition="before">
-          @for (item of navItensSecundarios; track item.rota) {
+          @for (item of navItensSecundarios(); track item.rota) {
             <a mat-menu-item [routerLink]="item.rota">
               <mat-icon>{{ item.icone }}</mat-icon>
               <span>{{ item.rotulo }}</span>

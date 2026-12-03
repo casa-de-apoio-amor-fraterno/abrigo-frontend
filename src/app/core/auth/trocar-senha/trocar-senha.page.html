@@ -1,0 +1,49 @@
+<div class="troca">
+  <form class="troca__card" [formGroup]="form" (ngSubmit)="salvar()">
+    <img class="troca__logo" src="logo-casa-de-apoio.png" alt="Casa de Apoio Amor Fraterno" />
+    <h2>{{ obrigatoria ? 'Crie uma nova senha' : 'Alterar senha' }}</h2>
+    @if (obrigatoria) {
+      <p class="troca__aviso">
+        Olá, {{ sessao()?.nome }}. Por segurança, você precisa trocar a senha antes de usar o sistema.
+      </p>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Senha atual</mat-label>
+      <input matInput type="password" formControlName="senhaAtual" autocomplete="current-password" />
+      @if (form.controls.senhaAtual.touched && form.controls.senhaAtual.invalid) {
+        <mat-error>Informe a senha atual</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nova senha</mat-label>
+      <input matInput type="password" formControlName="novaSenha" autocomplete="new-password" />
+      <mat-hint>Mínimo de 8 caracteres, com letras e números.</mat-hint>
+      @if (form.controls.novaSenha.touched && form.controls.novaSenha.invalid) {
+        <mat-error>{{ form.controls.novaSenha.errors?.['senhaForte'] ?? 'Informe a nova senha' }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Confirme a nova senha</mat-label>
+      <input matInput type="password" formControlName="confirmacao" autocomplete="new-password" />
+      @if (form.controls.confirmacao.touched && form.hasError('diferentes')) {
+        <mat-error>As senhas não conferem</mat-error>
+      }
+    </mat-form-field>
+
+    @if (erro()) {
+      <p class="troca__erro">{{ erro() }}</p>
+    }
+
+    <button mat-flat-button type="submit" [disabled]="salvando()">
+      @if (salvando()) {
+        <mat-spinner diameter="20" />
+      } @else {
+        Salvar nova senha
+      }
+    </button>
+    <button mat-button type="button" (click)="sair()">Sair</button>
+  </form>
+</div>

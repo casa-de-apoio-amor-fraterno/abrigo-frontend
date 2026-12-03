@@ -1,0 +1,70 @@
+<app-pagina-consulta
+  titulo="Usuários"
+  subtitulo="Quem acessa o sistema: perfis, situação e redefinição de senha."
+  [carregando]="carregando()"
+  [erro]="erro()"
+  [vazio]="itensFiltrados().length === 0"
+  mensagemVazio="Nenhum usuário encontrado."
+  [paginado]="false"
+  [total]="itensFiltrados().length"
+  rotuloItem="usuário(s)"
+>
+  <ng-container acoes>
+    <a mat-flat-button routerLink="/usuarios/novo" class="consulta__nova-btn">
+      <mat-icon>add</mat-icon>
+      Novo usuário
+    </a>
+  </ng-container>
+
+  <ng-container filtros>
+    <input
+      type="search"
+      placeholder="Buscar por nome ou login..."
+      [value]="termoBusca()"
+      (input)="termoBusca.set($any($event.target).value)"
+    />
+  </ng-container>
+
+  <table class="consulta__tabela">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Login</th>
+        <th>Perfil</th>
+        <th>Situação</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (usuario of itensFiltrados(); track usuario.id) {
+        <tr [class.consulta__linha--inativa]="!usuario.ativo">
+          <td class="consulta__coluna-principal">{{ usuario.nome }}</td>
+          <td>{{ usuario.login }}</td>
+          <td>{{ usuario.perfil }}</td>
+          <td>
+            <span class="consulta__badge" [class.consulta__badge--neutro]="!usuario.ativo">
+              {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
+            </span>
+            @if (usuario.trocarSenha) {
+              <span class="consulta__badge consulta__badge--neutro" title="Precisa trocar a senha no próximo login">
+                Troca de senha pendente
+              </span>
+            }
+          </td>
+          <td class="consulta__coluna-acao">
+            <a
+              mat-icon-button
+              [routerLink]="['/usuarios', usuario.id, 'editar']"
+              class="consulta__botao-editar"
+              aria-label="Editar usuário"
+            >
+              <mat-icon>edit</mat-icon>
+            </a>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</app-pagina-consulta>
+
+<router-outlet></router-outlet>

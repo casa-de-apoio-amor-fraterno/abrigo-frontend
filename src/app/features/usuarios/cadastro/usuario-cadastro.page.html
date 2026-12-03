@@ -1,0 +1,64 @@
+<form class="cadastro-form-shell" [formGroup]="form" (ngSubmit)="salvar()">
+  <app-cadastro-dialog-shell
+    [titulo]="modoEdicao ? 'Editar usuário' : 'Novo usuário'"
+    subtitulo="Acesso ao sistema do Abrigo."
+    [carregando]="carregando()"
+  >
+    <div class="cadastro__grade">
+      <mat-form-field appearance="outline" class="cadastro__campo cadastro__campo--largo">
+        <mat-label>Login</mat-label>
+        <input matInput formControlName="login" autocomplete="off" />
+        @if (form.controls.login.touched && form.controls.login.invalid) {
+          <mat-error>Informe o login (mínimo 3 caracteres)</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="cadastro__campo cadastro__campo--largo">
+        <mat-label>Nome</mat-label>
+        <input matInput formControlName="nome" />
+        @if (form.controls.nome.touched && form.controls.nome.invalid) {
+          <mat-error>Informe o nome</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="cadastro__campo cadastro__campo--largo">
+        <mat-label>Perfil</mat-label>
+        <mat-select formControlName="perfil">
+          @for (perfil of perfis; track perfil) {
+            <mat-option [value]="perfil">{{ perfil }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="cadastro__campo cadastro__campo--largo">
+        <mat-label>{{ modoEdicao ? 'Nova senha provisória (opcional)' : 'Senha inicial' }}</mat-label>
+        <input matInput type="text" formControlName="senha" autocomplete="off" />
+        <mat-hint>Mínimo de 8 caracteres, com letras e números. O usuário troca no primeiro login.</mat-hint>
+        @if (form.controls.senha.touched && form.controls.senha.invalid) {
+          <mat-error>{{ form.controls.senha.errors?.['senhaForte'] ?? 'Informe a senha inicial' }}</mat-error>
+        }
+      </mat-form-field>
+
+      @if (modoEdicao) {
+        <mat-slide-toggle formControlName="ativo">Usuário ativo</mat-slide-toggle>
+      }
+    </div>
+
+    @if (sucesso()) {
+      <p class="cadastro__aviso">{{ sucesso() }}</p>
+    }
+    @if (erro()) {
+      <p class="cadastro__erro">{{ erro() }}</p>
+    }
+
+    <ng-container acoes>
+      <app-cadastro-acoes voltarPara="/usuarios" [salvando]="salvando()">
+        @if (modoEdicao) {
+          <button extra mat-button type="button" [disabled]="redefinindo()" (click)="redefinirSenha()">
+            Redefinir senha
+          </button>
+        }
+      </app-cadastro-acoes>
+    </ng-container>
+  </app-cadastro-dialog-shell>
+</form>
