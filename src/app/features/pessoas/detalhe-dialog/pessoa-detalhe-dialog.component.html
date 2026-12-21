@@ -37,10 +37,6 @@
           <dd>{{ p.profissao || '—' }}</dd>
         </div>
         <div class="pessoa-detalhe__campo">
-          <dt>Cartão SUS</dt>
-          <dd>{{ p.cartao_sus || '—' }}</dd>
-        </div>
-        <div class="pessoa-detalhe__campo">
           <dt>Hospital vinculado</dt>
           <dd>{{ p.id_hospital ? (nomeHospital() ?? '…') : '—' }}</dd>
         </div>

@@ -25,7 +25,7 @@ export interface PessoaDetalheDialogData {
   aoEditar?: () => void;
 }
 
-/** Popup de consulta rápida de uma pessoa — profissão, cartão SUS,
+/** Popup de consulta rápida de uma pessoa — profissão,
  * endereço, ponto de referência, hospital vinculado, naturalidade
  * (município/estado), observação e data de cadastro, além do que já
  * existia (CPF, telefone, nascimento, foto), com o status em destaque como

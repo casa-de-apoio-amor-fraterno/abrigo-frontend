@@ -7,15 +7,22 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-import { PessoaService } from '../pessoa.service';
+import { ConsultaPessoasQuery, PessoaService } from '../pessoa.service';
 import { PessoaResumo } from '../pessoa.model';
 import { mascararCpf } from '../../../shared/util/cpf';
 import { exportarCsv } from '../../../shared/util/csv';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
+import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
 import { PessoaDetalheDialogComponent } from '../detalhe-dialog/pessoa-detalhe-dialog.component';
 import { escutarRefrescoDaLista } from '../../../shared/ui/cadastro-dialog-host/lista-refresh.service';
 
 const ITENS_POR_PAGINA = 20;
+
+const OPCOES_FILTRO: OpcaoFiltroPill[] = [
+  { valor: '', rotulo: 'Todas' },
+  { valor: 'emprestimo', rotulo: 'Com empréstimo em aberto' },
+  { valor: 'sem-contato', rotulo: 'Sem contato' }
+];
 
 @Component({
   selector: 'app-pessoa-consulta-page',
@@ -27,9 +34,11 @@ const ITENS_POR_PAGINA = 20;
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
-    PaginaConsultaComponent
+    PaginaConsultaComponent,
+    FiltroPillsComponent
   ],
-  templateUrl: './pessoa-consulta.page.html'
+  templateUrl: './pessoa-consulta.page.html',
+  styleUrl: './pessoa-consulta.page.scss'
 })
 export class PessoaConsultaPage {
   protected readonly mascararCpf = mascararCpf;
@@ -39,6 +48,12 @@ export class PessoaConsultaPage {
   private readonly dialog = inject(MatDialog);
 
   protected readonly termoBusca = signal(this.route.snapshot.queryParamMap.get('q') ?? '');
+  protected readonly opcoesFiltro = OPCOES_FILTRO;
+  protected readonly filtro = signal('');
+  protected readonly cadastroInicio = signal('');
+  protected readonly cadastroFim = signal('');
+  /** Ids das pessoas com o detalhe dos empréstimos aberto. */
+  protected readonly expandidas = signal<ReadonlySet<number>>(new Set());
   protected readonly carregando = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly itens = signal<PessoaResumo[]>([]);
@@ -51,6 +66,31 @@ export class PessoaConsultaPage {
   constructor() {
     this.consultar();
     escutarRefrescoDaLista('/pessoas', () => this.consultar());
+  }
+
+  protected alternar(pessoa: PessoaResumo): void {
+    this.expandidas.update((atuais) => {
+      const novas = new Set(atuais);
+      if (!novas.delete(pessoa.id)) {
+        novas.add(pessoa.id);
+      }
+      return novas;
+    });
+  }
+
+  protected vencidos(pessoa: PessoaResumo): number {
+    return pessoa.emprestimos_abertos.filter((e) => e.vencido).length;
+  }
+
+  protected resumoEmprestimos(pessoa: PessoaResumo): string {
+    const abertos = `${pessoa.emprestimos_abertos.length} em aberto`;
+    const vencidos = this.vencidos(pessoa);
+    return vencidos === 0 ? abertos : `${abertos}, ${vencidos} vencido${vencidos > 1 ? 's' : ''}`;
+  }
+
+  protected filtrar(valor: string): void {
+    this.filtro.set(valor);
+    this.buscar();
   }
 
   protected visualizar(pessoa: PessoaResumo): void {
@@ -66,19 +106,20 @@ export class PessoaConsultaPage {
   protected exportarCsv(): void {
     this.exportando.set(true);
     this.pessoaService
-      .listar({ busca: this.termoBusca().trim() || undefined, take: 5000 })
+      .listar({ ...this.filtros(), take: 5000 })
       .subscribe({
         next: (resultado) => {
           exportarCsv(
             'pessoas.csv',
-            ['Nome', 'CPF', 'Telefone', 'Data de nascimento'],
+            ['Nome', 'CPF', 'Telefone', 'Data de nascimento', 'Empréstimos em aberto'],
             // CPF mascarado — mesma regra de minimização da tela de consulta
             // (LGPD), o CSV é mais fácil de compartilhar/perder que a tela.
             resultado.items.map((p) => [
               p.nome,
               p.cpf ? mascararCpf(p.cpf) : null,
               p.telefone_principal,
-              p.data_nascimento
+              p.data_nascimento,
+              p.emprestimos_abertos.length
             ])
           );
           this.exportando.set(false);
@@ -108,13 +149,23 @@ export class PessoaConsultaPage {
     this.consultar();
   }
 
+  private filtros(): ConsultaPessoasQuery {
+    return {
+      busca: this.termoBusca().trim() || undefined,
+      cadastroInicio: this.cadastroInicio() || undefined,
+      cadastroFim: this.cadastroFim() || undefined,
+      comEmprestimoAberto: this.filtro() === 'emprestimo',
+      semContato: this.filtro() === 'sem-contato'
+    };
+  }
+
   private consultar(): void {
     this.carregando.set(true);
     this.erro.set(null);
 
     this.pessoaService
       .listar({
-        busca: this.termoBusca().trim() || undefined,
+        ...this.filtros(),
         skip: this.pagina() * ITENS_POR_PAGINA,
         take: ITENS_POR_PAGINA
       })

@@ -12,6 +12,11 @@ import { ListaPessoas, Pessoa, PessoaFormulario } from './pessoa.model';
 
 export interface ConsultaPessoasQuery {
   busca?: string;
+  /** Datas no formato `yyyy-MM-dd`. */
+  cadastroInicio?: string;
+  cadastroFim?: string;
+  comEmprestimoAberto?: boolean;
+  semContato?: boolean;
   skip?: number;
   take?: number;
 }
@@ -24,10 +29,22 @@ export class PessoaService {
   listar(query: ConsultaPessoasQuery): Observable<ListaPessoas> {
     const params: Record<string, string> = {
       skip: String(query.skip ?? 0),
-      take: String(query.take ?? 20)
+      take: String(query.take ?? 20),
     };
     if (query.busca) {
       params['busca'] = query.busca;
+    }
+    if (query.cadastroInicio) {
+      params['cadastro_inicio'] = query.cadastroInicio;
+    }
+    if (query.cadastroFim) {
+      params['cadastro_fim'] = query.cadastroFim;
+    }
+    if (query.comEmprestimoAberto) {
+      params['com_emprestimo_aberto'] = 'true';
+    }
+    if (query.semContato) {
+      params['sem_contato'] = 'true';
     }
 
     return this.http.get<ListaPessoasDto>(this.resource, { params }).pipe(map(paraListaModel));
@@ -37,22 +54,21 @@ export class PessoaService {
     return this.http.get<PessoaDto>(`${this.resource}/${id}`).pipe(map(paraPessoaModel));
   }
 
-  // Composição familiar e contatos são opcionais aqui e só fazem sentido na
-  // criação — a pessoa ainda não tem id pra usar os sub-recursos próprios
+  // Composição familiar e contatos (ao menos um) vão junto só na criação — a pessoa ainda não tem id pra usar os sub-recursos próprios
   // (POST /pessoas/{id}/composicao-familiar, POST /pessoas/{id}/contatos),
   // então o backend aceita ambos aninhados no mesmo payload (ver
   // PessoaCreate em abrigo-backend/app/features/pessoas/schemas.py) e cria
   // tudo numa transação só.
   criar(
     formulario: PessoaFormulario,
-    composicaoFamiliar: ComposicaoFamiliarCreateDto[] = [],
-    contatos: ContatoFormulario[] = []
+    composicaoFamiliar: ComposicaoFamiliarCreateDto[],
+    contatos: ContatoFormulario[],
   ): Observable<Pessoa> {
     return this.http
       .post<PessoaDto>(this.resource, {
         ...paraEntradaDto(formulario),
         composicao_familiar: composicaoFamiliar,
-        contatos: contatos.map(paraContatoEntradaDto)
+        contatos: contatos.map(paraContatoEntradaDto),
       })
       .pipe(map(paraPessoaModel));
   }
@@ -74,7 +90,9 @@ export class PessoaService {
   salvarFoto(id: number, arquivo: Blob): Observable<Pessoa> {
     const formData = new FormData();
     formData.append('arquivo', arquivo, 'foto.jpg');
-    return this.http.put<PessoaDto>(`${this.resource}/${id}/foto`, formData).pipe(map(paraPessoaModel));
+    return this.http
+      .put<PessoaDto>(`${this.resource}/${id}/foto`, formData)
+      .pipe(map(paraPessoaModel));
   }
 
   removerFoto(id: number): Observable<void> {

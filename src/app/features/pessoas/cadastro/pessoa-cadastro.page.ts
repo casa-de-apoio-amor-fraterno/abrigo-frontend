@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -18,7 +18,7 @@ import { Municipio } from '../../municipios/municipio.model';
 import { PessoaService } from '../pessoa.service';
 import {
   CadastroDialogAba,
-  CadastroDialogShellComponent
+  CadastroDialogShellComponent,
 } from '../../../shared/ui/cadastro-dialog-shell/cadastro-dialog-shell.component';
 import { CadastroAcoesComponent } from '../../../shared/ui/cadastro-acoes/cadastro-acoes.component';
 import { CapturaFotoComponent } from '../../../shared/ui/captura-foto/captura-foto.component';
@@ -36,9 +36,14 @@ import { ContatosTabComponent } from '../../../shared/ui/contatos-tab/contatos-t
     MatInputModule,
     MatSelectModule,
     CadastroDialogShellComponent,
-    CadastroAcoesComponent
+    CadastroAcoesComponent,
   ],
-  templateUrl: './pessoa-cadastro.page.html'
+  templateUrl: './pessoa-cadastro.page.html',
+  styles: `
+    .pessoa-cadastro__erro-contato {
+      margin-bottom: 16px;
+    }
+  `,
 })
 export class PessoaCadastroPage {
   private readonly fb = inject(FormBuilder);
@@ -72,14 +77,26 @@ export class PessoaCadastroPage {
     { id: 'dados', rotulo: 'Dados pessoais' },
     { id: 'endereco', rotulo: 'Endereço' },
     { id: 'observacao', rotulo: 'Observação' },
-    ...(this.modoEdicao && this.podeVerAssistenteSocial ? [{ id: 'avaliacao', rotulo: 'Avaliação Social' }] : []),
+    ...(this.modoEdicao && this.podeVerAssistenteSocial
+      ? [{ id: 'avaliacao', rotulo: 'Avaliação Social' }]
+      : []),
     { id: 'composicao', rotulo: 'Composição Familiar' },
-    { id: 'contatos', rotulo: 'Contatos' }
+    // O asterisco é o mesmo que o Material põe nos campos obrigatórios.
+    { id: 'contatos', rotulo: 'Contatos *' },
   ];
   protected readonly abaAtiva = signal('dados');
 
   protected readonly composicaoFamiliarLocal = signal<ComposicaoFamiliarCreateDto[]>([]);
   protected readonly contatosLocais = signal<ContatoFormulario[]>([]);
+
+  // Ao menos um contato é obrigatório. Em edição, os contatos são gravados
+  // direto pela aba, que avisa quantos há; antes de ela abrir, vale o que a
+  // pessoa trouxe. Pessoas antigas podem não ter nenhum.
+  protected readonly quantidadeContatos = signal(0);
+  protected readonly semContato = computed(
+    () => (this.modoEdicao ? this.quantidadeContatos() : this.contatosLocais().length) === 0,
+  );
+  protected readonly avisarContato = signal(false);
 
   protected readonly carregando = signal(this.modoEdicao);
   protected readonly salvando = signal(false);
@@ -108,12 +125,11 @@ export class PessoaCadastroPage {
     rg: [''],
     cpf: [''],
     profissao: [''],
-    cartaoSus: [''],
     idEstado: this.fb.control<number | null>(null),
     idMunicipio: this.fb.control<number | null>(null),
     endereco: [''],
     pontoReferencia: [''],
-    observacao: ['']
+    observacao: [''],
   });
 
   constructor() {
@@ -134,7 +150,9 @@ export class PessoaCadastroPage {
       this.form.controls.idMunicipio.setValue(null);
       this.municipios.set([]);
       if (idEstado) {
-        this.municipioService.listar({ idEstado }).subscribe((municipios) => this.municipios.set(municipios));
+        this.municipioService
+          .listar({ idEstado })
+          .subscribe((municipios) => this.municipios.set(municipios));
       }
     });
 
@@ -153,13 +171,13 @@ export class PessoaCadastroPage {
             rg: pessoa.rg ?? '',
             cpf: pessoa.cpf ?? '',
             profissao: pessoa.profissao ?? '',
-            cartaoSus: pessoa.cartao_sus ?? '',
             idEstado: pessoa.id_estado,
             idMunicipio: pessoa.id_municipio,
             endereco: pessoa.endereco ?? '',
             pontoReferencia: pessoa.ponto_referencia ?? '',
-            observacao: pessoa.observacao ?? ''
+            observacao: pessoa.observacao ?? '',
           });
+          this.quantidadeContatos.set(pessoa.telefone_principal === null ? 0 : 1);
           this.temFoto.set(pessoa.tem_foto);
           this.carregarFotoRemota();
           this.carregando.set(false);
@@ -167,7 +185,7 @@ export class PessoaCadastroPage {
         error: () => {
           this.erro.set('Não foi possível carregar os dados da pessoa.');
           this.carregando.set(false);
-        }
+        },
       });
     }
   }
@@ -175,6 +193,14 @@ export class PessoaCadastroPage {
   protected salvar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      // Os campos obrigatórios ficam todos nesta aba.
+      this.abaAtiva.set('dados');
+      return;
+    }
+
+    if (this.semContato()) {
+      this.avisarContato.set(true);
+      this.abaAtiva.set('contatos');
       return;
     }
 
@@ -185,17 +211,11 @@ export class PessoaCadastroPage {
       rg: valores.rg || null,
       cpf: valores.cpf || null,
       profissao: valores.profissao || null,
-      cartao_sus: valores.cartaoSus || null,
       endereco: valores.endereco || null,
       ponto_referencia: valores.pontoReferencia || null,
-      // idHospital não existe mais no cadastro de pessoa — quem vem de
-      // hospital é registrado na Estadia (ver EstadiaCadastroPage), esse
-      // campo aqui era duplicado. Sempre null pra não sobrescrever nada
-      // relevante no PUT (substituição completa, ver PessoaUpdate).
-      id_hospital: null,
       id_municipio: valores.idMunicipio,
       id_estado: valores.idEstado,
-      observacao: valores.observacao || null
+      observacao: valores.observacao || null,
     };
 
     this.salvando.set(true);
@@ -207,35 +227,39 @@ export class PessoaCadastroPage {
         error: (error) => {
           this.salvando.set(false);
           this.erro.set(descreverErroHttp(error.error));
-        }
+        },
       });
       return;
     }
 
-    this.pessoaService.criar(formulario, this.composicaoFamiliarLocal(), this.contatosLocais()).subscribe({
-      next: (pessoaCriada) => {
-        const foto = this.fotoLocal();
-        if (!foto) {
-          void this.router.navigateByUrl('/pessoas');
-          return;
-        }
-
-        // Pessoa já foi criada nesse ponto — se o upload da foto falhar,
-        // não desfaz a criação, só avisa (a foto pode ser adicionada
-        // depois, em edição).
-        this.pessoaService.salvarFoto(pessoaCriada.id, foto).subscribe({
-          next: () => void this.router.navigateByUrl('/pessoas'),
-          error: (error) => {
-            this.salvando.set(false);
-            this.erro.set(`Pessoa criada, mas não foi possível salvar a foto: ${descreverErroHttp(error.error)}`);
+    this.pessoaService
+      .criar(formulario, this.composicaoFamiliarLocal(), this.contatosLocais())
+      .subscribe({
+        next: (pessoaCriada) => {
+          const foto = this.fotoLocal();
+          if (!foto) {
+            void this.router.navigateByUrl('/pessoas');
+            return;
           }
-        });
-      },
-      error: (error) => {
-        this.salvando.set(false);
-        this.erro.set(descreverErroHttp(error.error));
-      }
-    });
+
+          // Pessoa já foi criada nesse ponto — se o upload da foto falhar,
+          // não desfaz a criação, só avisa (a foto pode ser adicionada
+          // depois, em edição).
+          this.pessoaService.salvarFoto(pessoaCriada.id, foto).subscribe({
+            next: () => void this.router.navigateByUrl('/pessoas'),
+            error: (error) => {
+              this.salvando.set(false);
+              this.erro.set(
+                `Pessoa criada, mas não foi possível salvar a foto: ${descreverErroHttp(error.error)}`,
+              );
+            },
+          });
+        },
+        error: (error) => {
+          this.salvando.set(false);
+          this.erro.set(descreverErroHttp(error.error));
+        },
+      });
   }
 
   protected get contatosUrl(): string | null {
@@ -258,7 +282,9 @@ export class PessoaCadastroPage {
       this.fotoRemotaUrl.set(null);
       return;
     }
-    this.pessoaService.buscarFoto(this.pessoaId).subscribe((blob) => this.fotoRemotaUrl.set(URL.createObjectURL(blob)));
+    this.pessoaService
+      .buscarFoto(this.pessoaId)
+      .subscribe((blob) => this.fotoRemotaUrl.set(URL.createObjectURL(blob)));
   }
 
   protected salvarFoto(arquivo: Blob): void {
@@ -279,7 +305,7 @@ export class PessoaCadastroPage {
         this.temFoto.set(true);
         this.carregarFotoRemota();
       },
-      error: (error) => this.erroFoto.set(descreverErroHttp(error.error))
+      error: (error) => this.erroFoto.set(descreverErroHttp(error.error)),
     });
   }
 
@@ -306,7 +332,7 @@ export class PessoaCadastroPage {
         this.temFoto.set(false);
         this.carregarFotoRemota();
       },
-      error: (error) => this.erroFoto.set(descreverErroHttp(error.error))
+      error: (error) => this.erroFoto.set(descreverErroHttp(error.error)),
     });
   }
 }

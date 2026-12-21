@@ -23,13 +23,38 @@
     </a>
   </ng-container>
 
-  <form filtros class="consulta__busca" (ngSubmit)="buscar()">
+  <app-filtro-pills
+    filtros
+    rotulo="Mostrar"
+    [opcoes]="opcoesFiltro"
+    [valor]="filtro()"
+    (mudanca)="filtrar($event)"
+  />
+  <form filtros class="consulta__busca consulta__busca--com-periodo" (ngSubmit)="buscar()">
     <input
       type="search"
-      placeholder="Buscar por nome ou CPF..."
+      placeholder="Buscar por nome, CPF ou telefone..."
       [value]="termoBusca()"
       (input)="termoBusca.set($any($event.target).value)"
     />
+    <div class="consulta__busca-periodo">
+      <label class="consulta__busca-data">
+        Cadastro de
+        <input
+          type="date"
+          [value]="cadastroInicio()"
+          (input)="cadastroInicio.set($any($event.target).value)"
+        />
+      </label>
+      <label class="consulta__busca-data">
+        até
+        <input
+          type="date"
+          [value]="cadastroFim()"
+          (input)="cadastroFim.set($any($event.target).value)"
+        />
+      </label>
+    </div>
     <button mat-flat-button type="submit" class="consulta__busca-btn">Buscar</button>
   </form>
 
@@ -47,16 +72,37 @@
         </th>
         <th>Telefone</th>
         <th>Nascimento</th>
+        <th>Empréstimos</th>
         <th></th>
       </tr>
     </thead>
     <tbody>
       @for (pessoa of itens(); track pessoa.id) {
-        <tr>
+        @let emprestimos = pessoa.emprestimos_abertos;
+        @let aberta = expandidas().has(pessoa.id);
+        <tr class="pessoas__linha">
           <td class="consulta__coluna-principal">{{ pessoa.nome }}</td>
           <td>{{ pessoa.cpf ? mascararCpf(pessoa.cpf) : '—' }}</td>
           <td>{{ pessoa.telefone_principal || '—' }}</td>
           <td>{{ pessoa.data_nascimento ? (pessoa.data_nascimento | date: 'dd/MM/yyyy') : '—' }}</td>
+          @if (emprestimos.length > 0) {
+            <td class="pessoas__coluna-emprestimos">
+              <button
+                type="button"
+                class="pessoas__emprestimos"
+                [class.pessoas__emprestimos--vencido]="vencidos(pessoa) > 0"
+                [attr.aria-expanded]="aberta"
+                [attr.aria-controls]="aberta ? 'emprestimos-' + pessoa.id : null"
+                [attr.aria-label]="resumoEmprestimos(pessoa) + ': empréstimos de ' + pessoa.nome"
+                (click)="alternar(pessoa)"
+              >
+                {{ resumoEmprestimos(pessoa) }}
+                <mat-icon>{{ aberta ? 'expand_less' : 'expand_more' }}</mat-icon>
+              </button>
+            </td>
+          } @else {
+            <td>—</td>
+          }
           <td class="consulta__coluna-acao">
             <button
               mat-icon-button
@@ -77,6 +123,44 @@
             </a>
           </td>
         </tr>
+        @if (aberta && emprestimos.length > 0) {
+          <tr class="pessoas__detalhe" [id]="'emprestimos-' + pessoa.id">
+            <td class="pessoas__detalhe-celula" colspan="6">
+              <ul class="pessoas__lista">
+                @for (emprestimo of emprestimos; track emprestimo.id) {
+                  <li class="pessoas__emprestimo">
+                    <ul class="pessoas__materiais">
+                      @for (item of emprestimo.itens; track $index) {
+                        <li>
+                          <strong>{{ item.descricao_material }}</strong>
+                          <span>Patrimônio {{ item.numero_patrimonio || 'não informado' }}</span>
+                        </li>
+                      }
+                    </ul>
+                    <dl class="pessoas__datas">
+                      <div>
+                        <dt>Emprestado em</dt>
+                        <dd>{{ (emprestimo.data_emprestimo | date: 'dd/MM/yyyy') || '—' }}</dd>
+                      </div>
+                      <div>
+                        <dt>Devolução prevista</dt>
+                        <dd [class.pessoas__vencido]="emprestimo.vencido">
+                          {{ (emprestimo.data_devolucao | date: 'dd/MM/yyyy') || '—' }}
+                          @if (emprestimo.vencido) {
+                            (vencido)
+                          }
+                        </dd>
+                      </div>
+                    </dl>
+                    <a class="pessoas__link" [routerLink]="['/emprestimos', emprestimo.id, 'editar']">
+                      Abrir empréstimo
+                    </a>
+                  </li>
+                }
+              </ul>
+            </td>
+          </tr>
+        }
       }
     </tbody>
   </table>

@@ -5,7 +5,7 @@
     </div>
   } @else {
     <div class="contatos__cabecalho">
-      <p class="contatos__subtitulo">Telefones de contato.</p>
+      <p class="contatos__subtitulo">Telefones de contato.{{ obrigatorio() ? ' Informe ao menos um.' : '' }}</p>
       <button mat-flat-button type="button" class="contatos__novo" (click)="novoContato()">
         <mat-icon>add</mat-icon>
         Novo contato

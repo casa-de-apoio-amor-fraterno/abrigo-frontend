@@ -1,0 +1,179 @@
+// Mestre e detalhe dos empréstimos em aberto na lista de pessoas.
+:host {
+  --pessoas-aviso: #9a4807;
+  --pessoas-erro: #c62828;
+}
+
+:host-context(html[data-theme='dark']) {
+  --pessoas-aviso: #f5b26b;
+  --pessoas-erro: #ff9a94;
+}
+
+.pessoas {
+  &__emprestimos {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 0 8px 0 12px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--pessoas-aviso);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--abrigo-surface-alt);
+    }
+
+    &--vencido {
+      color: var(--pessoas-erro);
+    }
+
+    mat-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+    }
+  }
+
+  &__detalhe,
+  &__detalhe:nth-child(even) {
+    background: var(--abrigo-surface-alt);
+  }
+
+  &__lista,
+  &__materiais {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__emprestimo {
+    display: flex;
+    align-items: center;
+    gap: 8px 32px;
+    padding: 8px 0;
+
+    & + & {
+      border-top: 1px solid var(--abrigo-border);
+    }
+  }
+
+  &__materiais {
+    display: grid;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 8px;
+      overflow-wrap: anywhere;
+    }
+
+    strong {
+      font-weight: 500;
+    }
+
+    span {
+      color: var(--abrigo-texto-secundario);
+    }
+  }
+
+  &__datas {
+    display: flex;
+    gap: 8px 24px;
+    margin: 0;
+
+    // Larguras iguais em todas as linhas, para as datas formarem colunas.
+    div:first-child {
+      min-width: 88px;
+    }
+
+    div:last-child {
+      min-width: 144px;
+    }
+
+    dt {
+      font-size: 12px;
+      color: var(--abrigo-texto-secundario);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  &__vencido {
+    color: var(--pessoas-erro);
+    font-weight: 500;
+  }
+
+  &__link {
+    color: var(--abrigo-primary-dark);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+}
+
+// Mesmo ponto em que a tabela vira lista (styles.scss): o botão desce para
+// uma segunda linha, sem disputar espaço com o nome.
+@media (max-width: 680px) {
+  .pessoas__linha {
+    flex-wrap: wrap;
+  }
+
+  .pessoas__coluna-emprestimos {
+    display: block;
+    order: 1;
+    flex-basis: 100%;
+    padding-bottom: 8px;
+  }
+
+  .pessoas__detalhe-celula {
+    display: block;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pessoas__emprestimo {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pessoas__link {
+    align-self: flex-start;
+    padding: 8px 0;
+  }
+}
+
+// Ocupa a linha toda: sem isso, o botão "Buscar" cai sozinho na linha de baixo.
+.consulta__busca {
+  flex: 1 1 100%;
+}
+
+// No celular cada data ocupa metade da linha, com o rótulo acima (igual a estadias).
+@media (max-width: 680px) {
+  .consulta__busca-periodo {
+    flex: 1 1 100%;
+  }
+
+  .consulta__busca-data {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+
+    input {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+  }
+}

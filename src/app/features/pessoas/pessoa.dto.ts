@@ -1,3 +1,12 @@
+/** Empréstimo ativo com algum item não devolvido; `itens` traz só esses. */
+export interface EmprestimoAbertoDto {
+  id: number;
+  data_emprestimo: string | null;
+  data_devolucao: string | null;
+  vencido: boolean;
+  itens: { descricao_material: string; numero_patrimonio: string | null }[];
+}
+
 /** Espelha PessoaResumoResponse (abrigo-backend, app/features/pessoas/schemas.py). */
 export interface PessoaResumoDto {
   id: number;
@@ -6,6 +15,7 @@ export interface PessoaResumoDto {
   telefone_principal: string | null;
   data_nascimento: string | null;
   tem_foto: boolean;
+  emprestimos_abertos: EmprestimoAbertoDto[];
 }
 
 export interface ListaPessoasDto {
@@ -20,10 +30,8 @@ export interface PessoaEntradaDto {
   rg: string | null;
   cpf: string | null;
   profissao: string | null;
-  cartao_sus: string | null;
   endereco: string | null;
   ponto_referencia: string | null;
-  id_hospital: number | null;
   id_municipio: number | null;
   id_estado: number | null;
   observacao: string | null;
@@ -32,6 +40,8 @@ export interface PessoaEntradaDto {
 /** Espelha PessoaResponse. */
 export interface PessoaDto extends PessoaEntradaDto {
   id: number;
+  /** Só leitura: o cadastro não tem mais este campo, que hoje fica na estadia. */
+  id_hospital: number | null;
   ativo: boolean;
   data_cadastro: string | null;
   tem_foto: boolean;

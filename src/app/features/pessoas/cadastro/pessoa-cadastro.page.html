@@ -5,6 +5,12 @@
   [abas]="abas"
   [(abaAtiva)]="abaAtiva"
 >
+  @if (modoEdicao && semContato() && !avisarContato() && abaAtiva() !== 'contatos') {
+    <p class="cadastro__aviso">
+      Esta pessoa ainda não tem contato. Para salvar mudanças, inclua um na aba Contatos.
+    </p>
+  }
+
   <form id="pessoa-form" [formGroup]="form" (ngSubmit)="salvar()">
     @if (abaAtiva() === 'dados') {
       <section class="cadastro__secao cadastro__secao--linha">
@@ -52,11 +58,6 @@
             <mat-form-field appearance="outline" class="cadastro__campo">
               <mat-label>Profissão</mat-label>
               <input matInput formControlName="profissao" />
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="cadastro__campo">
-              <mat-label>Cartão SUS</mat-label>
-              <input matInput formControlName="cartaoSus" />
             </mat-form-field>
           </div>
         </div>
@@ -127,6 +128,7 @@
     <div class="cadastro__aba-conteudo">
       <app-composicao-familiar-tab
         [pessoaId]="pessoaId"
+        [membrosIniciais]="composicaoFamiliarLocal()"
         (membrosLocaisChange)="composicaoFamiliarLocal.set($event)"
       />
     </div>
@@ -134,10 +136,18 @@
 
   @if (abaAtiva() === 'contatos') {
     <div class="cadastro__aba-conteudo">
+      @if (avisarContato() && semContato()) {
+        <p class="cadastro__erro pessoa-cadastro__erro-contato" role="alert">
+          Informe ao menos um contato antes de salvar.
+        </p>
+      }
       <app-contatos-tab
+        [obrigatorio]="true"
         [recursoBase]="contatosUrl ?? ''"
         [modoLocal]="!modoEdicao"
+        [contatosIniciais]="contatosLocais()"
         (contatosLocaisChange)="contatosLocais.set($event)"
+        (quantidadeChange)="quantidadeContatos.set($event)"
       />
     </div>
   }

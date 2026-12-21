@@ -49,7 +49,11 @@
 
         <mat-form-field appearance="outline" class="solicitacao-publico__campo">
           <mat-label>Telefone</mat-label>
-          <input matInput formControlName="telefone" />
+          <input matInput type="tel" autocomplete="tel" formControlName="telefone" />
+          <mat-hint>Se não tiver, informe o de um parente.</mat-hint>
+          @if (form.controls.telefone.touched && form.controls.telefone.invalid) {
+            <mat-error>Informe um telefone para contato</mat-error>
+          }
         </mat-form-field>
 
         @if (erro()) {
