@@ -1,0 +1,18 @@
+<p class="envio-contrato__titulo">Cópia por e-mail</p>
+@for (linha of linhas(); track linha.destino) {
+  <div class="envio-contrato__linha">
+    <span [class.envio-contrato__falhou]="linha.falhou">{{ linha.rotulo }}: {{ linha.texto }}</span>
+    <button
+      mat-button
+      type="button"
+      [disabled]="linha.emAndamento || enviando() !== null"
+      [attr.aria-label]="linha.acao + ' por e-mail: ' + linha.rotulo"
+      (click)="enviar(linha.destino)"
+    >
+      {{ linha.acao }}
+    </button>
+  </div>
+}
+@if (erro()) {
+  <p class="envio-contrato__falhou" role="alert">{{ erro() }}</p>
+}

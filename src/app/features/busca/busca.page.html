@@ -87,7 +87,7 @@
     <section class="busca__secao">
       <h2>Empréstimos</h2>
       @if (emprestimos().length === 0) {
-        <p class="busca__vazio">Nenhum empréstimo encontrado para as pessoas localizadas.</p>
+        <p class="busca__vazio">Nenhum empréstimo encontrado para esta busca.</p>
       } @else {
         <ul class="busca__lista">
           @for (emprestimo of emprestimos(); track emprestimo.id) {
@@ -96,6 +96,9 @@
                 <mat-icon>inventory_2</mat-icon>
                 <span>
                   <strong>{{ emprestimo.nomePessoa }}</strong>
+                  @if (emprestimo.nomeResponsavel) {
+                    <small>Responsável: {{ emprestimo.nomeResponsavel }}</small>
+                  }
                   <small>{{ emprestimo.numeroContrato || 'Sem contrato' }} · {{ emprestimo.situacao }}</small>
                 </span>
               </a>

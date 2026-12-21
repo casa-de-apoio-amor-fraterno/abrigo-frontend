@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal, viewChild } from '@angular/core';
+import { FormControl } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -10,6 +11,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { descreverErroHttp } from '../../../core/http/api-error';
 import { AssinaturaCanvasComponent } from '../../../shared/ui/assinatura-canvas/assinatura-canvas.component';
+import { VALIDADOR_EMAIL } from '../../../shared/util/email';
+import { EmailAssinanteComponent } from '../email-assinante/email-assinante.component';
 import { AssinaturaPublicaService, ResumoAssinaturaPublica } from './assinatura-publica.service';
 
 type Etapa = 'carregando' | 'invalido' | 'cpf' | 'assinar' | 'concluido';
@@ -22,6 +25,7 @@ type Etapa = 'carregando' | 'invalido' | 'cpf' | 'assinar' | 'concluido';
   imports: [
     DatePipe,
     AssinaturaCanvasComponent,
+    EmailAssinanteComponent,
     MatButtonModule,
     MatCheckboxModule,
     MatFormFieldModule,
@@ -44,6 +48,7 @@ export class AssinaturaPublicaPage {
   protected readonly ocupado = signal(false);
   protected readonly concordo = signal(false);
   protected readonly abrindoPdf = signal(false);
+  protected readonly email = new FormControl('', { nonNullable: true, validators: [VALIDADOR_EMAIL] });
   protected readonly assinaturaCanvas = viewChild(AssinaturaCanvasComponent);
 
   constructor() {
@@ -63,7 +68,7 @@ export class AssinaturaPublicaPage {
   }
 
   protected podeAssinar(): boolean {
-    return this.concordo() && !!this.assinaturaCanvas()?.obterAssinatura();
+    return this.concordo() && this.email.valid && !!this.assinaturaCanvas()?.obterAssinatura();
   }
 
   protected verificar(): void {
@@ -77,6 +82,7 @@ export class AssinaturaPublicaPage {
       next: (resumo) => {
         this.ocupado.set(false);
         this.resumo.set(resumo);
+        this.email.setValue(resumo.email ?? '');
         this.etapa.set('assinar');
       },
       error: (error) => {
@@ -91,13 +97,21 @@ export class AssinaturaPublicaPage {
     });
   }
 
+  private emailInformado(): string | null {
+    return this.email.value.trim() || null;
+  }
+
   protected lerContrato(): void {
+    if (this.email.invalid) {
+      this.email.markAsTouched();
+      return;
+    }
     this.abrindoPdf.set(true);
     this.erro.set(null);
     // Abre a aba já no clique (antes da resposta): navegadores de celular
     // bloqueiam popups abertos depois de uma chamada assíncrona.
     const aba = window.open('', '_blank');
-    this.servico.previa(this.token, this.cpf()).subscribe({
+    this.servico.previa(this.token, this.cpf(), this.emailInformado()).subscribe({
       next: (blob) => {
         this.abrindoPdf.set(false);
         const url = URL.createObjectURL(blob);
@@ -122,7 +136,7 @@ export class AssinaturaPublicaPage {
     }
     this.ocupado.set(true);
     this.erro.set(null);
-    this.servico.assinar(this.token, this.cpf(), assinatura).subscribe({
+    this.servico.assinar(this.token, this.cpf(), assinatura, this.emailInformado()).subscribe({
       next: () => {
         this.ocupado.set(false);
         this.etapa.set('concluido');

@@ -189,7 +189,7 @@
         <input
           type="search"
           class="vencimentos__busca"
-          placeholder="Buscar por pessoa ou material..."
+          placeholder="Buscar pessoa ou material..."
           [value]="termoBuscaVencimentos()"
           (input)="termoBuscaVencimentos.set($any($event.target).value)"
         />
@@ -227,6 +227,9 @@
             </div>
 
             <strong class="vencimentos__pessoa">{{ alerta.nomePessoa }}</strong>
+            @if (alerta.nomeResponsavel) {
+              <span class="vencimentos__material">Responsável: {{ alerta.nomeResponsavel }}</span>
+            }
             <span class="vencimentos__material">
               {{ alerta.descricaoMaterial }}
               @if (alerta.numeroPatrimonioMaterial) {
@@ -236,10 +239,10 @@
             <span class="vencimentos__data">Previsto p/ {{ alerta.dataDevolucao | date: 'dd/MM/yyyy' }}</span>
 
             <div class="vencimentos__card-acoes">
-              @if (linkWhatsappAlerta(alerta); as urlWhatsapp) {
-                <a class="vencimentos__ligar" [href]="urlWhatsapp" target="_blank" rel="noopener">
+              @for (contato of alerta.contatos; track $index) {
+                <a class="vencimentos__ligar" [href]="contato.url" target="_blank" rel="noopener">
                   <mat-icon>chat</mat-icon>
-                  {{ alerta.telefonePessoa }}
+                  {{ contato.rotulo }}
                 </a>
               }
               <button type="button" class="vencimentos__ver" (click)="visualizarAlerta(alerta, $event)">Ver</button>

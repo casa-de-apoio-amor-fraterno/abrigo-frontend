@@ -57,6 +57,12 @@
           <p class="assinatura-publica__texto">Confira os dados do empréstimo antes de assinar.</p>
 
           <dl class="assinatura-publica__resumo">
+            @if (r.nome_beneficiario) {
+              <div>
+                <dt>Material para uso de</dt>
+                <dd>{{ r.nome_beneficiario }}</dd>
+              </div>
+            }
             @if (r.numero_contrato) {
               <div>
                 <dt>Contrato</dt>
@@ -78,6 +84,8 @@
               </dd>
             </div>
           </dl>
+
+          <app-email-assinante [controle]="email" [envioLigado]="r.envio_email" />
 
           <button
             mat-stroked-button
@@ -121,6 +129,9 @@
           <mat-icon class="assinatura-publica__icone">check_circle</mat-icon>
           <h2>Contrato assinado!</h2>
           <p>Recebemos sua assinatura. A equipe do Abrigo já tem o contrato em mãos. Obrigado!</p>
+          @if (resumo()?.envio_email && email.value.trim()) {
+            <p>Vamos enviar uma cópia para o seu e-mail.</p>
+          }
         </div>
       }
     }

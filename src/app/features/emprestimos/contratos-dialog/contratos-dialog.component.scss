@@ -1,6 +1,14 @@
 .contratos-dialog {
   &__conteudo {
     min-width: 380px;
+
+    @media (max-width: 680px) {
+      min-width: 0;
+    }
+
+    li {
+      flex-wrap: wrap;
+    }
   }
 
   &__estado {
@@ -10,6 +18,12 @@
   }
 
   &__vazio {
+    color: var(--abrigo-texto-secundario);
+  }
+
+  &__aviso {
+    margin: 16px 0 0;
+    font-size: 14px;
     color: var(--abrigo-texto-secundario);
   }
 

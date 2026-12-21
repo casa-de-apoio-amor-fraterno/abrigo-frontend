@@ -1,4 +1,25 @@
 .cadastro {
+  // O reenvio de e-mail ocupa a linha de baixo do contrato.
+  &__lista li {
+    flex-wrap: wrap;
+  }
+
+  &__responsavel {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin: 0 0 16px;
+    padding: 8px 16px 0;
+    border: 1px solid var(--abrigo-border);
+    border-radius: 8px;
+
+    legend {
+      padding: 0 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--abrigo-ink);
+    }
+  }
+
   &__lista-historico {
     list-style: none;
     margin: 0;

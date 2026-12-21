@@ -27,10 +27,12 @@ import {
 } from './emprestimo.mapper';
 import {
   AlertaVencimentoEmprestimo,
+  DestinoEnvio,
   Emprestimo,
   EmprestimoContrato,
   EmprestimoHistorico,
   EmprestimoItem,
+  EnvioEmail,
   ListaEmprestimos
 } from './emprestimo.model';
 
@@ -38,6 +40,12 @@ export interface ConsultaEmprestimosQuery {
   idPessoa?: number;
   situacao?: string;
   busca?: string;
+  /** Nome, CPF ou telefone de quem assina. */
+  responsavel?: string;
+  /** Ainda não devolvidos: vencem nos próximos 14 dias ou já venceram. */
+  vencimento?: 'proximo' | 'vencido';
+  dataEmprestimoInicio?: string;
+  dataEmprestimoFim?: string;
   /** Faixa de datas da devolução prevista (`Emprestimo.data_devolucao`
    * no backend, nível empréstimo). */
   dataDevolucaoInicio?: string;
@@ -64,6 +72,18 @@ export class EmprestimoService {
     }
     if (query.busca) {
       params['busca'] = query.busca;
+    }
+    if (query.responsavel) {
+      params['responsavel'] = query.responsavel;
+    }
+    if (query.vencimento) {
+      params['vencimento'] = query.vencimento;
+    }
+    if (query.dataEmprestimoInicio) {
+      params['data_emprestimo_inicio'] = query.dataEmprestimoInicio;
+    }
+    if (query.dataEmprestimoFim) {
+      params['data_emprestimo_fim'] = query.dataEmprestimoFim;
     }
     if (query.dataDevolucaoInicio) {
       params['data_devolucao_inicio'] = query.dataDevolucaoInicio;
@@ -182,13 +202,35 @@ export class EmprestimoService {
   assinarContrato(
     emprestimoId: number,
     assinaturaPngBase64: string,
-    tipo: TipoContrato = 'Comodato'
+    tipo: TipoContrato = 'Comodato',
+    email: string | null = null
   ): Observable<EmprestimoContrato> {
     return this.http
       .post<EmprestimoContratoDto>(`${this.resource}/${emprestimoId}/contrato`, {
         assinatura_png_base64: assinaturaPngBase64,
-        tipo
+        tipo,
+        email
       })
       .pipe(map(paraContratoModel));
+  }
+
+  /** Responde com o contrato mesmo se o envio falhar: a situação vem nele. */
+  reenviarContrato(
+    emprestimoId: number,
+    contratoId: number,
+    destino: DestinoEnvio
+  ): Observable<EmprestimoContrato> {
+    return this.http
+      .post<EmprestimoContratoDto>(
+        `${this.resource}/${emprestimoId}/contratos/${contratoId}/reenviar`,
+        { destino }
+      )
+      .pipe(map(paraContratoModel));
+  }
+
+  situacaoEnvioEmail(): Observable<EnvioEmail> {
+    return this.http
+      .get<{ configurado: boolean; tem_diretoria: boolean }>(`${this.resource}/envio-email`)
+      .pipe(map((d) => ({ configurado: d.configurado, temDiretoria: d.tem_diretoria })));
   }
 }

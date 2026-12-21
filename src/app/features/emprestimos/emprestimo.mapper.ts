@@ -21,8 +21,11 @@ export function paraResumoModel(dto: EmprestimoResumoDto): EmprestimoResumo {
   return {
     id: dto.id,
     idPessoa: dto.id_pessoa,
+    nomePessoa: dto.nome_pessoa,
+    nomeResponsavel: dto.responsavel_nome,
     situacao: dto.situacao,
     numeroContrato: dto.numero_contrato,
+    dataEmprestimo: dto.data_emprestimo,
     dataDevolucao: dto.data_devolucao,
     itens: dto.itens?.map((item) => ({
       situacao: item.situacao,
@@ -42,7 +45,8 @@ export function paraModel(dto: EmprestimoDto): Emprestimo {
     idUsuario: dto.id_usuario,
     observacao: dto.observacao,
     ativo: dto.ativo,
-    dataEmprestimo: dto.data_emprestimo,
+    responsavel: dto.responsavel,
+    emailAssinante: dto.email_assinante,
     dataDevolucaoEfetiva: dto.data_devolucao_efetiva
   };
 }
@@ -79,6 +83,8 @@ export function paraAlertaVencimentoModel(dto: AlertaVencimentoEmprestimoDto): A
     idPessoa: dto.id_pessoa,
     nomePessoa: dto.nome_pessoa,
     telefonePessoa: dto.telefone_pessoa,
+    nomeResponsavel: dto.responsavel_nome,
+    telefoneResponsavel: dto.responsavel_telefone,
     descricaoMaterial: dto.descricao_material,
     numeroPatrimonioMaterial: dto.numero_patrimonio_material,
     dataDevolucao: dto.data_devolucao,
@@ -92,6 +98,8 @@ export function paraContratoModel(dto: EmprestimoContratoDto): EmprestimoContrat
     idEmprestimo: dto.id_emprestimo,
     idUsuario: dto.id_usuario,
     tipo: dto.tipo,
-    dataAssinatura: dto.data_assinatura
+    dataAssinatura: dto.data_assinatura,
+    envioAssinante: dto.envio_assinante,
+    envioDiretoria: dto.envio_diretoria
   };
 }

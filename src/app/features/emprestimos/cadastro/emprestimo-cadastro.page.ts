@@ -1,9 +1,10 @@
 import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,15 +17,21 @@ import { descreverErroHttp } from '../../../core/http/api-error';
 import { AssinaturaCanvasComponent } from '../../../shared/ui/assinatura-canvas/assinatura-canvas.component';
 import { MaterialAutocompleteComponent } from '../../../shared/ui/material-autocomplete/material-autocomplete.component';
 import { PessoaAutocompleteComponent } from '../../../shared/ui/pessoa-autocomplete/pessoa-autocomplete.component';
+import { VALIDADOR_EMAIL } from '../../../shared/util/email';
+import { GRAUS_PARENTESCO } from '../../pessoas/composicao-familiar/grau-parentesco';
 import { PessoaService } from '../../pessoas/pessoa.service';
 import { MaterialService } from '../../materiais/material.service';
 import { EmprestimoItemCreateDto, TipoContrato } from '../emprestimo.dto';
 import { EmprestimoService } from '../emprestimo.service';
+import { EmailAssinanteComponent } from '../email-assinante/email-assinante.component';
+import { EnvioContratoComponent } from '../envio-contrato/envio-contrato.component';
 import { LinkAssinaturaDialogComponent } from '../link-assinatura-dialog/link-assinatura-dialog.component';
 import {
   EmprestimoContrato,
   EmprestimoHistorico,
   EmprestimoItem,
+  EnvioEmail,
+  Responsavel,
   SituacaoEmprestimo
 } from '../emprestimo.model';
 import {
@@ -41,6 +48,9 @@ import { CadastroAcoesComponent } from '../../../shared/ui/cadastro-acoes/cadast
     MaterialAutocompleteComponent,
     PessoaAutocompleteComponent,
     MatButtonModule,
+    MatCheckboxModule,
+    EmailAssinanteComponent,
+    EnvioContratoComponent,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
@@ -171,8 +181,29 @@ export class EmprestimoCadastroPage {
     // Não é enviado ao backend — só um atalho de UI pra calcular
     // `dataDevolucao` (data emprestimo + N dias), ver `aplicarDiasEmprestimo`.
     diasEmprestimo: [''],
-    dataDevolucao: ['']
+    dataDevolucao: [''],
+    emailAssinante: ['', VALIDADOR_EMAIL]
   });
+
+  // Quem retira e assina, quando não é quem usa o material. Fora de `form`
+  // para só ser validado com a opção marcada.
+  protected readonly outraPessoaAssina = signal(false);
+  protected readonly grausParentesco = GRAUS_PARENTESCO;
+  protected readonly formResponsavel = this.fb.nonNullable.group({
+    nome: ['', [Validators.required, Validators.minLength(3)]],
+    cpf: ['', [Validators.required, Validators.pattern(/^\D*(\d\D*){11}$/)]],
+    telefone: [''],
+    endereco: [''],
+    parentesco: ['']
+  });
+
+  // E-mail confirmado na hora de assinar; começa com o do empréstimo.
+  protected readonly emailAssinatura = new FormControl('', {
+    nonNullable: true,
+    validators: [VALIDADOR_EMAIL]
+  });
+  protected readonly envio = signal<EnvioEmail | null>(null);
+  private readonly pessoaMudou = signal(false);
 
   protected readonly formItem = this.fb.nonNullable.group({
     situacao: ['Pendente'],
@@ -187,14 +218,28 @@ export class EmprestimoCadastroPage {
       .subscribe((dias) => this.aplicarDiasEmprestimo(dias));
 
     if (this.emprestimoId !== null) {
+      this.emprestimoService.situacaoEnvioEmail().subscribe((envio) => this.envio.set(envio));
       this.emprestimoService.buscar(this.emprestimoId).subscribe({
         next: (emprestimo) => {
           this.form.patchValue({
             numeroContrato: emprestimo.numeroContrato ?? '',
             observacao: emprestimo.observacao ?? '',
             dataEmprestimo: emprestimo.dataEmprestimo ?? '',
-            dataDevolucao: emprestimo.dataDevolucao ?? ''
+            dataDevolucao: emprestimo.dataDevolucao ?? '',
+            emailAssinante: emprestimo.emailAssinante ?? ''
           });
+          this.emailAssinatura.setValue(emprestimo.emailAssinante ?? '');
+          if (emprestimo.responsavel) {
+            const r = emprestimo.responsavel;
+            this.outraPessoaAssina.set(true);
+            this.formResponsavel.setValue({
+              nome: r.nome,
+              cpf: r.cpf,
+              telefone: r.telefone ?? '',
+              endereco: r.endereco ?? '',
+              parentesco: r.parentesco ?? ''
+            });
+          }
           this.situacaoAtual.set(emprestimo.situacao);
           this.dataDevolucaoEfetivaAtual.set(emprestimo.dataDevolucaoEfetiva);
           this.idUsuarioOriginal.set(emprestimo.idUsuario);
@@ -218,6 +263,36 @@ export class EmprestimoCadastroPage {
 
   protected selecionarPessoa(pessoa: { id: number; nome: string } | null): void {
     this.pessoaSelecionada.set(pessoa);
+    this.pessoaMudou.set(true);
+  }
+
+  protected marcarOutraPessoaAssina(marcado: boolean): void {
+    this.outraPessoaAssina.set(marcado);
+    this.formResponsavel.markAsDirty();
+  }
+
+  protected nomeAssinante(): string {
+    const responsavel = this.outraPessoaAssina() ? this.formResponsavel.controls.nome.value : '';
+    return responsavel || this.pessoaSelecionada()?.nome || 'a pessoa';
+  }
+
+  /** O contrato sai com o que está gravado, não com o que está na tela. */
+  protected temAlteracaoPendente(): boolean {
+    return this.form.dirty || this.formResponsavel.dirty || this.pessoaMudou();
+  }
+
+  private responsavelInformado(): Responsavel | null {
+    if (!this.outraPessoaAssina()) {
+      return null;
+    }
+    const valores = this.formResponsavel.getRawValue();
+    return {
+      nome: valores.nome,
+      cpf: valores.cpf,
+      telefone: valores.telefone || null,
+      endereco: valores.endereco || null,
+      parentesco: valores.parentesco || null
+    };
   }
 
   protected selecionarMaterial(
@@ -227,8 +302,11 @@ export class EmprestimoCadastroPage {
   }
 
   protected salvar(): void {
-    if (this.form.invalid || this.pessoaSelecionada() === null) {
+    const responsavelInvalido = this.outraPessoaAssina() && this.formResponsavel.invalid;
+    if (this.form.invalid || responsavelInvalido || this.pessoaSelecionada() === null) {
       this.form.markAllAsTouched();
+      this.formResponsavel.markAllAsTouched();
+      this.abaAtiva.set('dados');
       if (this.pessoaSelecionada() === null) {
         this.erro.set('Selecione a pessoa do empréstimo.');
       }
@@ -243,7 +321,9 @@ export class EmprestimoCadastroPage {
       numero_contrato: valores.numeroContrato || null,
       observacao: valores.observacao || null,
       data_emprestimo: valores.dataEmprestimo || null,
-      data_devolucao: valores.dataDevolucao || null
+      data_devolucao: valores.dataDevolucao || null,
+      responsavel: this.responsavelInformado(),
+      email_assinante: valores.emailAssinante.trim() || null
     };
 
     this.salvando.set(true);
@@ -434,7 +514,11 @@ export class EmprestimoCadastroPage {
   }
 
   protected podeAssinarContrato(): boolean {
-    return !!this.assinaturaCanvas()?.obterAssinatura();
+    return (
+      !this.temAlteracaoPendente() &&
+      this.emailAssinatura.valid &&
+      !!this.assinaturaCanvas()?.obterAssinatura()
+    );
   }
 
   /** Contrato pendente: gera o link pra a pessoa assinar pelo próprio
@@ -445,7 +529,7 @@ export class EmprestimoCadastroPage {
     }
     this.dialog.open(LinkAssinaturaDialogComponent, {
       width: '480px',
-      data: { emprestimoId: this.emprestimoId, nomePessoa: this.pessoaSelecionada()?.nome ?? 'a pessoa' }
+      data: { emprestimoId: this.emprestimoId, nomePessoa: this.nomeAssinante() }
     });
   }
 
@@ -467,13 +551,16 @@ export class EmprestimoCadastroPage {
     this.erroContrato.set(null);
     this.assinandoContrato.set(true);
 
+    const email = this.emailAssinatura.value.trim();
     this.emprestimoService
-      .assinarContrato(this.emprestimoId, assinatura, tipo)
+      .assinarContrato(this.emprestimoId, assinatura, tipo, email || null)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.assinandoContrato.set(false);
           this.assinandoRenovacao.set(false);
+          // A assinatura gravou este e-mail no empréstimo.
+          this.form.controls.emailAssinante.reset(email);
           this.carregarContratos();
         },
         error: (error) => {
@@ -513,6 +600,11 @@ export class EmprestimoCadastroPage {
         next: (contratos) => {
           this.contratos.set(contratos);
           this.carregandoContrato.set(false);
+          if (this.contratoOriginal() !== null) {
+            // Com o contrato assinado, quem assina não muda mais (o backend recusa).
+            this.formResponsavel.controls.nome.disable();
+            this.formResponsavel.controls.cpf.disable();
+          }
         },
         error: () => {
           this.contratos.set([]);

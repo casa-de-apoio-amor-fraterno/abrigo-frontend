@@ -21,9 +21,15 @@
             <mat-icon>picture_as_pdf</mat-icon>
             Abrir PDF
           </button>
+          @if (envio()?.configurado) {
+            <app-envio-contrato [contrato]="contrato" />
+          }
         </li>
       }
     </ul>
+    @if (envio() && !envio()!.configurado) {
+      <p class="contratos-dialog__aviso">O envio de cópias por e-mail está desligado.</p>
+    }
   }
 </mat-dialog-content>
 

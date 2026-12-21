@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { authGuard } from './core/auth/auth.guard';
+import { perfilGuard } from './core/auth/perfil.guard';
 
 export const routes: Routes = [
   {
@@ -196,6 +197,12 @@ export const routes: Routes = [
               )
           }
         ]
+      },
+      {
+        path: 'parametros',
+        canActivate: [perfilGuard],
+        data: { perfis: ['geral'] },
+        loadComponent: () => import('./features/parametros/parametros.page').then((m) => m.ParametrosPage)
       },
       {
         path: 'busca',

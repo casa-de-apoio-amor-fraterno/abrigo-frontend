@@ -22,11 +22,27 @@ export interface EmprestimoItemResumoDto {
   numero_patrimonio_material: string | null;
 }
 
+/** Quem retira e assina, quando não é quem usa o material. */
+export interface ResponsavelDto {
+  nome: string;
+  cpf: string;
+  telefone: string | null;
+  endereco: string | null;
+  parentesco: string | null;
+}
+
+export type SituacaoEnvioDto = 'Enviando' | 'Enviado' | 'Falhou';
+
 export interface EmprestimoResumoDto {
   id: number;
+  /** Quem usa o material. */
   id_pessoa: number;
+  /** `nome_pessoa` e `responsavel_nome` só vêm na listagem. */
+  nome_pessoa?: string;
+  responsavel_nome?: string | null;
   situacao: SituacaoEmprestimo;
   numero_contrato: string | null;
+  data_emprestimo: string | null;
   data_devolucao: string | null;
   itens?: EmprestimoItemResumoDto[];
 }
@@ -44,6 +60,9 @@ export interface EmprestimoDto {
   numero_contrato: string | null;
   observacao: string | null;
   ativo: boolean;
+  responsavel: ResponsavelDto | null;
+  /** De quem assina: a própria pessoa ou o responsável. */
+  email_assinante: string | null;
   // Prazo do aluguel — nível empréstimo, não item (ver models.Emprestimo no
   // backend): um único prazo vale pra todos os itens do mesmo empréstimo.
   data_emprestimo: string | null;
@@ -60,6 +79,8 @@ export interface EmprestimoCreateDto {
   observacao?: string | null;
   data_emprestimo?: string | null;
   data_devolucao?: string | null;
+  responsavel?: ResponsavelDto | null;
+  email_assinante?: string | null;
   // Itens aninhados: o empréstimo ainda não existe pra usar o sub-recurso
   // próprio (POST /emprestimos/{id}/itens), então o front manda os itens
   // junto na criação (ver EmprestimoCreate.itens em
@@ -119,6 +140,8 @@ export interface AlertaVencimentoEmprestimoDto {
   id_pessoa: number;
   nome_pessoa: string;
   telefone_pessoa: string | null;
+  responsavel_nome: string | null;
+  responsavel_telefone: string | null;
   descricao_material: string;
   numero_patrimonio_material: string | null;
   data_devolucao: string;
@@ -131,4 +154,6 @@ export interface EmprestimoContratoDto {
   id_usuario: number;
   tipo: TipoContrato;
   data_assinatura: string;
+  envio_assinante: SituacaoEnvioDto | null;
+  envio_diretoria: SituacaoEnvioDto | null;
 }
