@@ -1,0 +1,72 @@
+<div class="entrada">
+  <section class="entrada__brand">
+    <div class="entrada__blob entrada__blob--a"></div>
+    <div class="entrada__blob entrada__blob--b"></div>
+
+    <div class="entrada__brand-content">
+      <img class="entrada__logo" src="logo-casa-de-apoio.png" alt="Casa de Apoio Amor Fraterno" />
+      <span class="entrada__badge">Setor Abrigo</span>
+      <h1>Bem-vindo(a) ao Abrigo</h1>
+      <p>
+        Sistema de gestão do <strong>Abrigo</strong> da Casa de Apoio Amor Fraterno — controle de
+        atendimentos, estadias, voluntários e materiais. Este acesso é específico do Abrigo, não do
+        Bazar nem da Central de Doações.
+      </p>
+    </div>
+  </section>
+
+  <section class="entrada__form-area">
+    <img
+      class="entrada__mobile-logo"
+      src="logo-casa-de-apoio.png"
+      alt="Casa de Apoio Amor Fraterno"
+    />
+    <span class="entrada__badge entrada__badge--mobile">Setor Abrigo</span>
+
+    <div class="entrada__card">
+      <h2>Paciente ou acompanhante</h2>
+      <p class="entrada__subtitle">Aqui você não precisa de senha.</p>
+
+      <div class="entrada__paciente">
+        <p>
+          Faça seu cadastro pelo celular, com a câmera, e aguarde a aprovação da equipe do Abrigo.
+        </p>
+        <a mat-flat-button class="entrada__submit" routerLink="/cadastro-paciente">
+          Fazer meu cadastro
+        </a>
+
+        <div class="entrada__contrato">
+          <p>Tem um contrato para assinar? Digite o código que a equipe do Abrigo te passou.</p>
+          <mat-form-field appearance="outline" class="entrada__field">
+            <mat-label>Código do contrato</mat-label>
+            <input
+              matInput
+              autocomplete="off"
+              autocapitalize="characters"
+              placeholder="K7M2-9PQX"
+              maxlength="9"
+              [value]="codigoContrato()"
+              (input)="digitarCodigoContrato($any($event.target).value)"
+              (keydown.enter)="assinarContrato()"
+            />
+          </mat-form-field>
+          <button
+            mat-stroked-button
+            type="button"
+            class="entrada__contrato-botao"
+            [disabled]="codigoContrato().length < 9"
+            (click)="assinarContrato()"
+          >
+            <mat-icon>draw</mat-icon>
+            Assinar contrato
+          </button>
+        </div>
+      </div>
+
+      <p class="entrada__equipe">
+        É da equipe do Abrigo?
+        <a class="entrada__link" routerLink="/inicio">Entrar no sistema</a>
+      </p>
+    </div>
+  </section>
+</div>

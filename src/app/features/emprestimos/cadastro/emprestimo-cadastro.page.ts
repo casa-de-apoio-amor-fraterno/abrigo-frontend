@@ -433,14 +433,6 @@ export class EmprestimoCadastroPage {
     });
   }
 
-  protected nomeUsuarioHistorico(idUsuario: number): string {
-    const sessao = this.auth.sessao();
-    if (sessao && sessao.usuario_id === idUsuario) {
-      return sessao.nome;
-    }
-    return `Usuário #${idUsuario}`;
-  }
-
   protected podeAssinarContrato(): boolean {
     return !!this.assinaturaCanvas()?.obterAssinatura();
   }

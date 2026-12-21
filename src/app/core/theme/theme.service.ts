@@ -9,13 +9,11 @@ const PREFIXO_CHAVE_TEMA_USUARIO = 'abrigo.tema.';
 
 /**
  * Preferência de tema (claro/escuro) por usuário logado — pedido
- * explicitamente pelo usuário (2026-09-11), sem UI de gestão de usuário no
- * backend (decisão anterior: gestão de usuário fica por CLI, ver
- * `abrigo-backend/README.md`), então a preferência fica só no navegador
+ * explicitamente pelo usuário (2026-09-11). A preferência fica só no navegador
  * (`localStorage`), não no banco. Guardada por `usuario_id`
  * (`abrigo.tema.<id>`) — trocar de usuário no mesmo navegador troca de
  * tema junto. `abrigo.tema` (sem sufixo) é o fallback usado antes do
- * login (tela de login em si) e por quem nunca trocou de tema.
+ * login (páginas públicas) e por quem nunca trocou de tema.
  */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {

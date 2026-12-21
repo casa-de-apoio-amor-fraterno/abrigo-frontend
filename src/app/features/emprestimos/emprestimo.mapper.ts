@@ -65,6 +65,7 @@ export function paraHistoricoModel(dto: EmprestimoHistoricoDto): EmprestimoHisto
     id: dto.id,
     idEmprestimo: dto.id_emprestimo,
     idUsuario: dto.id_usuario,
+    nomeUsuario: dto.nome_usuario,
     tipo: dto.tipo,
     observacao: dto.observacao,
     dataCadastro: dto.data_cadastro

@@ -244,7 +244,7 @@
               <span class="cadastro__historico-data">{{ registro.dataCadastro | date: 'dd/MM/yyyy HH:mm' }}</span>
             </div>
             <p>{{ registro.observacao }}</p>
-            <span class="cadastro__historico-usuario">{{ nomeUsuarioHistorico(registro.idUsuario) }}</span>
+            <span class="cadastro__historico-usuario">{{ registro.nomeUsuario }}</span>
           </li>
         }
       </ul>

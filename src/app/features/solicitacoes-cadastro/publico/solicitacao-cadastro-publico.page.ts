@@ -13,8 +13,8 @@ import { SolicitacaoCadastroService } from '../solicitacao-cadastro.service';
 
 /**
  * Auto-cadastro público de paciente (feature nova, sem equivalente no
- * legado) — acessível sem login a partir da tela de login ("Sou
- * paciente"), pensado pro próprio celular da pessoa (câmera pra foto, ver
+ * legado) — acessível sem login a partir da entrada de
+ * paciente (/paciente), pensado pro próprio celular da pessoa (câmera pra foto, ver
  * `CapturaFotoComponent`). Cria uma `SolicitacaoCadastroPaciente`
  * `Pendente`, não uma `Pessoa` de verdade — só vira `Pessoa` quando um
  * usuário do sistema aprova (ver solicitacao-cadastro-consulta.page.ts).

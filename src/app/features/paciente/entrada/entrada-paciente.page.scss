@@ -1,4 +1,4 @@
-.login {
+.entrada {
   display: flex;
   min-height: 100vh;
   background: var(--abrigo-bg);
@@ -130,56 +130,6 @@
     font-size: 14px;
   }
 
-  &__perfil {
-    display: flex;
-    gap: 4px;
-    padding: 4px;
-    margin-bottom: 24px;
-    background: var(--abrigo-surface-alt);
-    border: 1px solid var(--abrigo-border);
-    border-radius: 999px;
-  }
-
-  &__perfil-opcao {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 38px;
-    padding: 0 12px;
-    border: none;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--abrigo-texto-secundario);
-    font-size: 13px;
-    font-weight: 600;
-    font-family: inherit;
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
-
-    mat-icon {
-      font-size: 16px;
-      width: 16px;
-      height: 16px;
-    }
-
-    &:hover {
-      color: var(--abrigo-ink);
-    }
-
-    &--ativa {
-      background: var(--abrigo-primary);
-      color: #fff;
-
-      &:hover {
-        color: #fff;
-      }
-    }
-  }
-
   &__field {
     width: 100%;
   }
@@ -192,19 +142,12 @@
       line-height: 1.5;
     }
 
-    a.login__submit {
+    a.entrada__submit {
       display: flex;
       align-items: center;
       justify-content: center;
       text-decoration: none;
     }
-  }
-
-  &__row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 20px;
   }
 
   &__link {
@@ -217,14 +160,7 @@
     }
   }
 
-  &__erro {
-    color: #c62828;
-    font-size: 13px;
-    margin: -8px 0 16px;
-  }
-
-  // Atalho "Assinar contrato" na aba de paciente/acompanhante: digita o código
-  // curto passado pela equipe (ver assinatura-publica.page).
+  // Atalho "Assinar contrato": digita o código curto passado pela equipe (ver assinatura-publica.page).
   &__contrato {
     margin-top: 28px;
     padding-top: 20px;
@@ -240,6 +176,13 @@
     height: 46px;
     border-radius: 8px;
     font-weight: 600;
+  }
+
+  &__equipe {
+    margin: 28px 0 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--abrigo-texto-secundario);
   }
 
   &__submit {

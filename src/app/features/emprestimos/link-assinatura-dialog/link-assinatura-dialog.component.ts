@@ -27,6 +27,9 @@ export class LinkAssinaturaDialogComponent {
   protected readonly data = inject<LinkAssinaturaDialogData>(MAT_DIALOG_DATA);
   private readonly emprestimoService = inject(EmprestimoService);
 
+  /** Página pública onde a pessoa digita o código curto. */
+  protected readonly enderecoCodigo = `${window.location.host}/paciente`;
+
   protected readonly gerando = signal(true);
   protected readonly erro = signal<string | null>(null);
   protected readonly link = signal<string | null>(null);

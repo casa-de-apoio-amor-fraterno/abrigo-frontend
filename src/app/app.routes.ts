@@ -4,12 +4,21 @@ import { authGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
-    path: 'login',
-    loadComponent: () => import('./core/auth/login/login.page').then((m) => m.LoginPage)
+    // Público — o endereço para passar a pacientes e acompanhantes.
+    path: 'paciente',
+    loadComponent: () =>
+      import('./features/paciente/entrada/entrada-paciente.page').then((m) => m.EntradaPacientePage)
+  },
+  // Antiga tela de login, onde os pacientes também entravam: o endereço
+  // salvo ou já divulgado continua valendo.
+  { path: 'login', redirectTo: 'paciente' },
+  {
+    path: 'aviso/:motivo',
+    loadComponent: () => import('./core/auth/aviso.page').then((m) => m.AvisoPage)
   },
   {
     // Público, sem authGuard — é assim que o paciente se auto-cadastra
-    // pelo próprio celular (ver login.page, "Sou paciente").
+    // pelo próprio celular (ver entrada-paciente.page).
     path: 'cadastro-paciente',
     loadComponent: () =>
       import('./features/solicitacoes-cadastro/publico/solicitacao-cadastro-publico.page').then(

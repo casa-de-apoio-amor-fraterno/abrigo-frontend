@@ -46,7 +46,6 @@ export class ShellPage {
   }
 
   protected sair(): void {
-    this.auth.logout();
-    void this.router.navigateByUrl('/login');
+    this.auth.sair();
   }
 }
