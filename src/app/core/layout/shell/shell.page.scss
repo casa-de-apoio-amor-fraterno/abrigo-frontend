@@ -234,7 +234,7 @@
     overflow-y: auto;
 
     @media (max-width: 900px) {
-      padding: 16px 16px 84px;
+      padding: 16px 16px 104px;
       // Nada nessa área deveria rolar na horizontal — trava aqui pra
       // qualquer estouro lateral (de um componente filho mal comportado)
       // ficar invisível em vez de deslocar a tela ou virar scroll lateral.
@@ -251,15 +251,18 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: var(--abrigo-surface);
-      border-top: 1px solid var(--abrigo-border);
-      box-shadow: 0 -4px 16px var(--abrigo-sombra);
+      // O conteúdo some atrás dos botões em degradê, sem linha nem sombra. Os
+      // cliques passam pela parte transparente de cima.
+      padding: 28px 0 env(safe-area-inset-bottom);
+      background: linear-gradient(to bottom, transparent, var(--abrigo-bg) 36px);
+      pointer-events: none;
       z-index: 10;
     }
   }
 
   &__bottom-item {
     flex: 1;
+    pointer-events: auto;
     display: flex;
     flex-direction: column;
     align-items: center;

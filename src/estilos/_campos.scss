@@ -1,0 +1,149 @@
+// Aparência dos campos (mat-form-field "outline"). Arquivo igual nos três
+// frontends da CAAF: mudou aqui, copie para os outros.
+//
+// O rótulo fica acima do campo, sempre visível, e a borda é um traço claro. A
+// cor só aparece no foco e no erro. Depende de `floatLabel: 'always'`, definido
+// em app.config.ts.
+@use '@angular/material' as mat;
+
+html {
+  --campo-fundo: #fff;
+  --campo-borda: #bcc6c6;
+  --campo-borda-hover: #8c9898;
+  --campo-foco: #1f7a75;
+  --campo-tinta: #2b2b2b;
+  --campo-rotulo: #4a5252;
+  --campo-suave: #687070;
+  --campo-erro: #b3261e;
+}
+
+html[data-theme='dark'] {
+  --campo-fundo: #1a2022;
+  --campo-borda: #465054;
+  --campo-borda-hover: #6d797d;
+  --campo-foco: #6be0d4;
+  --campo-tinta: #e8ecec;
+  --campo-rotulo: #c3cbcb;
+  --campo-suave: #a0aaaa;
+  --campo-erro: #ffb4ab;
+}
+
+html {
+  @include mat.form-field-overrides(
+    (
+      container-height: 48px,
+      container-vertical-padding: 12px,
+      container-text-size: 15px,
+      container-text-line-height: 24px,
+      container-text-tracking: 0,
+      outlined-container-shape: 8px,
+      outlined-outline-width: 1px,
+      outlined-focus-outline-width: 2px,
+      outlined-outline-color: var(--campo-borda),
+      outlined-hover-outline-color: var(--campo-borda-hover),
+      outlined-focus-outline-color: var(--campo-foco),
+      outlined-error-outline-color: var(--campo-erro),
+      outlined-error-hover-outline-color: var(--campo-erro),
+      outlined-error-focus-outline-color: var(--campo-erro),
+      outlined-disabled-outline-color: var(--campo-borda),
+      outlined-input-text-color: var(--campo-tinta),
+      outlined-input-text-placeholder-color: var(--campo-suave),
+      outlined-caret-color: var(--campo-foco),
+      outlined-label-text-color: var(--campo-rotulo),
+      outlined-hover-label-text-color: var(--campo-rotulo),
+      outlined-focus-label-text-color: var(--campo-rotulo),
+      outlined-error-label-text-color: var(--campo-rotulo),
+      outlined-error-hover-label-text-color: var(--campo-rotulo),
+      outlined-error-focus-label-text-color: var(--campo-rotulo),
+      outlined-disabled-label-text-color: var(--campo-suave)
+    )
+  );
+  @include mat.select-overrides(
+    (
+      trigger-text-size: 15px,
+      trigger-text-tracking: 0,
+      enabled-trigger-text-color: var(--campo-tinta),
+      enabled-arrow-color: var(--campo-suave),
+      focused-arrow-color: var(--campo-foco),
+      invalid-arrow-color: var(--campo-suave)
+    )
+  );
+}
+
+// A classe repetida dá prioridade sobre o CSS do Material, que é carregado depois.
+.mat-mdc-form-field.mat-form-field-appearance-outline.mat-form-field-appearance-outline {
+  // Espaço do rótulo, que sai de dentro da borda.
+  padding-top: 24px;
+
+  .mdc-notched-outline {
+    background: var(--campo-fundo);
+    border-radius: 8px;
+    // A borda é desenhada por baixo do texto do campo.
+    z-index: 0;
+  }
+
+  .mat-mdc-form-field-flex > :not(.mdc-notched-outline) {
+    position: relative;
+    z-index: 1;
+  }
+
+  // Fecha a abertura que o Material deixa na borda para o rótulo: com largura
+  // zero, as duas pontas da borda se encontram sem emenda.
+  .mat-mdc-text-field-wrapper .mdc-notched-outline .mdc-notched-outline__notch {
+    width: 0 !important; // o Material também define no próprio elemento
+    margin: 0;
+    padding: 0;
+    border-width: 0 !important;
+    clip-path: none;
+  }
+
+  // Posicionado pelo campo inteiro, e não pela abertura: rótulo longo usa toda a
+  // largura e termina em reticências.
+  .mat-mdc-text-field-wrapper .mdc-notched-outline .mdc-floating-label {
+    position: absolute;
+    top: -24px;
+    left: 0;
+    max-width: 100%;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+    transform: none !important; // o Material também define no próprio elemento
+  }
+
+  .mat-mdc-form-field-required-marker {
+    color: var(--campo-suave);
+  }
+
+  .mat-mdc-form-field-icon-prefix,
+  .mat-mdc-form-field-icon-suffix {
+    color: var(--campo-suave);
+  }
+
+  .mat-mdc-form-field-hint-wrapper,
+  .mat-mdc-form-field-error-wrapper {
+    padding: 0;
+  }
+
+  .mat-mdc-form-field-hint {
+    color: var(--campo-suave);
+  }
+
+  &.mat-form-field-disabled .mdc-notched-outline {
+    opacity: 0.6;
+  }
+}
+
+// Seta fina no lugar do triângulo cheio.
+.mat-mdc-form-field .mat-mdc-select-arrow {
+  width: 8px;
+  height: 8px;
+  margin: -4px 4px 0;
+  border-right: 1.5px solid currentcolor;
+  border-bottom: 1.5px solid currentcolor;
+  transform: rotate(45deg);
+
+  svg {
+    display: none;
+  }
+}

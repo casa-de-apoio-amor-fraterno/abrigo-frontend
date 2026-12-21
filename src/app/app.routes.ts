@@ -1,22 +1,24 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, trocaSenhaGuard } from './core/auth/auth.guard';
-import { perfilGuard } from './core/auth/perfil.guard';
+import { authGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
-    path: 'login',
-    loadComponent: () => import('./core/auth/login/login.page').then((m) => m.LoginPage)
-  },
-  {
-    path: 'trocar-senha',
-    canActivate: [trocaSenhaGuard],
+    // Público — o endereço para passar a pacientes e acompanhantes.
+    path: 'paciente',
     loadComponent: () =>
-      import('./core/auth/trocar-senha/trocar-senha.page').then((m) => m.TrocarSenhaPage)
+      import('./features/paciente/entrada/entrada-paciente.page').then((m) => m.EntradaPacientePage)
+  },
+  // Antiga tela de login, onde os pacientes também entravam: o endereço
+  // salvo ou já divulgado continua valendo.
+  { path: 'login', redirectTo: 'paciente' },
+  {
+    path: 'aviso/:motivo',
+    loadComponent: () => import('./core/auth/aviso.page').then((m) => m.AvisoPage)
   },
   {
     // Público, sem authGuard — é assim que o paciente se auto-cadastra
-    // pelo próprio celular (ver login.page, "Sou paciente").
+    // pelo próprio celular (ver entrada-paciente.page).
     path: 'cadastro-paciente',
     loadComponent: () =>
       import('./features/solicitacoes-cadastro/publico/solicitacao-cadastro-publico.page').then(
@@ -65,29 +67,6 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/pessoas/cadastro/pessoa-cadastro-dialog.page').then(
                 (m) => m.PessoaCadastroDialogPage
-              )
-          }
-        ]
-      },
-      {
-        path: 'usuarios',
-        canActivate: [perfilGuard],
-        data: { perfis: ['Administrador'] },
-        loadComponent: () =>
-          import('./features/usuarios/consulta/usuario-consulta.page').then((m) => m.UsuarioConsultaPage),
-        children: [
-          {
-            path: 'novo',
-            loadComponent: () =>
-              import('./features/usuarios/cadastro/usuario-cadastro-dialog.page').then(
-                (m) => m.UsuarioCadastroDialogPage
-              )
-          },
-          {
-            path: ':id/editar',
-            loadComponent: () =>
-              import('./features/usuarios/cadastro/usuario-cadastro-dialog.page').then(
-                (m) => m.UsuarioCadastroDialogPage
               )
           }
         ]

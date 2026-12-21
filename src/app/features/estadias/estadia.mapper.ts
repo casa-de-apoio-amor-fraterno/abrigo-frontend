@@ -35,6 +35,7 @@ export function paraModel(dto: EstadiaDto): Estadia {
   return {
     ...paraResumoModel(dto),
     idUsuario: dto.id_usuario,
+    nomeUsuario: dto.nome_usuario,
     idHospital: dto.id_hospital,
     tempoEstadia: dto.tempo_estadia,
     tempoEstadiaValor: dto.tempo_estadia_valor,
@@ -61,6 +62,7 @@ export function paraHistoricoModel(dto: EstadiaHistoricoDto): EstadiaHistorico {
     id: dto.id,
     idEstadia: dto.id_estadia,
     idUsuario: dto.id_usuario,
+    nomeUsuario: dto.nome_usuario,
     tipo: dto.tipo,
     observacao: dto.observacao,
     dataCadastro: dto.data_cadastro

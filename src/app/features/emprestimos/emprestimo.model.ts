@@ -54,6 +54,7 @@ export interface EmprestimoHistorico {
   id: number;
   idEmprestimo: number;
   idUsuario: number;
+  nomeUsuario: string;
   tipo: string;
   observacao: string;
   dataCadastro: string;

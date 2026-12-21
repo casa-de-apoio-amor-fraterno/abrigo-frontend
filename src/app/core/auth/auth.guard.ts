@@ -1,29 +1,26 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
 
 import { AuthService } from './auth.service';
 
+/** Só esconde a tela; quem barra de verdade é o backend. */
 export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
+  const aviso = (motivo: string) => router.createUrlTree(['/aviso', motivo]);
 
-  if (!auth.estaAutenticado()) {
-    return router.createUrlTree(['/login']);
+  if (auth.sessao()) {
+    return true;
   }
-
-  // Usuário migrado do legado (ou com senha redefinida por um administrador)
-  // só usa o sistema depois de trocar a senha.
-  if (auth.precisaTrocarSenha()) {
-    return router.createUrlTree(['/trocar-senha']);
-  }
-
-  return true;
-};
-
-/** Guarda da própria tela de troca de senha: exige login, mas não a troca. */
-export const trocaSenhaGuard: CanActivateFn = () => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
-
-  return auth.estaAutenticado() ? true : router.createUrlTree(['/login']);
+  return auth.renovar().pipe(
+    map((sessao) => (sessao ? true : aviso('sem-acesso'))),
+    catchError((erro: HttpErrorResponse) => {
+      if (erro.status !== 401) {
+        return of(aviso('indisponivel'));
+      }
+      return of(auth.irParaLogin() ? false : aviso('sessao'));
+    }),
+  );
 };

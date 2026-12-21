@@ -92,8 +92,7 @@ export interface EmprestimoRenovarDto {
 
 export interface EmprestimoItemCreateDto {
   id_material: number;
-  // Quem registrou a inclusão/edição — só usado pelo backend pra gravar
-  // `EmprestimoHistorico`, não é persistido no item em si.
+  // Exigido pela API, mas o histórico usa o usuário do login.
   id_usuario: number;
   situacao?: SituacaoEmprestimo | null;
   renovacao?: string | null;
@@ -105,6 +104,7 @@ export interface EmprestimoHistoricoDto {
   id: number;
   id_emprestimo: number;
   id_usuario: number;
+  nome_usuario: string;
   tipo: string;
   observacao: string;
   data_cadastro: string;

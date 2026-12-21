@@ -21,6 +21,7 @@ export interface ListaEstadias {
 
 export interface Estadia extends EstadiaResumo {
   idUsuario: number;
+  nomeUsuario: string;
   /** Hospital deste atendimento específico — movido de `Pessoa.id_hospital`
    * (contextual à estadia, não permanente da pessoa; ver estadia.legacy.md). */
   idHospital: number | null;
@@ -51,6 +52,7 @@ export interface EstadiaHistorico {
   id: number;
   idEstadia: number;
   idUsuario: number;
+  nomeUsuario: string;
   tipo: string;
   observacao: string;
   dataCadastro: string;

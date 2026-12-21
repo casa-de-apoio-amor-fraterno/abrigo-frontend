@@ -32,7 +32,7 @@ export class SolicitacaoCadastroService {
   private readonly resource = `${environment.apiBaseUrl}/solicitacoes-cadastro`;
 
   /** Público, sem login — é assim que o paciente se auto-cadastra pelo
-   * próprio celular (ver login.page + "Sou paciente"). */
+   * próprio celular (ver entrada-paciente.page). */
   criar(dados: NovaSolicitacaoCadastro): Observable<SolicitacaoCadastro> {
     const formData = new FormData();
     formData.append('nome', dados.nome);

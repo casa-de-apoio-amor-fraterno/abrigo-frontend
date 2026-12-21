@@ -22,6 +22,7 @@ export interface ListaEstadiasDto {
 
 export interface EstadiaDto extends EstadiaResumoDto {
   id_usuario: number;
+  nome_usuario: string;
   /** Opcional — nem todo atendimento envolve hospital (ver estadia.legacy.md). */
   id_hospital: number | null;
   /** @deprecated Legado, somente leitura. Ver `tempo_estadia_valor`/`tempo_estadia_unidade`. */
@@ -75,6 +76,7 @@ export interface EstadiaHistoricoDto {
   id: number;
   id_estadia: number;
   id_usuario: number;
+  nome_usuario: string;
   tipo: string;
   observacao: string;
   data_cadastro: string;

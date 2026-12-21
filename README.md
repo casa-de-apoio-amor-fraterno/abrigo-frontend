@@ -127,8 +127,7 @@ pessoa.legacy.md
 - Git
 - O [`abrigo-backend`](https://github.com/casa-de-apoio-amor-fraterno/abrigo-backend)
   rodando localmente em `http://localhost:8000` (siga o README de lá primeiro
-  — sem ele, a tela de login não consegue autenticar e as demais telas não
-  carregam dados)
+  — sem ele, as telas não carregam dados)
 
 ### Passo a passo
 
@@ -144,9 +143,13 @@ A aplicação sobe em `http://localhost:4200` e proxya chamadas `/api` para o
 backend em `http://localhost:8000` (ver `proxy.conf.json`) — não precisa
 configurar nada além de ter o backend rodando nessa porta.
 
-Abra `http://localhost:4200` no navegador. A tela de login pede usuário e
-senha de um usuário já criado no backend (ver a seção de instalação do
-`abrigo-backend` — `python -m app.scripts.criar_usuario`).
+Abra `http://localhost:4200` no navegador. O login é do CAAF: sem sessão, a
+página leva para `/entrar?setor=abrigo` lá e volta depois. Para isso,
+`caaf-backend` e `caaf-frontend` também precisam estar rodando, e o usuário
+precisa ter perfil no setor Abrigo.
+
+Pacientes e acompanhantes não fazem login. O endereço deles é `/paciente`
+(cadastro e assinatura de contrato por código).
 
 ### Testes e build
 

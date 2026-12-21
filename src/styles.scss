@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use 'estilos/campos';
 
 // Tema claro/escuro por usuário logado (2026-09-11, ver
 // core/theme/theme.service.ts) — alternado via o atributo
@@ -535,6 +536,12 @@ input[matInput][type='datetime-local'] {
     // pessoa"/"Unidade").
     &--pills {
       display: flex;
+      // Altura do rótulo do campo ao lado (estilos/_campos.scss) mais a folga.
+      padding-top: 28px;
+
+      @media (max-width: 700px) {
+        padding: 0 0 16px;
+      }
       align-items: flex-start;
       justify-content: center;
     }

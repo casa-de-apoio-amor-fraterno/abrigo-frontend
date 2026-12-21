@@ -55,13 +55,13 @@ export class PessoaCadastroPage {
   protected readonly modoEdicao = this.pessoaId !== null;
 
   // Avaliação Social é dado sensível (ver `avaliacao_social.legacy.md`) —
-  // o backend restringe os endpoints a `Usuario.perfil == 'Assistente
-  // Social'` (`exigir_perfil`); aqui só escondemos a aba de quem não tem
+  // o backend restringe os endpoints ao perfil `assistente_social`
+  // (`exigir_perfil`); aqui só escondemos a aba de quem não tem
   // esse perfil, pra não mostrar uma UI que resultaria em 403.
   // Composição Familiar não tem mais essa restrição (decisão do time —
   // não é dado sensível o bastante pra justificar a trava, e é a provável
   // causa da aba ter parado de ser usada a partir de 2025).
-  protected readonly podeVerAssistenteSocial = this.auth.temPerfil('Assistente Social');
+  protected readonly podeVerAssistenteSocial = this.auth.temPerfil('assistente_social');
 
   // Avaliação Social continua só em edição (registro próprio, não dá pra
   // juntar no POST de criação). Composição Familiar e Contatos já dão — ver

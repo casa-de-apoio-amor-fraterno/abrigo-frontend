@@ -412,12 +412,4 @@ export class EstadiaCadastroPage {
     const tempo = calcularTempoEstadia(dataEntrada, dataSaida);
     return `${tempo.valor} ${tempo.unidade}`;
   }
-
-  protected nomeUsuarioHistorico(idUsuario: number): string {
-    const sessao = this.auth.sessao();
-    if (sessao && sessao.usuario_id === idUsuario) {
-      return sessao.nome;
-    }
-    return `Usuário #${idUsuario}`;
-  }
 }
