@@ -7,10 +7,11 @@ import { paraEntradaDto as paraContatoEntradaDto } from '../../shared/data/conta
 import { ContatoFormulario } from '../../shared/data/contato/contato.model';
 import { ListaVoluntariosDto, VoluntarioCreateDto, VoluntarioDto, VoluntarioUpdateDto } from './voluntario.dto';
 import { paraListaModel, paraModel } from './voluntario.mapper';
-import { ListaVoluntarios, Voluntario } from './voluntario.model';
+import { ListaVoluntarios, SituacaoVoluntario, Voluntario } from './voluntario.model';
 
 export interface ConsultaVoluntariosQuery {
   busca?: string;
+  situacao?: SituacaoVoluntario;
   skip?: number;
   take?: number;
 }
@@ -27,6 +28,9 @@ export class VoluntarioService {
     };
     if (query.busca) {
       params['busca'] = query.busca;
+    }
+    if (query.situacao) {
+      params['situacao'] = query.situacao;
     }
 
     return this.http.get<ListaVoluntariosDto>(this.resource, { params }).pipe(map(paraListaModel));

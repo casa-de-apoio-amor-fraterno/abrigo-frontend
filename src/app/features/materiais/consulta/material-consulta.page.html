@@ -23,6 +23,12 @@
     </a>
   </ng-container>
 
+  <app-filtro-pills
+    filtros
+    [opcoes]="opcoesSituacao"
+    [valor]="situacao()"
+    (mudanca)="filtrar(situacao, $any($event))"
+  />
   <form filtros class="consulta__busca" (ngSubmit)="buscar()">
     <input
       type="search"
@@ -32,6 +38,30 @@
     />
     <button mat-flat-button type="submit" class="consulta__busca-btn">Buscar</button>
   </form>
+  <div filtros class="material-consulta__opcoes">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Local</mat-label>
+      <mat-select [value]="idLocal()" (selectionChange)="filtrar(idLocal, $event.value)">
+        <mat-option value="">Todos</mat-option>
+        @for (local of locais(); track local.id) {
+          <mat-option [value]="local.id">{{ local.nome }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Ordenar por</mat-label>
+      <mat-select [value]="ordem()" (selectionChange)="filtrar(ordem, $event.value)">
+        <mat-option value="descricao">Descrição</mat-option>
+        <mat-option value="mais_usados">Mais usados</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-slide-toggle
+      [checked]="apenasDisponiveis()"
+      (change)="filtrar(apenasDisponiveis, $event.checked)"
+    >
+      Só disponíveis para empréstimo
+    </mat-slide-toggle>
+  </div>
 
   <table class="consulta__tabela">
     <thead>
@@ -41,6 +71,7 @@
         <th>Nº Patrimônio</th>
         <th>Situação</th>
         <th>Disponível p/ empréstimo</th>
+        <th>Pessoas ajudadas</th>
         <th></th>
       </tr>
     </thead>
@@ -56,10 +87,18 @@
               </div>
             }
           </td>
-          <td class="consulta__coluna-principal">{{ material.descricao }}</td>
+          <td class="consulta__coluna-principal">
+            {{ material.descricao }}
+            <!-- No celular só esta coluna aparece. -->
+            <span class="material-consulta__uso">
+              {{ material.pessoasAjudadas }}
+              {{ material.pessoasAjudadas === 1 ? 'pessoa ajudada' : 'pessoas ajudadas' }}
+            </span>
+          </td>
           <td>{{ material.numeroPatrimonio || '—' }}</td>
           <td>{{ material.situacao }}</td>
           <td>{{ material.disponivelEmprestimo ? 'Sim' : 'Não' }}</td>
+          <td>{{ material.pessoasAjudadas }}</td>
           <td class="consulta__coluna-acao">
             <button
               mat-icon-button

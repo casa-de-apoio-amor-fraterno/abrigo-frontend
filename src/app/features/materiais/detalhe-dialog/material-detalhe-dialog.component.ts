@@ -5,7 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
-import { Material } from '../material.model';
+import { MaterialDetalhe } from '../material.model';
 import { MaterialService } from '../material.service';
 import { MaterialLocalService } from '../../materiais-locais/material-local.service';
 
@@ -40,7 +40,7 @@ export class MaterialDetalheDialogComponent {
 
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
-  protected readonly material = signal<Material | null>(null);
+  protected readonly material = signal<MaterialDetalhe | null>(null);
   protected readonly nomeLocal = signal<string | null>(null);
 
   constructor() {

@@ -1,3 +1,7 @@
+/** "com_vaga" e "lotados" olham só quartos ativos, com a mesma conta de
+ * ocupantes da tela Início. */
+export type SituacaoQuarto = 'ativos' | 'com_vaga' | 'lotados' | 'inativos' | 'todos';
+
 export interface Quarto {
   id: number;
   descricao: string | null;

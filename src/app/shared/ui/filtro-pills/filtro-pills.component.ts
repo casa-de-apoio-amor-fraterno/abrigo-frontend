@@ -23,6 +23,8 @@ export interface OpcaoFiltroPill {
 export class FiltroPillsComponent {
   readonly opcoes = input.required<OpcaoFiltroPill[]>();
   readonly valor = input<string>('');
+  /** Lido por leitores de tela; informe quando a tela tem mais de um filtro. */
+  readonly rotulo = input<string>('Situação');
   readonly mudanca = output<string>();
 
   protected selecionar(valor: string): void {

@@ -2,7 +2,13 @@ import { ListaVoluntariosDto, VoluntarioDto, VoluntarioResumoDto } from './volun
 import { ListaVoluntarios, Voluntario, VoluntarioResumo } from './voluntario.model';
 
 export function paraResumoModel(dto: VoluntarioResumoDto): VoluntarioResumo {
-  return { id: dto.id, nome: dto.nome, telefonePrincipal: dto.telefone_principal, setor: dto.setor };
+  return {
+    id: dto.id,
+    nome: dto.nome,
+    telefonePrincipal: dto.telefone_principal,
+    setor: dto.setor,
+    ativo: dto.ativo
+  };
 }
 
 export function paraListaModel(dto: ListaVoluntariosDto): ListaVoluntarios {
@@ -17,7 +23,6 @@ export function paraModel(dto: VoluntarioDto): Voluntario {
     cpf: dto.cpf,
     endereco: dto.endereco,
     formacao: dto.formacao,
-    observacao: dto.observacao,
-    ativo: dto.ativo
+    observacao: dto.observacao
   };
 }

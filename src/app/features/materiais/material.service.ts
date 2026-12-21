@@ -7,15 +7,21 @@ import {
   ListaMateriaisDto,
   MaterialAlocarDto,
   MaterialCreateDto,
+  MaterialDetalheDto,
   MaterialDto,
   MaterialUpdateDto
 } from './material.dto';
-import { paraListaModel, paraModel } from './material.mapper';
-import { ListaMateriais, Material } from './material.model';
+import { paraDetalheModel, paraListaModel, paraModel } from './material.mapper';
+import { ListaMateriais, Material, MaterialDetalhe, SituacaoMaterial } from './material.model';
+
+export type OrdemMateriais = 'descricao' | 'mais_usados';
 
 export interface ConsultaMateriaisQuery {
   busca?: string;
   apenasDisponiveisEmprestimo?: boolean;
+  situacao?: SituacaoMaterial;
+  idLocal?: number;
+  ordem?: OrdemMateriais;
   skip?: number;
   take?: number;
 }
@@ -36,12 +42,21 @@ export class MaterialService {
     if (query.apenasDisponiveisEmprestimo) {
       params['apenas_disponiveis_emprestimo'] = String(query.apenasDisponiveisEmprestimo);
     }
+    if (query.situacao) {
+      params['situacao'] = query.situacao;
+    }
+    if (query.idLocal !== undefined) {
+      params['id_local'] = String(query.idLocal);
+    }
+    if (query.ordem) {
+      params['ordem'] = query.ordem;
+    }
 
     return this.http.get<ListaMateriaisDto>(this.resource, { params }).pipe(map(paraListaModel));
   }
 
-  buscar(id: number): Observable<Material> {
-    return this.http.get<MaterialDto>(`${this.resource}/${id}`).pipe(map(paraModel));
+  buscar(id: number): Observable<MaterialDetalhe> {
+    return this.http.get<MaterialDetalheDto>(`${this.resource}/${id}`).pipe(map(paraDetalheModel));
   }
 
   criar(dados: MaterialCreateDto): Observable<Material> {
