@@ -12,11 +12,25 @@ export interface EmprestimoItemResumo {
   numeroPatrimonioMaterial: string | null;
 }
 
+/** Quem retira e assina, quando não é quem usa o material. */
+export interface Responsavel {
+  nome: string;
+  cpf: string;
+  telefone: string | null;
+  endereco: string | null;
+  parentesco: string | null;
+}
+
 export interface EmprestimoResumo {
   id: number;
+  /** Quem usa o material. */
   idPessoa: number;
+  /** `nomePessoa` e `nomeResponsavel` só vêm na listagem. */
+  nomePessoa?: string;
+  nomeResponsavel?: string | null;
   situacao: SituacaoEmprestimo;
   numeroContrato: string | null;
+  dataEmprestimo: string | null;
   dataDevolucao: string | null;
   /** Só vem preenchido na listagem (GET /emprestimos). */
   itens?: EmprestimoItemResumo[];
@@ -31,9 +45,9 @@ export interface Emprestimo extends EmprestimoResumo {
   idUsuario: number;
   observacao: string | null;
   ativo: boolean;
-  // Prazo do aluguel — nível empréstimo (não mais item, ver models.py no
-  // backend): um único prazo vale pra todos os itens do mesmo empréstimo.
-  dataEmprestimo: string | null;
+  responsavel: Responsavel | null;
+  /** De quem assina: a própria pessoa ou o responsável. */
+  emailAssinante: string | null;
   /** Gravada automaticamente pelo backend quando `situacao` vira "Devolvido". */
   dataDevolucaoEfetiva: string | null;
 }
@@ -71,6 +85,8 @@ export interface AlertaVencimentoEmprestimo {
   idPessoa: number;
   nomePessoa: string;
   telefonePessoa: string | null;
+  nomeResponsavel: string | null;
+  telefoneResponsavel: string | null;
   descricaoMaterial: string;
   numeroPatrimonioMaterial: string | null;
   dataDevolucao: string;
@@ -82,6 +98,15 @@ export interface AlertaVencimentoEmprestimo {
  * por empréstimo. */
 export type TipoContrato = 'Comodato' | 'Renovação';
 
+export type SituacaoEnvio = 'Enviando' | 'Enviado' | 'Falhou';
+export type DestinoEnvio = 'assinante' | 'diretoria';
+
+/** O que a tela precisa saber sobre o envio, sem ver os endereços. */
+export interface EnvioEmail {
+  configurado: boolean;
+  temDiretoria: boolean;
+}
+
 /** Termo de responsabilidade assinado por toque/caneta — um empréstimo
  * pode ter vários (um "Comodato" + N "Renovação", ver `tipo`). O PDF em si
  * não vem nesse recurso, só os metadados; ver `EmprestimoService.obterPdfContrato`. */
@@ -91,4 +116,7 @@ export interface EmprestimoContrato {
   idUsuario: number;
   tipo: TipoContrato;
   dataAssinatura: string;
+  /** Cópia por e-mail; `null` se não foi enviada. */
+  envioAssinante: SituacaoEnvio | null;
+  envioDiretoria: SituacaoEnvio | null;
 }

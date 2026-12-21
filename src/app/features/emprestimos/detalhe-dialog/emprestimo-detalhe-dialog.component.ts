@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal, viewChild } from '@angular/core';
+import { FormControl } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
@@ -16,7 +17,9 @@ import { AssinaturaCanvasComponent } from '../../../shared/ui/assinatura-canvas/
 import { PessoaService } from '../../pessoas/pessoa.service';
 import { Pessoa } from '../../pessoas/pessoa.model';
 import { mascararCpf } from '../../../shared/util/cpf';
-import { Emprestimo, EmprestimoItem, TipoContrato } from '../emprestimo.model';
+import { VALIDADOR_EMAIL } from '../../../shared/util/email';
+import { EmailAssinanteComponent } from '../email-assinante/email-assinante.component';
+import { Emprestimo, EmprestimoItem, EnvioEmail, TipoContrato } from '../emprestimo.model';
 import { EmprestimoService } from '../emprestimo.service';
 import { LinkAssinaturaDialogComponent } from '../link-assinatura-dialog/link-assinatura-dialog.component';
 
@@ -52,6 +55,7 @@ export interface EmprestimoDetalheDialogData {
     DatePipe,
     RouterLink,
     AssinaturaCanvasComponent,
+    EmailAssinanteComponent,
     MatButtonModule,
     MatCheckboxModule,
     MatDialogModule,
@@ -104,6 +108,8 @@ export class EmprestimoDetalheDialogComponent {
   protected readonly idsItensDevolver = signal<ReadonlySet<number>>(new Set());
   protected readonly erroAcao = signal<string | null>(null);
   protected readonly assinaturaCanvas = viewChild(AssinaturaCanvasComponent);
+  protected readonly email = new FormControl('', { nonNullable: true, validators: [VALIDADOR_EMAIL] });
+  protected readonly envio = signal<EnvioEmail | null>(null);
   protected readonly temContratoOriginal = signal(true);
   // Qual termo está sendo assinado nesta rodada do popup — decide se
   // `confirmarRenovar` chama `renovar()` antes (só faz sentido pra
@@ -117,6 +123,7 @@ export class EmprestimoDetalheDialogComponent {
   private renovacaoAplicada = false;
 
   constructor() {
+    this.emprestimoService.situacaoEnvioEmail().subscribe((envio) => this.envio.set(envio));
     forkJoin({
       emprestimo: this.emprestimoService.buscar(this.data.emprestimoId),
       itens: this.emprestimoService.listarItens(this.data.emprestimoId),
@@ -125,6 +132,7 @@ export class EmprestimoDetalheDialogComponent {
       next: ({ emprestimo, itens, contratos }) => {
         this.emprestimo.set(emprestimo);
         this.itens.set(itens);
+        this.email.setValue(emprestimo.emailAssinante ?? '');
         this.temContratoOriginal.set(contratos.some((c) => c.tipo === 'Comodato'));
         this.carregando.set(false);
         this.pessoaService.buscar(emprestimo.idPessoa).subscribe({
@@ -215,7 +223,7 @@ export class EmprestimoDetalheDialogComponent {
     }
     this.dialog.open(LinkAssinaturaDialogComponent, {
       width: '480px',
-      data: { emprestimoId: emp.id, nomePessoa: this.pessoa()?.nome ?? 'a pessoa' }
+      data: { emprestimoId: emp.id, nomePessoa: emp.responsavel?.nome ?? this.pessoa()?.nome ?? 'a pessoa' }
     });
   }
 
@@ -242,7 +250,7 @@ export class EmprestimoDetalheDialogComponent {
   }
 
   protected podeAssinarRenovacao(): boolean {
-    return !!this.assinaturaCanvas()?.obterAssinatura();
+    return this.email.valid && !!this.assinaturaCanvas()?.obterAssinatura();
   }
 
   protected confirmarRenovar(): void {
@@ -285,7 +293,8 @@ export class EmprestimoDetalheDialogComponent {
    * `service.criar_contrato`/`_gerar_pdf_contrato`/`_gerar_pdf_termo_renovacao`
    * no backend. */
   private assinarContratoPendente(idEmprestimo: number, assinaturaPngBase64: string): void {
-    this.emprestimoService.assinarContrato(idEmprestimo, assinaturaPngBase64, this.tipoContratoPendente).subscribe({
+    const email = this.email.value.trim() || null;
+    this.emprestimoService.assinarContrato(idEmprestimo, assinaturaPngBase64, this.tipoContratoPendente, email).subscribe({
       next: () => {
         this.renovando.set(false);
         this.temContratoOriginal.set(true);

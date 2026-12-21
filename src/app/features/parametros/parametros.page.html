@@ -1,0 +1,75 @@
+<div class="parametros">
+  <h1>Parâmetros</h1>
+
+  @if (erroCarregar()) {
+    <p class="parametros__erro" role="alert">{{ erroCarregar() }}</p>
+  } @else if (parametros(); as p) {
+    <form class="parametros__cartao" (submit)="$event.preventDefault(); salvar()">
+      <h2>E-mails da diretoria</h2>
+      <p>
+        Cada endereço recebe uma cópia em PDF dos contratos e termos de renovação assinados. Eles
+        trazem dados pessoais: cadastre só quem pode vê-los.
+      </p>
+
+      @if (!p.envioConfigurado) {
+        <p class="parametros__aviso">
+          <mat-icon aria-hidden="true">mail_off</mat-icon>
+          O envio de e-mails está desligado. Os endereços ficam salvos, mas nada é enviado até o
+          servidor de e-mail ser configurado.
+        </p>
+      }
+
+      @for (email of emails.controls; track email) {
+        <div class="parametros__linha">
+          <mat-form-field appearance="outline">
+            <mat-label>E-mail {{ $index + 1 }}</mat-label>
+            <input
+              matInput
+              type="email"
+              autocomplete="off"
+              maxlength="254"
+              placeholder="nome@exemplo.org"
+              [formControl]="email"
+              (input)="salvo.set(false)"
+            />
+            <mat-error>Informe um e-mail válido, como nome&#64;exemplo.org.</mat-error>
+          </mat-form-field>
+          <button
+            mat-icon-button
+            type="button"
+            [attr.aria-label]="'Remover e-mail ' + ($index + 1)"
+            (click)="remover($index)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+
+      @if (emails.length < maximo) {
+        <button mat-button type="button" class="parametros__adicionar" (click)="adicionar()">
+          <mat-icon>add</mat-icon>
+          Adicionar e-mail
+        </button>
+      }
+
+      @if (erro()) {
+        <p class="parametros__erro" role="alert">{{ erro() }}</p>
+      }
+
+      <div class="parametros__rodape">
+        <span role="status">
+          @if (salvo()) {
+            Parâmetros salvos.
+          } @else if (p.atualizadoEm) {
+            Última alteração: {{ p.atualizadoPor }}, {{ p.atualizadoEm | date: 'dd/MM/yyyy HH:mm' }}
+          }
+        </span>
+        <button mat-flat-button type="submit" [disabled]="salvando()">
+          {{ salvando() ? 'Salvando...' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+  } @else {
+    <mat-spinner diameter="32" />
+  }
+</div>

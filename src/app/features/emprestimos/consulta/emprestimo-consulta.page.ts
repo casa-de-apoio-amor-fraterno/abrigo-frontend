@@ -1,14 +1,14 @@
+import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { forkJoin } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 
-import { PessoaService } from '../../pessoas/pessoa.service';
-import { EmprestimoService } from '../emprestimo.service';
+import { ConsultaEmprestimosQuery, EmprestimoService } from '../emprestimo.service';
 import { EmprestimoResumo } from '../emprestimo.model';
+import { paraDatetimeLocal } from '../../../shared/util/data';
 import { exportarCsv } from '../../../shared/util/csv';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
 import { EmprestimoDetalheDialogComponent } from '../detalhe-dialog/emprestimo-detalhe-dialog.component';
@@ -18,15 +18,30 @@ import { escutarRefrescoDaLista } from '../../../shared/ui/cadastro-dialog-host/
 
 const ITENS_POR_PAGINA = 20;
 
-const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
-  { valor: '', rotulo: 'Todas' },
-  { valor: 'Pendente', rotulo: 'Pendente' },
-  { valor: 'Devolvido', rotulo: 'Devolvido' }
+const FEITOS_NO_MES = 'mes';
+
+const OPCOES_FILTRO: OpcaoFiltroPill[] = [
+  { valor: '', rotulo: 'Todos' },
+  { valor: 'Pendente', rotulo: 'Pendentes' },
+  { valor: 'proximo', rotulo: 'Próximos a vencer', variante: 'aviso' },
+  { valor: 'vencido', rotulo: 'Vencidos', variante: 'erro' },
+  { valor: 'Devolvido', rotulo: 'Devolvidos' },
+  { valor: FEITOS_NO_MES, rotulo: 'Feitos no mês' }
 ];
+
+/** Formato de `<input type="date">`. */
+function formatoCampo(data: Date): string {
+  return paraDatetimeLocal(data).slice(0, 10);
+}
+
+function formatarData(data: string | null): string {
+  return data ? data.split('-').reverse().join('/') : '';
+}
 
 @Component({
   selector: 'app-emprestimo-consulta-page',
   imports: [
+    DatePipe,
     FormsModule,
     RouterLink,
     RouterOutlet,
@@ -35,16 +50,18 @@ const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
     PaginaConsultaComponent,
     FiltroPillsComponent
   ],
-  templateUrl: './emprestimo-consulta.page.html'
+  templateUrl: './emprestimo-consulta.page.html',
+  styleUrl: './emprestimo-consulta.page.scss'
 })
 export class EmprestimoConsultaPage {
   private readonly emprestimoService = inject(EmprestimoService);
-  private readonly pessoaService = inject(PessoaService);
   private readonly dialog = inject(MatDialog);
 
-  protected readonly opcoesSituacao = OPCOES_SITUACAO;
-  protected readonly situacao = signal('Pendente');
+  protected readonly opcoesFiltro = OPCOES_FILTRO;
+  protected readonly filtro = signal('Pendente');
   protected readonly termoBusca = signal('');
+  protected readonly dataEmprestimoInicio = signal('');
+  protected readonly dataEmprestimoFim = signal('');
   protected readonly dataDevolucaoInicio = signal('');
   protected readonly dataDevolucaoFim = signal('');
   protected readonly carregando = signal(false);
@@ -53,7 +70,6 @@ export class EmprestimoConsultaPage {
   protected readonly total = signal(0);
   protected readonly pagina = signal(0);
 
-  protected readonly nomesPessoas = signal<Record<number, string>>({});
   protected readonly exportando = signal(false);
 
   protected readonly itensPorPagina = ITENS_POR_PAGINA;
@@ -87,7 +103,7 @@ export class EmprestimoConsultaPage {
       width: '480px',
       data: {
         emprestimoId: emprestimo.id,
-        nomePessoa: this.nomesPessoas()[emprestimo.idPessoa] || `Pessoa #${emprestimo.idPessoa}`
+        nomePessoa: this.nome(emprestimo)
       }
     });
   }
@@ -99,51 +115,94 @@ export class EmprestimoConsultaPage {
 
   protected exportarCsv(): void {
     this.exportando.set(true);
-    this.emprestimoService
-      .listar({
-        situacao: this.situacao() || undefined,
-        busca: this.termoBusca().trim() || undefined,
-        dataDevolucaoInicio: this.dataDevolucaoInicio() || undefined,
-        dataDevolucaoFim: this.dataDevolucaoFim() || undefined,
-        take: 2000
-      })
-      .subscribe({
-        next: (resultado) => {
-          const idsPessoas = [...new Set(resultado.items.map((i) => i.idPessoa))].filter(
-            (id) => this.nomesPessoas()[id] === undefined
-          );
-          forkJoin(idsPessoas.map((id) => this.pessoaService.buscar(id))).subscribe({
-            next: (pessoas) => {
-              const mapa = { ...this.nomesPessoas() };
-              pessoas.forEach((p) => (mapa[p.id] = p.nome));
-              this.gerarCsvEmprestimos(resultado.items, mapa);
-            },
-            error: () => this.gerarCsvEmprestimos(resultado.items, this.nomesPessoas())
-          });
-        },
-        error: () => this.exportando.set(false)
-      });
+    this.emprestimoService.listar({ ...this.filtros(), take: 2000 }).subscribe({
+      next: (resultado) => {
+        this.gerarCsv(resultado.items);
+        this.exportando.set(false);
+      },
+      error: () => {
+        this.erro.set('Não foi possível exportar a lista de empréstimos.');
+        this.exportando.set(false);
+      }
+    });
   }
 
-  private gerarCsvEmprestimos(itens: EmprestimoResumo[], nomesPessoas: Record<number, string>): void {
+  private gerarCsv(itens: EmprestimoResumo[]): void {
     exportarCsv(
       'emprestimos.csv',
-      ['Pessoa', 'Material', 'Nº patrimônio', 'Nº contrato', 'Situação'],
+      [
+        'Quem usa',
+        'Responsável',
+        'Material',
+        'Nº patrimônio',
+        'Nº contrato',
+        'Data do empréstimo',
+        'Devolução prevista',
+        'Situação'
+      ],
       itens.map((e) => [
-        nomesPessoas[e.idPessoa] ?? `Pessoa #${e.idPessoa}`,
+        this.nome(e),
+        e.nomeResponsavel ?? '',
         (e.itens ?? []).map((i) => i.descricaoMaterial).join(' / '),
         (e.itens ?? []).map((i) => i.numeroPatrimonioMaterial ?? '-').join(' / '),
         e.numeroContrato,
+        formatarData(e.dataEmprestimo),
+        formatarData(e.dataDevolucao),
         e.situacao
       ])
     );
-    this.exportando.set(false);
   }
 
-  protected filtrarPorSituacao(valor: string): void {
-    this.situacao.set(valor);
+  protected nome(emprestimo: EmprestimoResumo): string {
+    return emprestimo.nomePessoa ?? `Pessoa #${emprestimo.idPessoa}`;
+  }
+
+  protected vencido(emprestimo: EmprestimoResumo): boolean {
+    return (
+      emprestimo.situacao !== 'Devolvido' &&
+      emprestimo.dataDevolucao !== null &&
+      emprestimo.dataDevolucao < paraDatetimeLocal(new Date()).slice(0, 10)
+    );
+  }
+
+  /** "Feitos no mês" preenche o período do empréstimo, que fica à vista e pode
+   * ser ajustado; sair desse filtro limpa o que ele preencheu. */
+  protected filtrar(valor: string): void {
+    if (valor === FEITOS_NO_MES) {
+      const hoje = new Date();
+      this.dataEmprestimoInicio.set(formatoCampo(new Date(hoje.getFullYear(), hoje.getMonth(), 1)));
+      this.dataEmprestimoFim.set(
+        formatoCampo(new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0))
+      );
+    } else if (this.filtro() === FEITOS_NO_MES) {
+      this.dataEmprestimoInicio.set('');
+      this.dataEmprestimoFim.set('');
+    }
+    this.filtro.set(valor);
     this.pagina.set(0);
     this.consultar();
+  }
+
+  protected mudarPeriodoEmprestimo(campo: 'inicio' | 'fim', valor: string): void {
+    (campo === 'inicio' ? this.dataEmprestimoInicio : this.dataEmprestimoFim).set(valor);
+    if (this.filtro() === FEITOS_NO_MES) {
+      this.filtro.set('');
+    }
+  }
+
+  /** Os mesmos para a lista e para o CSV. */
+  private filtros(): ConsultaEmprestimosQuery {
+    const filtro = this.filtro();
+    const prazo = filtro === 'proximo' || filtro === 'vencido';
+    return {
+      situacao: prazo || filtro === FEITOS_NO_MES ? undefined : filtro || undefined,
+      vencimento: prazo ? filtro : undefined,
+      busca: this.termoBusca().trim() || undefined,
+      dataEmprestimoInicio: this.dataEmprestimoInicio() || undefined,
+      dataEmprestimoFim: this.dataEmprestimoFim() || undefined,
+      dataDevolucaoInicio: this.dataDevolucaoInicio() || undefined,
+      dataDevolucaoFim: this.dataDevolucaoFim() || undefined
+    };
   }
 
   protected paginaAnterior(): void {
@@ -168,10 +227,7 @@ export class EmprestimoConsultaPage {
 
     this.emprestimoService
       .listar({
-        situacao: this.situacao() || undefined,
-        busca: this.termoBusca().trim() || undefined,
-        dataDevolucaoInicio: this.dataDevolucaoInicio() || undefined,
-        dataDevolucaoFim: this.dataDevolucaoFim() || undefined,
+        ...this.filtros(),
         skip: this.pagina() * ITENS_POR_PAGINA,
         take: ITENS_POR_PAGINA
       })
@@ -180,23 +236,11 @@ export class EmprestimoConsultaPage {
           this.itens.set(resultado.items);
           this.total.set(resultado.total);
           this.carregando.set(false);
-          this.carregarNomes(resultado.items);
         },
         error: () => {
           this.erro.set('Não foi possível carregar a lista de empréstimos.');
           this.carregando.set(false);
         }
       });
-  }
-
-  private carregarNomes(itens: EmprestimoResumo[]): void {
-    const idsFaltantes = [...new Set(itens.map((i) => i.idPessoa))].filter(
-      (id) => this.nomesPessoas()[id] === undefined
-    );
-    idsFaltantes.forEach((id) => {
-      this.pessoaService.buscar(id).subscribe((pessoa) => {
-        this.nomesPessoas.update((mapa) => ({ ...mapa, [pessoa.id]: pessoa.nome }));
-      });
-    });
   }
 }

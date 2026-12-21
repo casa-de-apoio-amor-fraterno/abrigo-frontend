@@ -1,0 +1,31 @@
+:host {
+  flex-basis: 100%;
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--abrigo-border);
+  font-size: 14px;
+  color: var(--abrigo-ink);
+}
+
+p {
+  margin: 0;
+}
+
+.envio-contrato {
+  &__titulo {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--abrigo-texto-secundario);
+  }
+
+  &__linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__falhou {
+    color: var(--mat-sys-error);
+  }
+}

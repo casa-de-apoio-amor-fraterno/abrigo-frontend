@@ -1,12 +1,19 @@
+import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 
 import { descreverErroHttp } from '../../../core/http/api-error';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
+import {
+  ContatoFormDialogComponent,
+  ContatoFormDialogData,
+  ContatoFormDialogResultado
+} from '../../../shared/ui/contatos-tab/contato-form-dialog.component';
 import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
 import { SolicitacaoCadastro, SituacaoSolicitacaoCadastro } from '../solicitacao-cadastro.model';
 import { SolicitacaoCadastroService } from '../solicitacao-cadastro.service';
@@ -27,17 +34,20 @@ const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
  */
 @Component({
   selector: 'app-solicitacao-cadastro-consulta-page',
-  imports: [FormsModule, MatButtonModule, MatIconModule, PaginaConsultaComponent, FiltroPillsComponent],
+  imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, PaginaConsultaComponent, FiltroPillsComponent],
   templateUrl: './solicitacao-cadastro-consulta.page.html',
   styleUrl: './solicitacao-cadastro-consulta.page.scss'
 })
 export class SolicitacaoCadastroConsultaPage {
   private readonly solicitacaoService = inject(SolicitacaoCadastroService);
+  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly opcoesSituacao = OPCOES_SITUACAO;
   protected readonly situacao = signal<SituacaoSolicitacaoCadastro | ''>('Pendente');
   protected readonly termoBusca = signal('');
+  protected readonly solicitacaoInicio = signal('');
+  protected readonly solicitacaoFim = signal('');
   protected readonly carregando = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly itens = signal<SolicitacaoCadastro[]>([]);
@@ -84,10 +94,39 @@ export class SolicitacaoCadastroConsultaPage {
   }
 
   protected aprovar(solicitacao: SolicitacaoCadastro): void {
+    if (!solicitacao.telefone?.trim()) {
+      this.pedirContatoEAprovar(solicitacao);
+      return;
+    }
     if (!confirm(`Aprovar o cadastro de "${solicitacao.nome}"? Isso cria um novo registro de pessoa.`)) {
       return;
     }
     this.processar(solicitacao, this.solicitacaoService.aprovar(solicitacao.id));
+  }
+
+  /** Solicitações antigas podem não ter telefone, e toda pessoa precisa de um contato. */
+  private pedirContatoEAprovar(solicitacao: SolicitacaoCadastro): void {
+    this.dialog
+      .open<ContatoFormDialogComponent, ContatoFormDialogData, ContatoFormDialogResultado>(
+        ContatoFormDialogComponent,
+        {
+          width: '480px',
+          maxWidth: '95vw',
+          data: {
+            recursoBase: '',
+            contato: null,
+            modoLocal: true,
+            aviso: `O cadastro de "${solicitacao.nome}" veio sem telefone. Informe um contato para aprovar e criar a pessoa.`,
+            textoSalvar: 'Aprovar cadastro'
+          }
+        }
+      )
+      .afterClosed()
+      .subscribe((resultado) => {
+        if (resultado?.tipo === 'local-salvar') {
+          this.processar(solicitacao, this.solicitacaoService.aprovar(solicitacao.id, resultado.dados));
+        }
+      });
   }
 
   protected revogar(solicitacao: SolicitacaoCadastro): void {
@@ -121,6 +160,8 @@ export class SolicitacaoCadastroConsultaPage {
       .listar({
         situacao: this.situacao() || undefined,
         busca: this.termoBusca().trim() || undefined,
+        solicitacaoInicio: this.solicitacaoInicio() || undefined,
+        solicitacaoFim: this.solicitacaoFim() || undefined,
         skip: this.pagina() * ITENS_POR_PAGINA,
         take: ITENS_POR_PAGINA
       })

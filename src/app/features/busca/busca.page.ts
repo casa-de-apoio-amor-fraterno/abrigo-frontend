@@ -91,6 +91,9 @@ export class BuscaPage {
   protected readonly buscando = signal(false);
   protected readonly buscou = signal(false);
 
+  /** O termo da última busca — o campo pode já ter outro texto digitado. */
+  private termoBuscado = '';
+
   protected readonly pessoas = signal<PessoaResumo[]>([]);
   protected readonly estadias = signal<EstadiaComPessoa[]>([]);
   protected readonly emprestimos = signal<EmprestimoComPessoa[]>([]);
@@ -148,6 +151,9 @@ export class BuscaPage {
       : '—';
     return [
       { rotulo: 'Pessoa', valor: emprestimo.nomePessoa },
+      ...(emprestimo.nomeResponsavel
+        ? [{ rotulo: 'Responsável', valor: emprestimo.nomeResponsavel }]
+        : []),
       { rotulo: 'Nº contrato', valor: emprestimo.numeroContrato || '—' },
       { rotulo: 'Situação atual', valor: emprestimo.situacao },
       { rotulo: 'Devolução prevista', valor: prazo }
@@ -176,6 +182,7 @@ export class BuscaPage {
       return;
     }
 
+    this.termoBuscado = termo;
     this.buscando.set(true);
     this.buscou.set(true);
 
@@ -188,7 +195,7 @@ export class BuscaPage {
       this.materiais.set(materiais.items);
       this.voluntarios.set(voluntarios.items);
       this.buscarEstadiasDasPessoas(pessoas.items);
-      this.buscarEmprestimosDasPessoas(pessoas.items);
+      this.buscarEmprestimos(pessoas.items, termo);
       this.buscando.set(false);
     });
   }
@@ -271,26 +278,29 @@ export class BuscaPage {
     });
   }
 
-  private buscarEmprestimosDasPessoas(pessoas: PessoaResumo[]): void {
+  /** Empréstimos de quem usa o material (pessoas encontradas) e os que a
+   * pessoa buscada só assinou como responsável, que não está em Pessoas. */
+  private buscarEmprestimos(pessoas: PessoaResumo[], termo: string): void {
     const candidatas = pessoas.slice(0, LIMITE_PESSOAS_PARA_EMPRESTIMOS);
-    if (candidatas.length === 0) {
-      this.emprestimos.set([]);
-      return;
-    }
-
     forkJoin(
-      candidatas.map((pessoa) =>
-        this.emprestimoService
-          .listar({ idPessoa: pessoa.id, take: LIMITE_RESULTADOS })
-          .pipe(catchError(() => of({ items: [], total: 0 })))
+      [...candidatas.map((pessoa) => ({ idPessoa: pessoa.id })), { responsavel: termo }].map(
+        (filtro) =>
+          this.emprestimoService
+            .listar({ ...filtro, take: LIMITE_RESULTADOS })
+            .pipe(catchError(() => of({ items: [], total: 0 })))
       )
     ).subscribe((resultados) => {
-      const todos: EmprestimoComPessoa[] = [];
-      resultados.forEach((resultado, indice) => {
-        const nomePessoa = candidatas[indice].nome;
-        resultado.items.forEach((emprestimo) => todos.push({ ...emprestimo, nomePessoa }));
-      });
-      this.emprestimos.set(todos);
+      if (termo !== this.termoBuscado) {
+        return;
+      }
+      const porId = new Map<number, EmprestimoComPessoa>();
+      for (const emprestimo of resultados.flatMap((r) => r.items)) {
+        porId.set(emprestimo.id, {
+          ...emprestimo,
+          nomePessoa: emprestimo.nomePessoa ?? `Pessoa #${emprestimo.idPessoa}`
+        });
+      }
+      this.emprestimos.set([...porId.values()]);
     });
   }
 
@@ -347,7 +357,7 @@ export class BuscaPage {
       .afterClosed()
       .subscribe((alterou) => {
         if (alterou) {
-          this.buscarEmprestimosDasPessoas(this.pessoas());
+          this.buscarEmprestimos(this.pessoas(), this.termoBuscado);
         }
       });
   }

@@ -8,14 +8,15 @@ export function paraModel(dto: PessoaResumoDto): PessoaResumo {
     cpf: dto.cpf,
     telefone_principal: dto.telefone_principal,
     data_nascimento: dto.data_nascimento,
-    tem_foto: dto.tem_foto
+    tem_foto: dto.tem_foto,
+    emprestimos_abertos: dto.emprestimos_abertos,
   };
 }
 
 export function paraListaModel(dto: ListaPessoasDto): ListaPessoas {
   return {
     items: dto.items.map(paraModel),
-    total: dto.total
+    total: dto.total,
   };
 }
 
@@ -27,7 +28,6 @@ export function paraPessoaModel(dto: PessoaDto): Pessoa {
     rg: dto.rg,
     cpf: dto.cpf,
     profissao: dto.profissao,
-    cartao_sus: dto.cartao_sus,
     endereco: dto.endereco,
     ponto_referencia: dto.ponto_referencia,
     id_hospital: dto.id_hospital,
@@ -37,7 +37,7 @@ export function paraPessoaModel(dto: PessoaDto): Pessoa {
     ativo: dto.ativo,
     data_cadastro: dto.data_cadastro,
     tem_foto: dto.tem_foto,
-    telefone_principal: dto.telefone_principal
+    telefone_principal: dto.telefone_principal,
   };
 }
 
@@ -48,12 +48,10 @@ export function paraEntradaDto(formulario: PessoaFormulario): PessoaEntradaDto {
     rg: formulario.rg,
     cpf: formulario.cpf,
     profissao: formulario.profissao,
-    cartao_sus: formulario.cartao_sus,
     endereco: formulario.endereco,
     ponto_referencia: formulario.ponto_referencia,
-    id_hospital: formulario.id_hospital,
     id_municipio: formulario.id_municipio,
     id_estado: formulario.id_estado,
-    observacao: formulario.observacao
+    observacao: formulario.observacao,
   };
 }

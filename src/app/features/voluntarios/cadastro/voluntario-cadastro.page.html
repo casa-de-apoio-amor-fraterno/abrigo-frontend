@@ -67,6 +67,7 @@
       <app-contatos-tab
         [recursoBase]="contatosUrl ?? ''"
         [modoLocal]="!modoEdicao"
+        [contatosIniciais]="contatosLocais()"
         (contatosLocaisChange)="contatosLocais.set($event)"
       />
     </div>

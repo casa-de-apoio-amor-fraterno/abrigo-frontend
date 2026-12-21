@@ -2,6 +2,9 @@
 
 <form [formGroup]="form" (ngSubmit)="salvar()">
   <mat-dialog-content class="contatos__dialog-conteudo">
+    @if (data.aviso) {
+      <p class="contatos__aviso">{{ data.aviso }}</p>
+    }
     <div class="contatos__grade">
       <mat-form-field appearance="outline" class="contatos__campo">
         <mat-label>Número</mat-label>
@@ -26,13 +29,18 @@
       </div>
     </div>
 
+    @if (data.unicoObrigatorio) {
+      <p class="contatos__aviso">
+        Este é o único contato. Para removê-lo, inclua outro antes.
+      </p>
+    }
     @if (erro()) {
       <p class="contatos__erro">{{ erro() }}</p>
     }
   </mat-dialog-content>
 
   <mat-dialog-actions class="contatos__acoes">
-    @if (modoEdicao) {
+    @if (modoEdicao && !data.unicoObrigatorio) {
       <button
         mat-button
         type="button"
@@ -49,7 +57,7 @@
       @if (salvando()) {
         <mat-spinner diameter="20" />
       } @else {
-        Salvar contato
+        {{ data.textoSalvar ?? 'Salvar contato' }}
       }
     </button>
   </mat-dialog-actions>

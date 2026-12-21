@@ -18,6 +18,11 @@ export interface ContatoFormDialogData {
   // existe (ex.: pessoa em criação), então este popup não chama a API —
   // só devolve os dados digitados pro chamador guardar num array local.
   modoLocal?: boolean;
+  /** Único contato de um dono que precisa ter ao menos um: não dá para remover. */
+  unicoObrigatorio?: boolean;
+  /** Explicação acima dos campos, para quem abre o popup fora da aba de contatos. */
+  aviso?: string;
+  textoSalvar?: string;
 }
 
 export type ContatoFormDialogResultado =

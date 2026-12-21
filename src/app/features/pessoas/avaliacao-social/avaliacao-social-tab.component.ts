@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -37,7 +37,7 @@ import { AvaliacaoSocialService } from './avaliacao-social.service';
   styleUrl: './avaliacao-social-tab.component.scss'
 })
 export class AvaliacaoSocialTabComponent {
-  readonly pessoaId = input<number>(0);
+  readonly pessoaId = input.required<number>();
 
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(AvaliacaoSocialService);
@@ -73,7 +73,8 @@ export class AvaliacaoSocialTabComponent {
   });
 
   constructor() {
-    this.carregar();
+    // effect(), não chamada direta: no construtor o `pessoaId` ainda não chegou.
+    effect(() => this.carregar());
   }
 
   private carregar(): void {

@@ -41,6 +41,12 @@
       <div class="shell__usuario-nome" mat-menu-item disabled>
         {{ sessao()?.nome ?? 'Usuário' }}
       </div>
+      @if (podeVerParametros()) {
+        <a mat-menu-item routerLink="/parametros">
+          <mat-icon>settings</mat-icon>
+          <span>Parâmetros</span>
+        </a>
+      }
       <button mat-menu-item (click)="theme.alternar()">
         <mat-icon>{{ theme.tema() === 'escuro' ? 'light_mode' : 'dark_mode' }}</mat-icon>
         <span>{{ theme.tema() === 'escuro' ? 'Tema claro' : 'Tema escuro' }}</span>
@@ -92,6 +98,12 @@
             <a mat-menu-item [routerLink]="item.rota">
               <mat-icon>{{ item.icone }}</mat-icon>
               <span>{{ item.rotulo }}</span>
+            </a>
+          }
+          @if (podeVerParametros()) {
+            <a mat-menu-item routerLink="/parametros">
+              <mat-icon>settings</mat-icon>
+              <span>Parâmetros</span>
             </a>
           }
           <button mat-menu-item (click)="theme.alternar()">

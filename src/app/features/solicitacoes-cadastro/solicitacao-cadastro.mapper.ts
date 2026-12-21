@@ -9,7 +9,8 @@ export function paraModel(dto: SolicitacaoCadastroDto): SolicitacaoCadastro {
     telefone: dto.telefone,
     dataNascimento: dto.data_nascimento,
     situacao: dto.situacao,
-    dataSolicitacao: dto.data_solicitacao,
+    // A API manda em UTC, sem dizer o fuso.
+    dataSolicitacao: `${dto.data_solicitacao}Z`,
     temFoto: dto.tem_foto,
     idPessoa: dto.id_pessoa,
     idUsuarioAnalise: dto.id_usuario_analise,

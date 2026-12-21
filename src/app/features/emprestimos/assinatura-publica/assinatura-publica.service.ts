@@ -5,7 +5,12 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
 export interface ResumoAssinaturaPublica {
+  /** Quem assina. */
   nome_pessoa: string;
+  /** Quem usa o material, só quando é outra pessoa. */
+  nome_beneficiario: string | null;
+  email: string | null;
+  envio_email: boolean;
   numero_contrato: string | null;
   itens: { descricao: string; numero_patrimonio: string | null }[];
   data_inicio: string;
@@ -29,14 +34,24 @@ export class AssinaturaPublicaService {
     return this.http.post<ResumoAssinaturaPublica>(`${this.resource}/${token}/verificar`, { cpf_final: cpfFinal });
   }
 
-  previa(token: string, cpfFinal: string): Observable<Blob> {
-    return this.http.post(`${this.resource}/${token}/previa`, { cpf_final: cpfFinal }, { responseType: 'blob' });
+  previa(token: string, cpfFinal: string, email: string | null): Observable<Blob> {
+    return this.http.post(
+      `${this.resource}/${token}/previa`,
+      { cpf_final: cpfFinal, email },
+      { responseType: 'blob' }
+    );
   }
 
-  assinar(token: string, cpfFinal: string, assinaturaPngBase64: string): Observable<{ assinado: boolean }> {
+  assinar(
+    token: string,
+    cpfFinal: string,
+    assinaturaPngBase64: string,
+    email: string | null
+  ): Observable<{ assinado: boolean }> {
     return this.http.post<{ assinado: boolean }>(`${this.resource}/${token}/assinar`, {
       cpf_final: cpfFinal,
-      assinatura_png_base64: assinaturaPngBase64
+      assinatura_png_base64: assinaturaPngBase64,
+      email
     });
   }
 }

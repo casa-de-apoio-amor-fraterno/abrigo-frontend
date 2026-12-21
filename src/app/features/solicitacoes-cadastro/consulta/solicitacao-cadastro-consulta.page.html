@@ -18,13 +18,31 @@
     [valor]="situacao()"
     (mudanca)="filtrarPorSituacao($any($event))"
   />
-  <form filtros class="consulta__busca" (ngSubmit)="buscar()">
+  <form filtros class="consulta__busca consulta__busca--com-periodo" (ngSubmit)="buscar()">
     <input
       type="search"
-      placeholder="Buscar por nome ou CPF..."
+      placeholder="Buscar por nome, CPF ou telefone..."
       [value]="termoBusca()"
       (input)="termoBusca.set($any($event.target).value)"
     />
+    <div class="consulta__busca-periodo">
+      <label class="consulta__busca-data">
+        Solicitado de
+        <input
+          type="date"
+          [value]="solicitacaoInicio()"
+          (input)="solicitacaoInicio.set($any($event.target).value)"
+        />
+      </label>
+      <label class="consulta__busca-data">
+        até
+        <input
+          type="date"
+          [value]="solicitacaoFim()"
+          (input)="solicitacaoFim.set($any($event.target).value)"
+        />
+      </label>
+    </div>
     <button mat-flat-button type="submit" class="consulta__busca-btn">Buscar</button>
   </form>
 
@@ -35,6 +53,7 @@
         <th>Nome</th>
         <th>CPF</th>
         <th>Telefone</th>
+        <th>Solicitado em</th>
         <th>Situação</th>
         <th></th>
       </tr>
@@ -52,6 +71,7 @@
           <td class="consulta__coluna-principal">{{ solicitacao.nome }}</td>
           <td>{{ solicitacao.cpf || '—' }}</td>
           <td>{{ solicitacao.telefone || '—' }}</td>
+          <td>{{ solicitacao.dataSolicitacao | date: 'dd/MM/yyyy HH:mm' }}</td>
           <td>
             <span
               class="consulta__badge"

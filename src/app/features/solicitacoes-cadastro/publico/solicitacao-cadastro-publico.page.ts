@@ -49,7 +49,7 @@ export class SolicitacaoCadastroPublicoPage {
     nome: ['', [Validators.required]],
     dataNascimento: ['', [Validators.required]],
     cpf: [''],
-    telefone: ['']
+    telefone: ['', [Validators.required]]
   });
 
   protected capturarFoto(arquivo: Blob): void {
@@ -85,7 +85,7 @@ export class SolicitacaoCadastroPublicoPage {
         nome: valores.nome,
         dataNascimento: valores.dataNascimento,
         cpf: valores.cpf || null,
-        telefone: valores.telefone || null,
+        telefone: valores.telefone,
         foto: this.fotoLocal()
       })
       .subscribe({

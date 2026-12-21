@@ -15,11 +15,71 @@
       <div class="cadastro__grade">
         <div class="cadastro__campo cadastro__campo--largo">
           <app-pessoa-autocomplete
-            label="Pessoa"
+            label="Quem usa o material"
             [valorInicial]="pessoaSelecionada()"
             (selecionada)="selecionarPessoa($event)"
           />
+          <mat-checkbox
+            [checked]="outraPessoaAssina()"
+            [disabled]="contratoOriginal() !== null"
+            (change)="marcarOutraPessoaAssina($event.checked)"
+          >
+            Outra pessoa retira e assina
+          </mat-checkbox>
+          @if (contratoOriginal() !== null) {
+            <p class="cadastro__subtitulo">
+              O contrato já foi assinado: quem assina não pode mais ser trocado.
+            </p>
+          }
         </div>
+
+        @if (outraPessoaAssina()) {
+          <fieldset class="cadastro__responsavel" [formGroup]="formResponsavel">
+            <legend>Responsável pelo empréstimo</legend>
+            <div class="cadastro__grade">
+              <mat-form-field appearance="outline" class="cadastro__campo">
+                <mat-label>Nome do responsável</mat-label>
+                <input matInput maxlength="100" formControlName="nome" />
+                <mat-error>Informe o nome de quem assina.</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="cadastro__campo">
+                <mat-label>CPF do responsável</mat-label>
+                <input matInput inputmode="numeric" maxlength="14" formControlName="cpf" />
+                <mat-error>Informe os 11 números do CPF.</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="cadastro__campo">
+                <mat-label>Telefone do responsável</mat-label>
+                <input matInput type="tel" maxlength="60" formControlName="telefone" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="cadastro__campo">
+                <mat-label>Vínculo com quem usa</mat-label>
+                <mat-select formControlName="parentesco">
+                  <mat-option value="">Não informado</mat-option>
+                  @for (grau of grausParentesco; track grau) {
+                    <mat-option [value]="grau">{{ grau }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="cadastro__campo cadastro__campo--largo">
+                <mat-label>Endereço do responsável</mat-label>
+                <input matInput maxlength="150" formControlName="endereco" />
+              </mat-form-field>
+            </div>
+          </fieldset>
+        }
+
+        <mat-form-field appearance="outline" class="cadastro__campo cadastro__campo--largo">
+          <mat-label>E-mail de quem assina (opcional)</mat-label>
+          <input
+            matInput
+            type="email"
+            autocomplete="off"
+            maxlength="254"
+            placeholder="nome@exemplo.org"
+            formControlName="emailAssinante"
+          />
+          <mat-error>Informe um e-mail válido, como nome&#64;exemplo.org.</mat-error>
+        </mat-form-field>
 
         <mat-form-field appearance="outline" class="cadastro__campo">
           <mat-label>Número do contrato</mat-label>
@@ -156,6 +216,9 @@
                 <mat-icon>picture_as_pdf</mat-icon>
                 Abrir PDF
               </button>
+              @if (envio()?.configurado) {
+                <app-envio-contrato [contrato]="contrato" />
+              }
             </li>
           }
         </ul>
@@ -165,17 +228,33 @@
         <p class="cadastro__erro">{{ erroContrato() }}</p>
       }
 
+      @if (temAlteracaoPendente()) {
+        <p class="cadastro__aviso" role="status">
+          Há alterações não salvas. Salve o empréstimo antes de assinar ou gerar o link.
+        </p>
+      }
+
       @if (contratoOriginal() === null) {
         <p class="cadastro__subtitulo">
-          Peça pro responsável assinar na tela abaixo (toque ou caneta) pra gerar o termo de
-          comodato assinado.
+          Peça para {{ nomeAssinante() }} assinar na tela abaixo (toque ou caneta) para gerar o
+          termo de comodato assinado.
         </p>
 
+        <app-email-assinante
+          [controle]="emailAssinatura"
+          [envioLigado]="envio()?.configurado ?? false"
+          [avisarDesligado]="envio()?.configurado === false"
+        />
         <app-assinatura-canvas />
 
         <div class="cadastro__subsecao-cabecalho">
           @if (emprestimoId !== null) {
-            <button mat-stroked-button type="button" (click)="gerarLinkAssinatura()">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="temAlteracaoPendente()"
+              (click)="gerarLinkAssinatura()"
+            >
               <mat-icon>link</mat-icon>
               Gerar link para a pessoa assinar
             </button>
@@ -202,9 +281,14 @@
         </div>
       } @else {
         <p class="cadastro__subtitulo">
-          Termo aditivo de renovação de prazo — peça pro responsável assinar na tela abaixo.
+          Termo aditivo de renovação de prazo — peça para {{ nomeAssinante() }} assinar na tela abaixo.
         </p>
 
+        <app-email-assinante
+          [controle]="emailAssinatura"
+          [envioLigado]="envio()?.configurado ?? false"
+          [avisarDesligado]="envio()?.configurado === false"
+        />
         <app-assinatura-canvas />
 
         <div class="cadastro__subsecao-cabecalho">

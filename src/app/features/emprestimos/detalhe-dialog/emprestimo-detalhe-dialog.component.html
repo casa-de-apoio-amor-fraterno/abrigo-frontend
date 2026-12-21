@@ -44,6 +44,31 @@
           <dd>{{ p.cpf ? cpfMascarado(p.cpf) : '—' }}</dd>
         </div>
       }
+      @if (emp.responsavel; as r) {
+        <div class="emprestimo-detalhe__campo emprestimo-detalhe__campo--largo">
+          <dt>Responsável (retira e assina)</dt>
+          <dd>
+            {{ r.nome }}
+            @if (r.parentesco) {
+              ({{ r.parentesco }})
+            }
+          </dd>
+        </div>
+        <div class="emprestimo-detalhe__campo">
+          <dt>Telefone do responsável</dt>
+          <dd>{{ r.telefone || '—' }}</dd>
+        </div>
+        <div class="emprestimo-detalhe__campo">
+          <dt>CPF do responsável</dt>
+          <dd>{{ cpfMascarado(r.cpf) }}</dd>
+        </div>
+      }
+      @if (emp.emailAssinante) {
+        <div class="emprestimo-detalhe__campo emprestimo-detalhe__campo--largo">
+          <dt>E-mail de quem assina</dt>
+          <dd class="emprestimo-detalhe__email">{{ emp.emailAssinante }}</dd>
+        </div>
+      }
       <div class="emprestimo-detalhe__campo emprestimo-detalhe__campo--largo">
         <dt>Observação</dt>
         <dd class="emprestimo-detalhe__observacao">{{ emp.observacao || '—' }}</dd>
@@ -110,11 +135,16 @@
         } @else {
           <p class="emprestimo-detalhe__subtitulo">
             @if (temContratoOriginal()) {
-              Peça pro responsável assinar abaixo pra gerar o termo de renovação.
+              Peça para {{ emp.responsavel?.nome || pessoa()?.nome || 'a pessoa' }} assinar abaixo para gerar o termo de renovação.
             } @else {
-              Peça pro responsável assinar abaixo pra gerar o contrato de comodato original.
+              Peça para {{ emp.responsavel?.nome || pessoa()?.nome || 'a pessoa' }} assinar abaixo para gerar o contrato de comodato original.
             }
           </p>
+          <app-email-assinante
+            [controle]="email"
+            [envioLigado]="envio()?.configurado ?? false"
+            [avisarDesligado]="envio()?.configurado === false"
+          />
           <app-assinatura-canvas />
         }
       </div>

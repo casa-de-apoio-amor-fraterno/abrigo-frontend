@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal, input, output } from '@angular/core';
+import { Component, effect, inject, signal, input, output, untracked } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -43,6 +43,14 @@ export class ContatosTabComponent {
   // este componente sem suporte a contatos aninhados no backend ainda.
   readonly modoLocal = input<boolean>(false);
   readonly contatosLocaisChange = output<ContatoFormulario[]>();
+  // A aba é destruída ao trocar de aba: sem receber de volta o que já foi
+  // digitado, ela reabriria vazia e o próximo contato apagaria os anteriores.
+  readonly contatosIniciais = input<ContatoFormulario[]>([]);
+
+  /** O dono precisa ter ao menos um contato (Pessoa sim, Voluntário não). */
+  readonly obrigatorio = input<boolean>(false);
+  /** Quantos contatos estão gravados, a cada carga (fora do modo local). */
+  readonly quantidadeChange = output<number>();
 
   private readonly service = inject(ContatoService);
   private readonly dialog = inject(MatDialog);
@@ -61,6 +69,9 @@ export class ContatosTabComponent {
     // valor padrão. O effect roda depois, reativo, já com o valor real.
     effect(() => {
       if (this.modoLocal()) {
+        // untracked: só o valor de quando a aba abre interessa.
+        const iniciais = untracked(this.contatosIniciais);
+        this.contatos.set(iniciais.map((c) => ({ id: this.proximoIdLocal--, ...c })));
         this.carregando.set(false);
       } else if (this.recursoBase()) {
         this.carregar();
@@ -74,6 +85,7 @@ export class ContatosTabComponent {
       next: (contatos) => {
         this.contatos.set(contatos);
         this.carregando.set(false);
+        this.quantidadeChange.emit(contatos.length);
       },
       error: () => {
         this.erro.set('Não foi possível carregar os contatos.');
@@ -96,7 +108,13 @@ export class ContatosTabComponent {
         width: '480px',
         maxWidth: '95vw',
         autoFocus: false,
-        data: { recursoBase: this.recursoBase(), contato, modoLocal: this.modoLocal() }
+        data: {
+          recursoBase: this.recursoBase(),
+          contato,
+          modoLocal: this.modoLocal(),
+          // Em modo local nada foi gravado ainda: dá para remover e refazer.
+          unicoObrigatorio: this.obrigatorio() && !this.modoLocal() && this.contatos().length === 1
+        }
       })
       .afterClosed()
       .subscribe((resultado) => {

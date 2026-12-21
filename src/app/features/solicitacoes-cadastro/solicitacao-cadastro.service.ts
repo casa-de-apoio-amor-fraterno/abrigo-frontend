@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
+import { paraEntradaDto as paraContatoEntradaDto } from '../../shared/data/contato/contato.mapper';
+import { ContatoFormulario } from '../../shared/data/contato/contato.model';
 import { ListaSolicitacoesCadastroDto, SolicitacaoCadastroDto } from './solicitacao-cadastro.dto';
 import { paraListaModel, paraModel } from './solicitacao-cadastro.mapper';
 import {
@@ -15,13 +17,17 @@ export interface NovaSolicitacaoCadastro {
   nome: string;
   dataNascimento: string;
   cpf?: string | null;
-  telefone?: string | null;
+  /** Vira o primeiro contato da pessoa na aprovação. */
+  telefone: string;
   foto?: Blob | null;
 }
 
 export interface ConsultaSolicitacoesCadastroQuery {
   situacao?: SituacaoSolicitacaoCadastro;
   busca?: string;
+  /** Datas no formato `yyyy-MM-dd`. */
+  solicitacaoInicio?: string;
+  solicitacaoFim?: string;
   skip?: number;
   take?: number;
 }
@@ -40,9 +46,7 @@ export class SolicitacaoCadastroService {
     if (dados.cpf) {
       formData.append('cpf', dados.cpf);
     }
-    if (dados.telefone) {
-      formData.append('telefone', dados.telefone);
-    }
+    formData.append('telefone', dados.telefone);
     if (dados.foto) {
       formData.append('arquivo', dados.foto, 'foto.jpg');
     }
@@ -60,6 +64,12 @@ export class SolicitacaoCadastroService {
     if (query.busca) {
       params['busca'] = query.busca;
     }
+    if (query.solicitacaoInicio) {
+      params['solicitacao_inicio'] = query.solicitacaoInicio;
+    }
+    if (query.solicitacaoFim) {
+      params['solicitacao_fim'] = query.solicitacaoFim;
+    }
     return this.http
       .get<ListaSolicitacoesCadastroDto>(this.resource, { params })
       .pipe(map(paraListaModel));
@@ -72,8 +82,12 @@ export class SolicitacaoCadastroService {
     return this.http.get(`${this.resource}/${id}/foto`, { responseType: 'blob' });
   }
 
-  aprovar(id: number): Observable<SolicitacaoCadastro> {
-    return this.http.post<SolicitacaoCadastroDto>(`${this.resource}/${id}/aprovar`, {}).pipe(map(paraModel));
+  /** `contato` só é preciso quando a solicitação não tem telefone. */
+  aprovar(id: number, contato?: ContatoFormulario): Observable<SolicitacaoCadastro> {
+    const corpo = contato ? { contato: paraContatoEntradaDto(contato) } : {};
+    return this.http
+      .post<SolicitacaoCadastroDto>(`${this.resource}/${id}/aprovar`, corpo)
+      .pipe(map(paraModel));
   }
 
   revogar(id: number): Observable<SolicitacaoCadastro> {

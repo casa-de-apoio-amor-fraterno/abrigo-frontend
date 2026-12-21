@@ -5,7 +5,8 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
-import { EmprestimoContrato } from '../emprestimo.model';
+import { EnvioContratoComponent } from '../envio-contrato/envio-contrato.component';
+import { EmprestimoContrato, EnvioEmail } from '../emprestimo.model';
 import { EmprestimoService } from '../emprestimo.service';
 
 export interface ContratosDialogData {
@@ -19,7 +20,7 @@ export interface ContratosDialogData {
  * listagem. */
 @Component({
   selector: 'app-contratos-dialog',
-  imports: [DatePipe, MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [DatePipe, MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, EnvioContratoComponent],
   templateUrl: './contratos-dialog.component.html',
   styleUrl: './contratos-dialog.component.scss'
 })
@@ -32,7 +33,10 @@ export class ContratosDialogComponent {
   protected readonly erro = signal<string | null>(null);
   protected readonly contratos = signal<EmprestimoContrato[]>([]);
 
+  protected readonly envio = signal<EnvioEmail | null>(null);
+
   constructor() {
+    this.emprestimoService.situacaoEnvioEmail().subscribe((envio) => this.envio.set(envio));
     this.emprestimoService.listarContratos(this.data.emprestimoId).subscribe({
       next: (contratos) => {
         this.contratos.set(contratos);

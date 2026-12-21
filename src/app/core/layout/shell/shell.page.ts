@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -34,6 +34,7 @@ export class ShellPage {
   protected readonly navItensPrincipais = NAV_ITEMS.slice(0, NAV_ITEMS_MOBILE_PRINCIPAIS);
   protected readonly navItensSecundarios = NAV_ITEMS.slice(NAV_ITEMS_MOBILE_PRINCIPAIS);
   protected readonly sessao = this.auth.sessao;
+  protected readonly podeVerParametros = computed(() => this.sessao()?.perfil === 'geral');
 
   protected readonly termoBusca = signal('');
 

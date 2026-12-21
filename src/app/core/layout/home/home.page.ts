@@ -46,6 +46,11 @@ const OPCOES_TIPO_PESSOA: OpcaoFiltroPill[] = [
  * só "aqui cabe mais um leito". */
 type LeitoVago = { vago: true };
 
+interface ContatoAlerta {
+  url: string;
+  rotulo: string;
+}
+
 @Component({
   selector: 'app-home-page',
   imports: [
@@ -103,13 +108,21 @@ export class HomePage {
   protected readonly alertasVencimento = signal<AlertaVencimentoEmprestimo[]>([]);
 
   protected readonly termoBuscaVencimentos = signal('');
+  private readonly alertasComContatos = computed(() =>
+    this.alertasVencimento().map((alerta) => ({ ...alerta, contatos: this.contatosAlerta(alerta) }))
+  );
   protected readonly alertasFiltrados = computed(() => {
     const termo = this.normalizarBusca(this.termoBuscaVencimentos());
     if (!termo) {
-      return this.alertasVencimento();
+      return this.alertasComContatos();
     }
-    return this.alertasVencimento().filter((alerta) => {
-      const alvos = [alerta.nomePessoa, alerta.descricaoMaterial, alerta.numeroPatrimonioMaterial ?? ''];
+    return this.alertasComContatos().filter((alerta) => {
+      const alvos = [
+        alerta.nomePessoa,
+        alerta.nomeResponsavel ?? '',
+        alerta.descricaoMaterial,
+        alerta.numeroPatrimonioMaterial ?? ''
+      ];
       return alvos.some((alvo) => this.normalizarBusca(alvo).includes(termo));
     });
   });
@@ -251,19 +264,36 @@ export class HomePage {
     return alerta.diasRestantes <= LIMITE_DIAS_URGENTE ? 'urgente' : 'proximo';
   }
 
-  /** `null` quando não há telefone cadastrado ou não dá pra extrair um
-   * número plausível dele (ver shared/util/whatsapp) — o template não
-   * mostra o botão de contato nesse caso. */
-  protected linkWhatsappAlerta(alerta: AlertaVencimentoEmprestimo): string | null {
-    if (!alerta.telefonePessoa) {
-      return null;
+  /** Contatos por WhatsApp: primeiro o responsável, que assinou o contrato,
+   * depois quem usa. Fica de fora quem não tem telefone ou tem um do qual não
+   * dá pra extrair um número plausível (ver shared/util/whatsapp). */
+  private contatosAlerta(alerta: AlertaVencimentoEmprestimo): ContatoAlerta[] {
+    const material = `"${alerta.descricaoMaterial}"`;
+    const { nomeResponsavel } = alerta;
+    const pessoas = [
+      { nome: alerta.nomePessoa, telefone: alerta.telefonePessoa, assunto: material }
+    ];
+    if (nomeResponsavel) {
+      pessoas.unshift({
+        nome: nomeResponsavel,
+        telefone: alerta.telefoneResponsavel,
+        assunto: `${material}, para uso de ${alerta.nomePessoa}`
+      });
     }
-    const mensagem =
-      `Olá, ${alerta.nomePessoa}! Aqui é da Casa de Apoio Amor Fraterno (CAAF). ` +
-      `Estamos entrando em contato sobre o empréstimo do material "${alerta.descricaoMaterial}", ` +
+    return pessoas.flatMap(({ nome, telefone, assunto }) => {
+      const url = telefone && linkWhatsapp(telefone, this.mensagemAlerta(alerta, nome, assunto));
+      const rotulo = nomeResponsavel ? `${nome.split(' ')[0]}: ${telefone}` : telefone;
+      return url && rotulo ? [{ url, rotulo }] : [];
+    });
+  }
+
+  private mensagemAlerta(alerta: AlertaVencimentoEmprestimo, nome: string, assunto: string): string {
+    return (
+      `Olá, ${nome}! Aqui é da Casa de Apoio Amor Fraterno (CAAF). ` +
+      `Estamos entrando em contato sobre o empréstimo do material ${assunto}, ` +
       `com devolução prevista para ${this.formatarDataBr(alerta.dataDevolucao)}. ` +
-      'Poderia nos dar um retorno sobre a devolução ou uma renovação do prazo?';
-    return linkWhatsapp(alerta.telefonePessoa, mensagem);
+      'Poderia nos dar um retorno sobre a devolução ou uma renovação do prazo?'
+    );
   }
 
   // Popup leve de consulta (mesmo padrão de "visualizar" na listagem de

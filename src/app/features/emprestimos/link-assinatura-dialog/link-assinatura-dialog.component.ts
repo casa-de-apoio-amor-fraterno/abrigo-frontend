@@ -10,6 +10,7 @@ import { EmprestimoService } from '../emprestimo.service';
 
 export interface LinkAssinaturaDialogData {
   emprestimoId: number;
+  /** Quem vai assinar: o responsável, se houver, senão quem usa o material. */
   nomePessoa: string;
 }
 

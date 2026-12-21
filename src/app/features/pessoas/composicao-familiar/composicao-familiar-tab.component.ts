@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -40,6 +40,9 @@ export class ComposicaoFamiliarTabComponent {
   // aninhado em abrigo-backend/app/features/pessoas/schemas.py).
   readonly pessoaId = input<number | null>(null);
   readonly membrosLocaisChange = output<ComposicaoFamiliarCreateDto[]>();
+  // A aba é destruída ao trocar de aba: sem receber de volta o que já foi
+  // digitado, ela reabriria vazia e o próximo membro apagaria os anteriores.
+  readonly membrosIniciais = input<ComposicaoFamiliarCreateDto[]>([]);
 
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(ComposicaoFamiliarService);
@@ -68,11 +71,18 @@ export class ComposicaoFamiliarTabComponent {
   });
 
   constructor() {
-    if (this.modoLocal()) {
+    // effect(), não chamada direta: no construtor os inputs ainda têm o valor
+    // padrão, e a edição cairia no modo local, sem carregar quem já existe.
+    effect(() => {
+      if (!this.modoLocal()) {
+        this.carregar();
+        return;
+      }
+      // untracked: só o valor de quando a aba abre interessa.
+      const iniciais = untracked(this.membrosIniciais);
+      this.membros.set(iniciais.map((m) => this.paraMembroLocal(this.proximoIdLocal--, m)));
       this.carregando.set(false);
-    } else {
-      this.carregar();
-    }
+    });
   }
 
   private carregar(): void {
@@ -150,16 +160,7 @@ export class ComposicaoFamiliarTabComponent {
 
     if (this.modoLocal()) {
       const emEdicao = this.membroEmEdicao();
-      const membro: ComposicaoFamiliar = {
-        id: emEdicao?.id ?? this.proximoIdLocal--,
-        idPessoa: 0,
-        nome: dados.nome,
-        idade: dados.idade,
-        grauParentesco: dados.grau_parentesco,
-        estadoCivil: dados.estado_civil,
-        renda: dados.renda,
-        ocupacao: dados.ocupacao
-      };
+      const membro = this.paraMembroLocal(emEdicao?.id ?? this.proximoIdLocal--, dados);
       this.membros.update((atuais) =>
         emEdicao ? atuais.map((m) => (m.id === membro.id ? membro : m)) : [...atuais, membro]
       );
@@ -187,6 +188,19 @@ export class ComposicaoFamiliarTabComponent {
         this.erro.set(descreverErroHttp(error.error));
       }
     });
+  }
+
+  private paraMembroLocal(id: number, dados: ComposicaoFamiliarCreateDto): ComposicaoFamiliar {
+    return {
+      id,
+      idPessoa: 0,
+      nome: dados.nome,
+      idade: dados.idade,
+      grauParentesco: dados.grau_parentesco,
+      estadoCivil: dados.estado_civil,
+      renda: dados.renda,
+      ocupacao: dados.ocupacao
+    };
   }
 
   private emitirMembrosLocais(): void {

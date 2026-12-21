@@ -23,14 +23,32 @@
     </a>
   </ng-container>
 
-  <app-filtro-pills filtros [opcoes]="opcoesSituacao" [valor]="situacao()" (mudanca)="filtrarPorSituacao($event)" />
+  <app-filtro-pills filtros [opcoes]="opcoesFiltro" [valor]="filtro()" (mudanca)="filtrar($event)" />
   <form filtros class="consulta__busca consulta__busca--com-periodo" (ngSubmit)="buscar()">
     <input
       type="search"
-      placeholder="Buscar por pessoa, material ou nº patrimônio..."
+      placeholder="Buscar por pessoa, responsável, material ou nº patrimônio..."
       [value]="termoBusca()"
       (input)="termoBusca.set($any($event.target).value)"
     />
+    <div class="consulta__busca-periodo">
+      <label class="consulta__busca-data">
+        Empréstimo de
+        <input
+          type="date"
+          [value]="dataEmprestimoInicio()"
+          (input)="mudarPeriodoEmprestimo('inicio', $any($event.target).value)"
+        />
+      </label>
+      <label class="consulta__busca-data">
+        até
+        <input
+          type="date"
+          [value]="dataEmprestimoFim()"
+          (input)="mudarPeriodoEmprestimo('fim', $any($event.target).value)"
+        />
+      </label>
+    </div>
     <div class="consulta__busca-periodo">
       <label class="consulta__busca-data">
         Devolução prevista de
@@ -59,6 +77,7 @@
         <th>Material</th>
         <th>Nº patrimônio</th>
         <th>Nº contrato</th>
+        <th>Devolução prevista</th>
         <th>Situação</th>
         <th></th>
       </tr>
@@ -66,7 +85,20 @@
     <tbody>
       @for (emprestimo of itens(); track emprestimo.id) {
         <tr>
-          <td class="consulta__coluna-principal">{{ nomesPessoas()[emprestimo.idPessoa] || '—' }}</td>
+          <td class="consulta__coluna-principal">
+            {{ nome(emprestimo) }}
+            @if (emprestimo.nomeResponsavel) {
+              <div class="emprestimos__detalhe">Responsável: {{ emprestimo.nomeResponsavel }}</div>
+            }
+            @if (emprestimo.dataDevolucao && emprestimo.situacao !== 'Devolvido') {
+              <div
+                class="emprestimos__detalhe emprestimos__detalhe--celular"
+                [class.emprestimos__vencido]="vencido(emprestimo)"
+              >
+                Devolver até {{ emprestimo.dataDevolucao | date: 'dd/MM/yyyy' }}
+              </div>
+            }
+          </td>
           <td>
             @for (item of emprestimo.itens; track $index) {
               <div>{{ item.descricaoMaterial }}</div>
@@ -82,6 +114,9 @@
             }
           </td>
           <td>{{ emprestimo.numeroContrato || '—' }}</td>
+          <td [class.emprestimos__vencido]="vencido(emprestimo)">
+            {{ emprestimo.dataDevolucao ? (emprestimo.dataDevolucao | date: 'dd/MM/yyyy') : '—' }}
+          </td>
           <td>
             <span class="consulta__badge" [class.consulta__badge--neutro]="emprestimo.situacao === 'Devolvido'">
               {{ emprestimo.situacao }}
