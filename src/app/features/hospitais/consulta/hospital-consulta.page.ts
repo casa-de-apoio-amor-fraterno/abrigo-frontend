@@ -1,20 +1,36 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { Subscription } from 'rxjs';
 
 import { HospitalService } from '../hospital.service';
-import { Hospital } from '../hospital.model';
+import { Hospital, SituacaoHospital } from '../hospital.model';
 import { exportarCsv } from '../../../shared/util/csv';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
 import { HospitalDetalheDialogComponent } from '../detalhe-dialog/hospital-detalhe-dialog.component';
+import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
 import { escutarRefrescoDaLista } from '../../../shared/ui/cadastro-dialog-host/lista-refresh.service';
+
+const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
+  { valor: 'ativos', rotulo: 'Ativos' },
+  { valor: 'inativos', rotulo: 'Inativos' },
+  { valor: 'todos', rotulo: 'Todos' }
+];
 
 @Component({
   selector: 'app-hospital-consulta-page',
-  imports: [RouterLink, RouterOutlet, MatButtonModule, MatIconModule, MatSlideToggleModule, PaginaConsultaComponent],
+  imports: [
+    FormsModule,
+    RouterLink,
+    RouterOutlet,
+    MatButtonModule,
+    MatIconModule,
+    PaginaConsultaComponent,
+    FiltroPillsComponent
+  ],
   templateUrl: './hospital-consulta.page.html',
   styleUrl: './hospital-consulta.page.scss'
 })
@@ -22,19 +38,14 @@ export class HospitalConsultaPage {
   private readonly hospitalService = inject(HospitalService);
   private readonly dialog = inject(MatDialog);
 
+  private consulta?: Subscription;
+
+  protected readonly opcoesSituacao = OPCOES_SITUACAO;
+  protected readonly situacao = signal<SituacaoHospital>('ativos');
   protected readonly termoBusca = signal('');
-  protected readonly mostrarInativos = signal(false);
   protected readonly carregando = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly hospitais = signal<Hospital[]>([]);
-
-  protected readonly itensFiltrados = computed(() => {
-    const termo = this.termoBusca().trim().toLowerCase();
-    if (!termo) {
-      return this.hospitais();
-    }
-    return this.hospitais().filter((hospital) => hospital.nome.toLowerCase().includes(termo));
-  });
 
   constructor() {
     this.consultar();
@@ -51,8 +62,8 @@ export class HospitalConsultaPage {
     });
   }
 
-  protected alternarMostrarInativos(): void {
-    this.mostrarInativos.update((valor) => !valor);
+  protected filtrarPorSituacao(valor: SituacaoHospital): void {
+    this.situacao.set(valor);
     this.consultar();
   }
 
@@ -60,15 +71,17 @@ export class HospitalConsultaPage {
     exportarCsv(
       'hospitais.csv',
       ['Nome', 'Status'],
-      this.itensFiltrados().map((h) => [h.nome, h.ativo ? 'Ativo' : 'Inativo'])
+      this.hospitais().map((h) => [h.nome, h.ativo ? 'Ativo' : 'Inativo'])
     );
   }
 
-  private consultar(): void {
+  protected consultar(): void {
     this.carregando.set(true);
     this.erro.set(null);
 
-    this.hospitalService.listar(!this.mostrarInativos()).subscribe({
+    // Trocar de filtro depressa não pode deixar a resposta antiga por último.
+    this.consulta?.unsubscribe();
+    this.consulta = this.hospitalService.consultar(this.situacao(), this.termoBusca().trim()).subscribe({
       next: (hospitais) => {
         this.hospitais.set(hospitais);
         this.carregando.set(false);

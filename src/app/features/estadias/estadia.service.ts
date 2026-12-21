@@ -30,6 +30,11 @@ export interface ConsultaEstadiasQuery {
   idPessoaAcompanhante?: number;
   situacao?: SituacaoEstadiaDto;
   busca?: string;
+  /** Datas no formato YYYY-MM-DD; o dia final entra inteiro. */
+  dataEntradaInicio?: string;
+  dataEntradaFim?: string;
+  dataSaidaInicio?: string;
+  dataSaidaFim?: string;
   skip?: number;
   take?: number;
 }
@@ -55,6 +60,18 @@ export class EstadiaService {
     }
     if (query.busca) {
       params['busca'] = query.busca;
+    }
+    if (query.dataEntradaInicio) {
+      params['data_entrada_inicio'] = query.dataEntradaInicio;
+    }
+    if (query.dataEntradaFim) {
+      params['data_entrada_fim'] = query.dataEntradaFim;
+    }
+    if (query.dataSaidaInicio) {
+      params['data_saida_inicio'] = query.dataSaidaInicio;
+    }
+    if (query.dataSaidaFim) {
+      params['data_saida_fim'] = query.dataSaidaFim;
     }
 
     return this.http.get<ListaEstadiasDto>(this.resource, { params }).pipe(map(paraListaModel));

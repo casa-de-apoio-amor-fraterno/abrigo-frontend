@@ -11,6 +11,8 @@ export interface MaterialResumo {
   situacao: SituacaoMaterial;
   disponivelEmprestimo: boolean;
   tem_foto: boolean;
+  /** Pessoas diferentes que já pegaram o material emprestado. */
+  pessoasAjudadas: number;
 }
 
 export interface ListaMateriais {
@@ -18,7 +20,7 @@ export interface ListaMateriais {
   total: number;
 }
 
-export interface Material extends MaterialResumo {
+export interface Material extends Omit<MaterialResumo, 'pessoasAjudadas'> {
   numeroPatrimonio: string | null;
   /** FK pra MaterialLocal — nunca digitado direto (ver
    * material-cadastro.page.ts, `situacao`/`idLocal` só mudam via eventos:
@@ -27,4 +29,9 @@ export interface Material extends MaterialResumo {
   observacao: string | null;
   motivoBaixa: string | null;
   ativo: boolean | null;
+}
+
+export interface MaterialDetalhe extends Material {
+  pessoasAjudadas: number;
+  totalEmprestimos: number;
 }

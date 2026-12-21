@@ -3,10 +3,10 @@
   subtitulo="Hospitais e origens/motivos de atendimento usados em estadias e pessoas."
   [carregando]="carregando()"
   [erro]="erro()"
-  [vazio]="itensFiltrados().length === 0"
+  [vazio]="hospitais().length === 0"
   mensagemVazio="Nenhum hospital encontrado."
   [paginado]="false"
-  [total]="itensFiltrados().length"
+  [total]="hospitais().length"
   rotuloItem="hospital(is)"
 >
   <ng-container acoes>
@@ -20,17 +20,21 @@
     </a>
   </ng-container>
 
-  <ng-container filtros>
+  <app-filtro-pills
+    filtros
+    [opcoes]="opcoesSituacao"
+    [valor]="situacao()"
+    (mudanca)="filtrarPorSituacao($any($event))"
+  />
+  <form filtros class="consulta__busca" (ngSubmit)="consultar()">
     <input
       type="search"
       placeholder="Buscar por nome..."
       [value]="termoBusca()"
       (input)="termoBusca.set($any($event.target).value)"
     />
-    <mat-slide-toggle [checked]="mostrarInativos()" (change)="alternarMostrarInativos()">
-      Mostrar inativos
-    </mat-slide-toggle>
-  </ng-container>
+    <button mat-flat-button type="submit" class="consulta__busca-btn">Buscar</button>
+  </form>
 
   <table class="consulta__tabela">
     <thead>
@@ -41,7 +45,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (hospital of itensFiltrados(); track hospital.id) {
+      @for (hospital of hospitais(); track hospital.id) {
         <tr [class.consulta__linha--inativa]="!hospital.ativo">
           <td class="consulta__coluna-principal">{{ hospital.nome }}</td>
           <td>

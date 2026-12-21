@@ -5,7 +5,7 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { HospitalCreateDto, HospitalDto, HospitalUpdateDto } from './hospital.dto';
 import { paraModel } from './hospital.mapper';
-import { Hospital } from './hospital.model';
+import { Hospital, SituacaoHospital } from './hospital.model';
 
 @Injectable({ providedIn: 'root' })
 export class HospitalService {
@@ -14,6 +14,17 @@ export class HospitalService {
 
   listar(apenasAtivos = true): Observable<Hospital[]> {
     const params = { apenas_ativos: String(apenasAtivos) };
+    return this.http
+      .get<HospitalDto[]>(this.resource, { params })
+      .pipe(map((itens) => itens.map(paraModel)));
+  }
+
+  /** Consulta da tela, filtrada no backend. */
+  consultar(situacao: SituacaoHospital, busca = ''): Observable<Hospital[]> {
+    const params: Record<string, string> = { situacao };
+    if (busca) {
+      params['busca'] = busca;
+    }
     return this.http
       .get<HospitalDto[]>(this.resource, { params })
       .pipe(map((itens) => itens.map(paraModel)));
