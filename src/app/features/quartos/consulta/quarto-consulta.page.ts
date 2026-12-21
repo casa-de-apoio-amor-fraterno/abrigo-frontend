@@ -1,20 +1,38 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { Subscription } from 'rxjs';
 
 import { QuartoService } from '../quarto.service';
-import { Quarto } from '../quarto.model';
+import { Quarto, SituacaoQuarto } from '../quarto.model';
 import { exportarCsv } from '../../../shared/util/csv';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
 import { QuartoDetalheDialogComponent } from '../detalhe-dialog/quarto-detalhe-dialog.component';
+import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
 import { escutarRefrescoDaLista } from '../../../shared/ui/cadastro-dialog-host/lista-refresh.service';
+
+const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
+  { valor: 'ativos', rotulo: 'Ativos' },
+  { valor: 'com_vaga', rotulo: 'Com leito livre' },
+  { valor: 'lotados', rotulo: 'Lotados' },
+  { valor: 'inativos', rotulo: 'Inativos' },
+  { valor: 'todos', rotulo: 'Todos' }
+];
 
 @Component({
   selector: 'app-quarto-consulta-page',
-  imports: [RouterLink, RouterOutlet, MatButtonModule, MatIconModule, MatSlideToggleModule, PaginaConsultaComponent],
+  imports: [
+    FormsModule,
+    RouterLink,
+    RouterOutlet,
+    MatButtonModule,
+    MatIconModule,
+    PaginaConsultaComponent,
+    FiltroPillsComponent
+  ],
   templateUrl: './quarto-consulta.page.html',
   styleUrl: './quarto-consulta.page.scss'
 })
@@ -22,24 +40,14 @@ export class QuartoConsultaPage {
   private readonly quartoService = inject(QuartoService);
   private readonly dialog = inject(MatDialog);
 
+  private consulta?: Subscription;
+
+  protected readonly opcoesSituacao = OPCOES_SITUACAO;
+  protected readonly situacao = signal<SituacaoQuarto>('ativos');
   protected readonly termoBusca = signal('');
-  protected readonly mostrarInativos = signal(false);
   protected readonly carregando = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly quartos = signal<Quarto[]>([]);
-
-  protected readonly itensFiltrados = computed(() => {
-    const termo = this.termoBusca().trim().toLowerCase();
-    if (!termo) {
-      return this.quartos();
-    }
-    return this.quartos().filter(
-      (quarto) =>
-        quarto.numero.toLowerCase().includes(termo) ||
-        String(quarto.leito).includes(termo) ||
-        (quarto.descricao ?? '').toLowerCase().includes(termo)
-    );
-  });
 
   constructor() {
     this.consultar();
@@ -56,8 +64,8 @@ export class QuartoConsultaPage {
     });
   }
 
-  protected alternarMostrarInativos(): void {
-    this.mostrarInativos.update((valor) => !valor);
+  protected filtrarPorSituacao(valor: SituacaoQuarto): void {
+    this.situacao.set(valor);
     this.consultar();
   }
 
@@ -65,15 +73,17 @@ export class QuartoConsultaPage {
     exportarCsv(
       'quartos.csv',
       ['Número', 'Leito(s)', 'Descrição', 'Status'],
-      this.itensFiltrados().map((q) => [q.numero, q.leito, q.descricao, q.ativo ? 'Ativo' : 'Inativo'])
+      this.quartos().map((q) => [q.numero, q.leito, q.descricao, q.ativo ? 'Ativo' : 'Inativo'])
     );
   }
 
-  private consultar(): void {
+  protected consultar(): void {
     this.carregando.set(true);
     this.erro.set(null);
 
-    this.quartoService.listar(!this.mostrarInativos()).subscribe({
+    // Trocar de filtro depressa não pode deixar a resposta antiga por último.
+    this.consulta?.unsubscribe();
+    this.consulta = this.quartoService.consultar(this.situacao(), this.termoBusca().trim()).subscribe({
       next: (quartos) => {
         this.quartos.set(quartos);
         this.carregando.set(false);

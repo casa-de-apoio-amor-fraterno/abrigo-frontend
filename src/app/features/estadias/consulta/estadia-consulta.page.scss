@@ -1,0 +1,25 @@
+// Com dois períodos, a busca fica na primeira linha e as datas, juntas, na outra.
+.consulta__busca--com-periodo > input[type='search'] {
+  flex-basis: 100%;
+}
+
+// Os dois períodos não cabem lado a lado no celular: cada data ocupa metade da
+// linha, com o rótulo acima.
+@media (max-width: 680px) {
+  .consulta__busca-periodo {
+    flex: 1 1 100%;
+  }
+
+  .consulta__busca-data {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+
+    input {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+  }
+}

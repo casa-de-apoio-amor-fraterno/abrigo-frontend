@@ -37,6 +37,14 @@
           <dt>Local</dt>
           <dd>{{ nomeLocal() || '—' }}</dd>
         </div>
+        <div class="material-detalhe__campo">
+          <dt>Pessoas ajudadas</dt>
+          <dd>{{ mat.pessoasAjudadas }}</dd>
+        </div>
+        <div class="material-detalhe__campo">
+          <dt>Empréstimos</dt>
+          <dd>{{ mat.totalEmprestimos }}</dd>
+        </div>
         @if (mat.situacao === 'Inutilizado') {
           <div class="material-detalhe__campo material-detalhe__campo--largo">
             <dt>Motivo da inutilização</dt>

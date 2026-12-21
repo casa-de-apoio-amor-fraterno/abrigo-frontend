@@ -1,0 +1,35 @@
+// Sem crescer, a busca corta o próprio texto de ajuda.
+.consulta__busca {
+  flex: 1 1 340px;
+}
+
+.material-consulta {
+  &__opcoes {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+
+    mat-form-field {
+      flex: 1 1 150px;
+      max-width: 220px;
+    }
+
+    // Mesma altura dos campos ao lado, para o texto ficar alinhado com eles.
+    mat-slide-toggle {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+    }
+  }
+
+  &__uso {
+    display: none;
+
+    @media (max-width: 680px) {
+      display: block;
+      font-size: 12px;
+      color: var(--abrigo-texto-secundario);
+    }
+  }
+}

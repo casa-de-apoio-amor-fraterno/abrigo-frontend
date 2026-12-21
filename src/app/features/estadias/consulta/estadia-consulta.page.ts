@@ -1,15 +1,16 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { forkJoin, of } from 'rxjs';
+import { Subscription, defaultIfEmpty, forkJoin, of } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 
 import { PessoaService } from '../../pessoas/pessoa.service';
 import { QuartoService } from '../../quartos/quarto.service';
-import { EstadiaService } from '../estadia.service';
+import { ConsultaEstadiasQuery, EstadiaService } from '../estadia.service';
+import { mesAtual } from './mes-atual';
 import { EstadiaResumo, SituacaoEstadia } from '../estadia.model';
 import { exportarCsv } from '../../../shared/util/csv';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
@@ -26,6 +27,12 @@ const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
   { valor: 'Finalizada', rotulo: 'Finalizada', variante: 'erro' }
 ];
 
+const OPCOES_PERIODO: OpcaoFiltroPill[] = [
+  { valor: '', rotulo: 'Qualquer data' },
+  { valor: 'entrada-mes', rotulo: 'Entraram no mês' },
+  { valor: 'saida-mes', rotulo: 'Saíram no mês' }
+];
+
 @Component({
   selector: 'app-estadia-consulta-page',
   imports: [
@@ -38,7 +45,8 @@ const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
     PaginaConsultaComponent,
     FiltroPillsComponent
   ],
-  templateUrl: './estadia-consulta.page.html'
+  templateUrl: './estadia-consulta.page.html',
+  styleUrl: './estadia-consulta.page.scss'
 })
 export class EstadiaConsultaPage {
   private readonly estadiaService = inject(EstadiaService);
@@ -46,9 +54,32 @@ export class EstadiaConsultaPage {
   private readonly quartoService = inject(QuartoService);
   private readonly dialog = inject(MatDialog);
 
+  private consulta?: Subscription;
+
   protected readonly opcoesSituacao = OPCOES_SITUACAO;
+  protected readonly opcoesPeriodo = OPCOES_PERIODO;
   protected readonly situacao = signal<SituacaoEstadia | ''>('Em acompanhamento');
   protected readonly termoBusca = signal('');
+  protected readonly entradaInicio = signal('');
+  protected readonly entradaFim = signal('');
+  protected readonly saidaInicio = signal('');
+  protected readonly saidaFim = signal('');
+
+  /** O atalho marcado sai das próprias datas, então nunca contradiz os campos. */
+  protected readonly periodo = computed(() => {
+    const mes = mesAtual();
+    const doMes = (inicio: string, fim: string) => inicio === mes.inicio && fim === mes.fim;
+    const semEntrada = !this.entradaInicio() && !this.entradaFim();
+    const semSaida = !this.saidaInicio() && !this.saidaFim();
+    if (semEntrada && semSaida) {
+      return '';
+    }
+    if (semSaida && doMes(this.entradaInicio(), this.entradaFim())) {
+      return 'entrada-mes';
+    }
+    return semEntrada && doMes(this.saidaInicio(), this.saidaFim()) ? 'saida-mes' : 'personalizado';
+  });
+
   protected readonly carregando = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly itens = signal<EstadiaResumo[]>([]);
@@ -84,24 +115,23 @@ export class EstadiaConsultaPage {
   protected exportarCsv(): void {
     this.exportando.set(true);
     this.estadiaService
-      .listar({
-        situacao: this.situacao() || undefined,
-        busca: this.termoBusca().trim() || undefined,
-        take: 2000
-      })
+      .listar({ ...this.filtros(), take: 2000 })
       .subscribe({
         next: (resultado) => {
           const idsPessoas = [...new Set(resultado.items.map((i) => i.idPessoa))].filter(
             (id) => this.nomesPessoas()[id] === undefined
           );
-          forkJoin(idsPessoas.map((id) => this.pessoaService.buscar(id))).subscribe({
-            next: (pessoas) => {
-              const mapa = { ...this.nomesPessoas() };
-              pessoas.forEach((p) => (mapa[p.id] = p.nome));
-              this.gerarCsvEstadias(resultado.items, mapa);
-            },
-            error: () => this.gerarCsvEstadias(resultado.items, this.nomesPessoas())
-          });
+          // Sem nome para buscar, o forkJoin termina sem emitir nada.
+          forkJoin(idsPessoas.map((id) => this.pessoaService.buscar(id)))
+            .pipe(defaultIfEmpty([]))
+            .subscribe({
+              next: (pessoas) => {
+                const mapa = { ...this.nomesPessoas() };
+                pessoas.forEach((p) => (mapa[p.id] = p.nome));
+                this.gerarCsvEstadias(resultado.items, mapa);
+              },
+              error: () => this.gerarCsvEstadias(resultado.items, this.nomesPessoas())
+            });
         },
         error: () => this.exportando.set(false)
       });
@@ -130,6 +160,21 @@ export class EstadiaConsultaPage {
     this.consultar();
   }
 
+  protected filtrarPorPeriodo(valor: string): void {
+    const { inicio, fim } = mesAtual();
+    const entrada = valor === 'entrada-mes';
+    const saida = valor === 'saida-mes';
+    this.entradaInicio.set(entrada ? inicio : '');
+    this.entradaFim.set(entrada ? fim : '');
+    this.saidaInicio.set(saida ? inicio : '');
+    this.saidaFim.set(saida ? fim : '');
+    if (entrada || saida) {
+      // A tela abre em "Em acompanhamento", que esconderia quem já saiu.
+      this.situacao.set('');
+    }
+    this.buscar();
+  }
+
   protected paginaAnterior(): void {
     if (this.pagina() === 0) {
       return;
@@ -146,14 +191,26 @@ export class EstadiaConsultaPage {
     this.consultar();
   }
 
+  private filtros(): ConsultaEstadiasQuery {
+    return {
+      situacao: this.situacao() || undefined,
+      busca: this.termoBusca().trim() || undefined,
+      dataEntradaInicio: this.entradaInicio() || undefined,
+      dataEntradaFim: this.entradaFim() || undefined,
+      dataSaidaInicio: this.saidaInicio() || undefined,
+      dataSaidaFim: this.saidaFim() || undefined
+    };
+  }
+
   private consultar(): void {
     this.carregando.set(true);
     this.erro.set(null);
 
-    this.estadiaService
+    // Trocar de filtro depressa não pode deixar a resposta antiga por último.
+    this.consulta?.unsubscribe();
+    this.consulta = this.estadiaService
       .listar({
-        situacao: this.situacao() || undefined,
-        busca: this.termoBusca().trim() || undefined,
+        ...this.filtros(),
         skip: this.pagina() * ITENS_POR_PAGINA,
         take: ITENS_POR_PAGINA
       })

@@ -6,6 +6,7 @@ export interface VoluntarioResumoDto {
   nome: string;
   telefone_principal: string | null;
   setor: string | null;
+  ativo: boolean;
 }
 
 export interface ListaVoluntariosDto {

@@ -8,6 +8,7 @@ export interface MaterialResumoDto {
   situacao: SituacaoMaterial;
   disponivel_emprestimo: boolean;
   tem_foto: boolean;
+  pessoas_ajudadas: number;
 }
 
 export interface ListaMateriaisDto {
@@ -26,6 +27,11 @@ export interface MaterialDto {
   motivo_baixa: string | null;
   ativo: boolean | null;
   tem_foto: boolean;
+}
+
+export interface MaterialDetalheDto extends MaterialDto {
+  pessoas_ajudadas: number;
+  total_emprestimos: number;
 }
 
 export interface MaterialCreateDto {

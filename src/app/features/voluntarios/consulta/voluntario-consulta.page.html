@@ -23,10 +23,16 @@
     </a>
   </ng-container>
 
+  <app-filtro-pills
+    filtros
+    [opcoes]="opcoesSituacao"
+    [valor]="situacao()"
+    (mudanca)="filtrarPorSituacao($any($event))"
+  />
   <form filtros class="consulta__busca" (ngSubmit)="buscar()">
     <input
       type="search"
-      placeholder="Buscar por nome ou CPF..."
+      placeholder="Buscar por nome, CPF ou setor..."
       [value]="termoBusca()"
       (input)="termoBusca.set($any($event.target).value)"
     />
@@ -39,15 +45,21 @@
         <th>Nome</th>
         <th>Telefone</th>
         <th>Setor</th>
+        <th>Status</th>
         <th></th>
       </tr>
     </thead>
     <tbody>
       @for (voluntario of itens(); track voluntario.id) {
-        <tr>
+        <tr [class.consulta__linha--inativa]="!voluntario.ativo">
           <td class="consulta__coluna-principal">{{ voluntario.nome }}</td>
           <td>{{ voluntario.telefonePrincipal || '—' }}</td>
           <td>{{ voluntario.setor || '—' }}</td>
+          <td>
+            <span class="consulta__badge" [class.consulta__badge--neutro]="!voluntario.ativo">
+              {{ voluntario.ativo ? 'Ativo' : 'Inativo' }}
+            </span>
+          </td>
           <td class="consulta__coluna-acao">
             <button
               mat-icon-button

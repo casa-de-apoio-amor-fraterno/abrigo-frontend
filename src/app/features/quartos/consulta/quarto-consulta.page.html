@@ -3,10 +3,10 @@
   subtitulo="Consulta de quartos e leitos cadastrados no Abrigo."
   [carregando]="carregando()"
   [erro]="erro()"
-  [vazio]="itensFiltrados().length === 0"
+  [vazio]="quartos().length === 0"
   mensagemVazio="Nenhum quarto encontrado."
   [paginado]="false"
-  [total]="itensFiltrados().length"
+  [total]="quartos().length"
   rotuloItem="quarto(s)"
 >
   <ng-container acoes>
@@ -20,17 +20,21 @@
     </a>
   </ng-container>
 
-  <ng-container filtros>
+  <app-filtro-pills
+    filtros
+    [opcoes]="opcoesSituacao"
+    [valor]="situacao()"
+    (mudanca)="filtrarPorSituacao($any($event))"
+  />
+  <form filtros class="consulta__busca" (ngSubmit)="consultar()">
     <input
       type="search"
       placeholder="Buscar por número, leito ou descrição..."
       [value]="termoBusca()"
       (input)="termoBusca.set($any($event.target).value)"
     />
-    <mat-slide-toggle [checked]="mostrarInativos()" (change)="alternarMostrarInativos()">
-      Mostrar inativos
-    </mat-slide-toggle>
-  </ng-container>
+    <button mat-flat-button type="submit" class="consulta__busca-btn">Buscar</button>
+  </form>
 
   <table class="consulta__tabela">
     <thead>
@@ -43,7 +47,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (quarto of itensFiltrados(); track quarto.id) {
+      @for (quarto of quartos(); track quarto.id) {
         <tr [class.consulta__linha--inativa]="!quarto.ativo">
           <td class="consulta__coluna-principal">{{ quarto.numero }}</td>
           <td>{{ quarto.leito }}</td>

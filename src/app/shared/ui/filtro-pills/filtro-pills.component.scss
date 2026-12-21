@@ -5,7 +5,9 @@
   padding: 4px;
   background: var(--abrigo-surface-alt);
   border: 1px solid var(--abrigo-border);
-  border-radius: 999px;
+  // Metade da altura de uma linha: com duas, no celular, um raio maior cortaria
+  // o canto da opção marcada.
+  border-radius: 21px;
 
   &__opcao {
     display: flex;

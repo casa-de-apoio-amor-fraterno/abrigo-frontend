@@ -1,4 +1,4 @@
-<div class="filtro-pills" role="radiogroup">
+<div class="filtro-pills" role="radiogroup" [attr.aria-label]="rotulo()">
   @for (opcao of opcoes(); track opcao.valor) {
     <button
       type="button"

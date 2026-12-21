@@ -5,7 +5,7 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { QuartoCreateDto, QuartoDto, QuartoOcupacaoDto, QuartoUpdateDto } from './quarto.dto';
 import { paraModel, paraOcupacaoModel } from './quarto.mapper';
-import { Quarto, QuartoOcupacao } from './quarto.model';
+import { Quarto, QuartoOcupacao, SituacaoQuarto } from './quarto.model';
 
 @Injectable({ providedIn: 'root' })
 export class QuartoService {
@@ -14,6 +14,17 @@ export class QuartoService {
 
   listar(apenasAtivos = true): Observable<Quarto[]> {
     const params = { apenas_ativos: String(apenasAtivos) };
+    return this.http
+      .get<QuartoDto[]>(this.resource, { params })
+      .pipe(map((itens) => itens.map(paraModel)));
+  }
+
+  /** Consulta da tela, filtrada no backend. */
+  consultar(situacao: SituacaoQuarto, busca = ''): Observable<Quarto[]> {
+    const params: Record<string, string> = { situacao };
+    if (busca) {
+      params['busca'] = busca;
+    }
     return this.http
       .get<QuartoDto[]>(this.resource, { params })
       .pipe(map((itens) => itens.map(paraModel)));
