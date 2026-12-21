@@ -23,32 +23,32 @@
         <table mat-table [dataSource]="membros()" class="composicao__tabela">
           <ng-container matColumnDef="nome">
             <th mat-header-cell *matHeaderCellDef>Nome</th>
-            <td mat-cell *matCellDef="let membro">{{ membro.nome }}</td>
+            <td mat-cell *matCellDef="let membro" class="composicao__nome-celula">{{ membro.nome }}</td>
           </ng-container>
 
           <ng-container matColumnDef="idade">
             <th mat-header-cell *matHeaderCellDef>Idade</th>
-            <td mat-cell *matCellDef="let membro">{{ membro.idade || '—' }}</td>
+            <td mat-cell *matCellDef="let membro" data-rotulo="Idade">{{ membro.idade || '—' }}</td>
           </ng-container>
 
           <ng-container matColumnDef="grauParentesco">
             <th mat-header-cell *matHeaderCellDef>Parentesco</th>
-            <td mat-cell *matCellDef="let membro">{{ membro.grauParentesco }}</td>
+            <td mat-cell *matCellDef="let membro" data-rotulo="Parentesco">{{ membro.grauParentesco }}</td>
           </ng-container>
 
           <ng-container matColumnDef="estadoCivil">
             <th mat-header-cell *matHeaderCellDef>Estado civil</th>
-            <td mat-cell *matCellDef="let membro">{{ membro.estadoCivil || '—' }}</td>
+            <td mat-cell *matCellDef="let membro" data-rotulo="Estado civil">{{ membro.estadoCivil || '—' }}</td>
           </ng-container>
 
           <ng-container matColumnDef="renda">
             <th mat-header-cell *matHeaderCellDef>Renda</th>
-            <td mat-cell *matCellDef="let membro">{{ membro.renda || '—' }}</td>
+            <td mat-cell *matCellDef="let membro" data-rotulo="Renda">{{ membro.renda || '—' }}</td>
           </ng-container>
 
           <ng-container matColumnDef="ocupacao">
             <th mat-header-cell *matHeaderCellDef>Ocupação</th>
-            <td mat-cell *matCellDef="let membro">{{ membro.ocupacao || '—' }}</td>
+            <td mat-cell *matCellDef="let membro" data-rotulo="Ocupação">{{ membro.ocupacao || '—' }}</td>
           </ng-container>
 
           <ng-container matColumnDef="acoes">

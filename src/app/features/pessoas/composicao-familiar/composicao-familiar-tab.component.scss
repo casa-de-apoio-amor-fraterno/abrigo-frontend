@@ -39,9 +39,57 @@
   }
 
   &__acoes-celula {
-    display: flex;
-    justify-content: flex-end;
+    text-align: right;
     white-space: nowrap;
+  }
+
+  // No celular as sete colunas não cabem: cada familiar vira um cartão.
+  @media (max-width: 700px) {
+    &__tabela {
+      display: block;
+      background: transparent;
+
+      // Só `tr` e `td`: o Material cria `thead` e `tbody` fora do template, e o
+      // estilo do componente não chega neles.
+      tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 12px 16px;
+        height: auto;
+        margin-bottom: 12px;
+        padding: 12px 16px;
+        border: 1px solid var(--abrigo-border-forte);
+        border-radius: 8px;
+      }
+
+      tr[mat-header-row] {
+        display: none;
+      }
+
+      td {
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        overflow-wrap: anywhere;
+      }
+
+      td[data-rotulo]::before {
+        content: attr(data-rotulo);
+        display: block;
+        color: var(--abrigo-texto-secundario);
+        font-size: 12px;
+      }
+    }
+
+    &__nome-celula {
+      grid-column: 1 / -1;
+      font-weight: 500;
+    }
+
+    &__acoes-celula {
+      align-self: end;
+    }
   }
 
   &__form {
