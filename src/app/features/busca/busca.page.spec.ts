@@ -48,7 +48,7 @@ describe('pesquisa geral', () => {
         (e as HTMLElement).textContent?.trim(),
       );
     };
-    return { pedido, nomes, texto: () => tela.nativeElement.textContent as string };
+    return { api, tela, pedido, nomes, texto: () => tela.nativeElement.textContent as string };
   }
 
   it('acha o empréstimo de quem só assinou, sem cadastro de pessoa', () => {
@@ -68,5 +68,34 @@ describe('pesquisa geral', () => {
     pedido('responsavel').flush({ items: [um, emprestimo(3, 'José', 'Ana Paula')], total: 2 });
 
     expect(nomes()).toEqual(['Ana', 'Ana', 'José']);
+  });
+
+  it('no popup de devolver, lista só o que ainda está com a pessoa', () => {
+    const { api, tela, pedido } = pesquisar([]);
+    pedido('responsavel').flush({ items: [emprestimo(1, 'Maria', 'Ana Paula')], total: 1 });
+    tela.detectChanges();
+    const botoes = [...tela.nativeElement.querySelectorAll('button')] as HTMLElement[];
+    botoes.find((b) => b.textContent?.trim() === 'Devolver')!.click();
+
+    const item = (id: number, descricao: string, situacao: string) => ({
+      id,
+      id_emprestimo: 1,
+      id_material: id,
+      descricao_material: descricao,
+      tem_foto_material: false,
+      situacao,
+    });
+    api
+      .expectOne('/api/emprestimos/1/itens')
+      .flush([
+        item(1, 'Andador', 'Devolvido'),
+        item(2, 'Muleta', 'Pendente'),
+        item(3, 'Cama', 'Renovado'),
+      ]);
+    tela.detectChanges();
+
+    // O popup de ação pode ser levado para o <body>, fora da tela.
+    const itens = [...document.querySelectorAll('.busca__itens-devolver li > span')];
+    expect(itens.map((i) => i.textContent?.trim())).toEqual(['Muleta', 'Cama']);
   });
 });

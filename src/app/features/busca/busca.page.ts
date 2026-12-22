@@ -455,7 +455,11 @@ export class BuscaPage {
     this.dataDevolucao.set(new Date().toISOString().slice(0, 10));
     this.emprestimoDevolverAberto.set(emprestimo.id);
     this.itensDevolver.set([]);
-    this.emprestimoService.listarItens(emprestimo.id).subscribe((itens) => this.itensDevolver.set(itens));
+    this.emprestimoService
+      .listarItens(emprestimo.id)
+      .subscribe((itens) =>
+        this.itensDevolver.set(itens.filter((item) => item.situacao !== SITUACAO_EMPRESTIMO_DEVOLVIDO))
+      );
   }
 
   protected fecharDevolver(): void {
