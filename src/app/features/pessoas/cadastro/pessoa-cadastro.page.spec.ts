@@ -148,4 +148,40 @@ describe('PessoaCadastroPage', () => {
     await salvar();
     expect(api.expectOne('/api/pessoas/5').request.method).toBe('PUT');
   });
+
+  describe('CPF que já existe com outro nome', () => {
+    const aviso = 'O nome não confere com este CPF. Confira os dois.';
+    const confirmar = (): HTMLButtonElement | null =>
+      fixture.nativeElement.querySelector('.pessoa-cadastro__conferir');
+
+    beforeEach(async () => {
+      abrir(null);
+      preencher('nome', 'Ana');
+      preencher('dataNascimento', '1990-01-01');
+      preencher('cpf', '52998224725');
+      await irPara('Contatos *');
+      await adicionarContato('111');
+      await irPara('Dados pessoais');
+      await salvar();
+      const primeira = api.expectOne('/api/pessoas');
+      expect(primeira.request.body.confirmar_nome_diferente).toBe(false);
+      primeira.flush({ codigo: 'nome_diferente', detail: aviso }, { status: 409, statusText: '' });
+      await atualizar();
+    });
+
+    it('mostra o aviso e salva depois da conferência', () => {
+      expect(texto()).toContain(aviso);
+      confirmar()!.click();
+      expect(api.expectOne('/api/pessoas').request.body.confirmar_nome_diferente).toBe(true);
+    });
+
+    it('corrigir o CPF desfaz o pedido de conferência', async () => {
+      preencher('cpf', '11144477735');
+      await atualizar();
+      expect(confirmar()).toBeNull();
+      expect(texto()).not.toContain(aviso);
+      await salvar();
+      expect(api.expectOne('/api/pessoas').request.body.confirmar_nome_diferente).toBe(false);
+    });
+  });
 });

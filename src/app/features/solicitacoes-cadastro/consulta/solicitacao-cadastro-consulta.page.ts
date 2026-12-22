@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -8,6 +9,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 
 import { descreverErroHttp } from '../../../core/http/api-error';
+import { ContatoFormulario } from '../../../shared/data/contato/contato.model';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
 import {
   ContatoFormDialogComponent,
@@ -101,7 +103,7 @@ export class SolicitacaoCadastroConsultaPage {
     if (!confirm(`Aprovar o cadastro de "${solicitacao.nome}"? Isso cria um novo registro de pessoa.`)) {
       return;
     }
-    this.processar(solicitacao, this.solicitacaoService.aprovar(solicitacao.id));
+    this.enviarAprovacao(solicitacao);
   }
 
   /** Solicitações antigas podem não ter telefone, e toda pessoa precisa de um contato. */
@@ -124,9 +126,29 @@ export class SolicitacaoCadastroConsultaPage {
       .afterClosed()
       .subscribe((resultado) => {
         if (resultado?.tipo === 'local-salvar') {
-          this.processar(solicitacao, this.solicitacaoService.aprovar(solicitacao.id, resultado.dados));
+          this.enviarAprovacao(solicitacao, resultado.dados);
         }
       });
+  }
+
+  private enviarAprovacao(
+    solicitacao: SolicitacaoCadastro,
+    contato?: ContatoFormulario,
+    nomeConferido = false
+  ): void {
+    this.processar(
+      solicitacao,
+      this.solicitacaoService.aprovar(solicitacao.id, contato, nomeConferido),
+      (erro) => {
+        // O CPF já existe no CAAF com outro nome.
+        const conferir = erro.error?.codigo === 'nome_diferente';
+        if (conferir && confirm(`${descreverErroHttp(erro.error)}\n\nÉ a mesma pessoa? Aprovar assim mesmo?`)) {
+          this.enviarAprovacao(solicitacao, contato, true);
+          return true;
+        }
+        return false;
+      }
+    );
   }
 
   protected revogar(solicitacao: SolicitacaoCadastro): void {
@@ -136,7 +158,12 @@ export class SolicitacaoCadastroConsultaPage {
     this.processar(solicitacao, this.solicitacaoService.revogar(solicitacao.id));
   }
 
-  private processar(solicitacao: SolicitacaoCadastro, operacao: Observable<SolicitacaoCadastro>): void {
+  /** `tratarErro` devolve `true` quando já cuidou do erro. */
+  private processar(
+    solicitacao: SolicitacaoCadastro,
+    operacao: Observable<SolicitacaoCadastro>,
+    tratarErro: (erro: HttpErrorResponse) => boolean = () => false
+  ): void {
     this.processando.set(solicitacao.id);
     this.erro.set(null);
 
@@ -147,7 +174,9 @@ export class SolicitacaoCadastroConsultaPage {
       },
       error: (error) => {
         this.processando.set(null);
-        this.erro.set(descreverErroHttp(error.error));
+        if (!tratarErro(error)) {
+          this.erro.set(descreverErroHttp(error.error));
+        }
       }
     });
   }

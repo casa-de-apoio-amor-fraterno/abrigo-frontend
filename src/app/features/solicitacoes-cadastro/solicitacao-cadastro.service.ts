@@ -83,8 +83,15 @@ export class SolicitacaoCadastroService {
   }
 
   /** `contato` só é preciso quando a solicitação não tem telefone. */
-  aprovar(id: number, contato?: ContatoFormulario): Observable<SolicitacaoCadastro> {
-    const corpo = contato ? { contato: paraContatoEntradaDto(contato) } : {};
+  aprovar(
+    id: number,
+    contato?: ContatoFormulario,
+    confirmarNomeDiferente = false
+  ): Observable<SolicitacaoCadastro> {
+    const corpo = {
+      ...(contato && { contato: paraContatoEntradaDto(contato) }),
+      ...(confirmarNomeDiferente && { confirmar_nome_diferente: true })
+    };
     return this.http
       .post<SolicitacaoCadastroDto>(`${this.resource}/${id}/aprovar`, corpo)
       .pipe(map(paraModel));

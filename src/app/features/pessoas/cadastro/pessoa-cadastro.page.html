@@ -31,7 +31,7 @@
           <div class="cadastro__grade">
             <mat-form-field appearance="outline" class="cadastro__campo cadastro__campo--largo">
               <mat-label>Nome</mat-label>
-              <input matInput formControlName="nome" />
+              <input matInput formControlName="nome" maxlength="150" />
               @if (form.controls.nome.touched && form.controls.nome.invalid) {
                 <mat-error>Informe o nome</mat-error>
               }
@@ -114,7 +114,18 @@
     }
 
     @if (erro()) {
-      <p class="cadastro__erro">{{ erro() }}</p>
+      <p class="cadastro__erro" role="alert">{{ erro() }}</p>
+      @if (conferirNome()) {
+        <button
+          mat-stroked-button
+          type="button"
+          class="pessoa-cadastro__conferir"
+          [disabled]="salvando()"
+          (click)="salvar(true)"
+        >
+          Conferi, é a mesma pessoa
+        </button>
+      }
     }
   </form>
 

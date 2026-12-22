@@ -60,4 +60,29 @@ describe('SolicitacaoCadastroConsultaPage', () => {
     } as never);
     api.expectNone(aprovar());
   });
+
+  it('CPF com outro nome: só aprova depois de a equipe conferir', () => {
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const recusa = { codigo: 'nome_diferente', detail: 'Confira os dois.' };
+    abrir('4299');
+    const url = aprovar();
+    api.expectOne(url).flush(recusa, { status: 409, statusText: '' });
+    expect(confirmar.mock.lastCall![0]).toContain('Confira os dois.');
+    expect(api.expectOne(url).request.body).toEqual({ confirmar_nome_diferente: true });
+  });
+
+  it('se não é a mesma pessoa, mostra o aviso e não aprova', () => {
+    vi.spyOn(window, 'confirm').mockReturnValueOnce(true).mockReturnValueOnce(false);
+    abrir('4299');
+    const url = aprovar();
+    api
+      .expectOne(url)
+      .flush(
+        { codigo: 'nome_diferente', detail: 'Confira os dois.' },
+        { status: 409, statusText: '' },
+      );
+    fixture.detectChanges();
+    api.expectNone(url);
+    expect(fixture.nativeElement.textContent).toContain('Confira os dois.');
+  });
 });
