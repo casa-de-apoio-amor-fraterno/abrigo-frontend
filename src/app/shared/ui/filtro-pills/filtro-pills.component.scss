@@ -9,6 +9,10 @@
   // o canto da opção marcada.
   border-radius: 21px;
 
+  @media (max-width: 680px) {
+    border-radius: 25px;
+  }
+
   &__opcao {
     display: flex;
     align-items: center;
@@ -24,6 +28,12 @@
     font-family: inherit;
     white-space: nowrap;
     cursor: pointer;
+
+    @media (max-width: 680px) {
+      height: 40px;
+      padding: 0 14px;
+    }
+
     transition: background-color 0.15s ease, color 0.15s ease;
 
     &:hover {

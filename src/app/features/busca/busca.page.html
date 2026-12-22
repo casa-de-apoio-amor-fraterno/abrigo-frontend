@@ -8,6 +8,7 @@
     <input
       type="search"
       placeholder="Buscar por nome, CPF, descrição ou nº patrimônio..."
+      aria-label="Buscar por nome, CPF, descrição ou nº patrimônio"
       [value]="termo()"
       (input)="termo.set($any($event.target).value)"
     />
@@ -18,6 +19,8 @@
     <div class="busca__estado">
       <mat-spinner diameter="32" />
     </div>
+  } @else if (erroBusca()) {
+    <div class="busca__estado busca__estado--erro" role="alert">{{ erroBusca() }}</div>
   } @else if (!buscou()) {
     <div class="busca__estado">Digite um termo e clique em Buscar.</div>
   } @else {
@@ -29,7 +32,7 @@
         <ul class="busca__lista">
           @for (pessoa of pessoas(); track pessoa.id) {
             <li>
-              <a [routerLink]="['/pessoas', pessoa.id, 'editar']">
+              <a [routerLink]="['/pessoas', pessoa.id, 'editar'] | porCima" queryParamsHandling="preserve">
                 <mat-icon>person</mat-icon>
                 <span>
                   <strong>{{ pessoa.nome }}</strong>
@@ -53,7 +56,7 @@
         <ul class="busca__lista">
           @for (estadia of estadias(); track estadia.id) {
             <li class="busca__item">
-              <a class="busca__item-link" [routerLink]="['/estadias', estadia.id, 'editar']">
+              <a class="busca__item-link" [routerLink]="['/estadias', estadia.id, 'editar'] | porCima" queryParamsHandling="preserve">
                 <mat-icon>hotel</mat-icon>
                 <span>
                   <strong>{{ estadia.nomePessoa }}</strong>
@@ -92,7 +95,7 @@
         <ul class="busca__lista">
           @for (emprestimo of emprestimos(); track emprestimo.id) {
             <li class="busca__item">
-              <a class="busca__item-link" [routerLink]="['/emprestimos', emprestimo.id, 'editar']">
+              <a class="busca__item-link" [routerLink]="['/emprestimos', emprestimo.id, 'editar'] | porCima" queryParamsHandling="preserve">
                 <mat-icon>inventory_2</mat-icon>
                 <span>
                   <strong>{{ emprestimo.nomePessoa }}</strong>
@@ -150,7 +153,12 @@
                           @for (item of itensDevolver(); track item.id) {
                             <li>
                               @if (item.temFotoMaterial) {
-                                <img class="busca__itens-devolver-thumb" [src]="fotoThumbUrl(item.idMaterial)" alt="" />
+                                <img
+                                  class="busca__itens-devolver-thumb"
+                                  [appFotoMaterial]="item.idMaterial"
+                                  [miniatura]="true"
+                                  alt=""
+                                />
                               } @else {
                                 <div class="busca__itens-devolver-thumb busca__itens-devolver-thumb--vazio">
                                   <mat-icon>inventory_2</mat-icon>
@@ -189,7 +197,7 @@
         <ul class="busca__lista">
           @for (material of materiais(); track material.id) {
             <li class="busca__item">
-              <a class="busca__item-link" [routerLink]="['/materiais', material.id, 'editar']">
+              <a class="busca__item-link" [routerLink]="['/materiais', material.id, 'editar'] | porCima" queryParamsHandling="preserve">
                 <mat-icon>category</mat-icon>
                 <span>
                   <strong>{{ material.descricao }}</strong>
@@ -209,7 +217,7 @@
 
                   @if (materialAlocarAberto() === material.id) {
                     <app-acao-dialog
-                      icone="move_item"
+                      icone="swap_horiz"
                       titulo="Alocar material"
                       subtitulo="Escolha o novo local do material"
                       descricao="O material será movido para o local escolhido e ficará como Alocado, deixando de estar disponível para empréstimo até voltar para a Casa."
@@ -246,7 +254,7 @@
         <ul class="busca__lista">
           @for (voluntario of voluntarios(); track voluntario.id) {
             <li>
-              <a [routerLink]="['/voluntarios', voluntario.id, 'editar']">
+              <a [routerLink]="['/voluntarios', voluntario.id, 'editar'] | porCima" queryParamsHandling="preserve">
                 <mat-icon>volunteer_activism</mat-icon>
                 <span>
                   <strong>{{ voluntario.nome }}</strong>
@@ -265,3 +273,6 @@
     (finalizadoAcompanhante)="aoFinalizarAcompanhante()"
   />
 </div>
+
+<!-- Os popups abertos daqui. Escondido para não ocupar lugar na página. -->
+<div hidden><router-outlet /></div>

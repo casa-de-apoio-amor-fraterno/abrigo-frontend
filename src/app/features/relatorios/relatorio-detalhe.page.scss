@@ -1,5 +1,10 @@
 .relatorio-detalhe {
   padding: 8px 4px;
+
+  @media (max-width: 680px) {
+    padding: 0;
+  }
+
   max-width: 860px;
   // Centraliza o conteúdo em telas grandes (monitor) em vez de deixar
   // tudo colado à esquerda com uma faixa enorme de espaço vazio à
@@ -11,7 +16,8 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    margin-bottom: 16px;
+    min-height: 40px;
+    margin-bottom: 8px;
     color: var(--abrigo-texto-secundario);
     text-decoration: none;
     font-size: 13px;
@@ -57,6 +63,10 @@
     flex-wrap: wrap;
     gap: 20px 32px;
     margin-bottom: 20px;
+
+    app-material-autocomplete {
+      width: min(100%, 420px);
+    }
   }
 
   &__filtro-grupo {
@@ -77,18 +87,25 @@
     flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 24px;
+
+    // Cartões do mesmo tamanho, em vez de cada um com a largura do texto.
+    @media (max-width: 680px) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   &__resumo-estado {
     display: flex;
     align-items: center;
     justify-content: center;
+    grid-column: 1 / -1;
     width: 100%;
     padding: 16px 0;
     color: var(--abrigo-texto-secundario);
 
     &--erro {
-      color: #c62828;
+      color: var(--abrigo-erro);
     }
   }
 
@@ -97,6 +114,11 @@
     flex-direction: column;
     gap: 2px;
     min-width: 140px;
+
+    @media (max-width: 680px) {
+      min-width: 0;
+    }
+
     padding: 12px 16px;
     background: var(--abrigo-surface);
     border-radius: 12px;
@@ -115,7 +137,7 @@
   }
 
   &__erro {
-    color: #c62828;
+    color: var(--abrigo-erro);
     margin-bottom: 16px;
   }
 
@@ -128,6 +150,10 @@
     button,
     a {
       min-width: 200px;
+
+      @media (max-width: 680px) {
+        flex: 1 1 100%;
+      }
     }
 
     mat-spinner {

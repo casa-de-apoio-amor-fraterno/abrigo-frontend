@@ -17,10 +17,18 @@
     margin: 0 !important;
     padding: 20px 12px 0 24px;
 
+    @media (max-width: 680px) {
+      padding: 12px 8px 0 16px;
+    }
+
     h2 {
-      margin: 0 0 4px;
-      font-size: 18px;
+      margin: 0;
       color: var(--abrigo-ink);
+
+      @media (max-width: 680px) {
+        font-size: 26px;
+        line-height: 32px;
+      }
     }
   }
 
@@ -28,6 +36,8 @@
     margin: 0;
     color: var(--abrigo-texto-secundario);
     font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
   }
 
   &__pills {
@@ -35,6 +45,16 @@
     gap: 6px;
     flex-wrap: wrap;
     padding: 14px 24px 0;
+
+    // Uma linha só, que rola de lado: em duas ou três, sobrava pouco para o
+    // formulário.
+    @media (max-width: 680px) {
+      flex-shrink: 0;
+      flex-wrap: nowrap;
+      padding: 12px 16px 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
   }
 
   &__pill {
@@ -43,13 +63,20 @@
     color: var(--abrigo-texto-secundario);
     border-radius: 999px;
     padding: 6px 14px;
+    font-family: inherit;
     font-size: 13px;
     font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
     transition: background-color 0.15s ease;
 
     &:hover {
       background: var(--abrigo-surface-alt);
+    }
+
+    @media (max-width: 680px) {
+      flex-shrink: 0;
+      min-height: 40px;
     }
 
     &--ativa,
@@ -78,6 +105,10 @@
     overflow-y: auto;
     gap: 20px;
 
+    @media (max-width: 680px) {
+      padding: 16px !important;
+    }
+
     // O <form> de cada entidade não é autor de layout próprio (isso virou
     // responsabilidade daqui, ver styles.scss) — só precisa empilhar seus
     // próprios campos/seções com o mesmo respiro.
@@ -97,6 +128,11 @@
 
   &__rodape {
     padding: 12px 24px !important;
+
+    @media (max-width: 680px) {
+      padding: 8px 16px max(8px, env(safe-area-inset-bottom)) !important;
+    }
+
     border-top: 1px solid var(--abrigo-border);
     display: flex;
     align-items: center;

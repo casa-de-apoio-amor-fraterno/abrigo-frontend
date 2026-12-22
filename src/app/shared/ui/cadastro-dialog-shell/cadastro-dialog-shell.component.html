@@ -17,6 +17,7 @@
         type="button"
         class="cadastro-dialog__pill"
         [class.cadastro-dialog__pill--ativa]="aba.id === abaAtiva()"
+        [attr.aria-pressed]="aba.id === abaAtiva()"
         (click)="selecionarAba(aba.id)"
       >
         {{ aba.rotulo }}

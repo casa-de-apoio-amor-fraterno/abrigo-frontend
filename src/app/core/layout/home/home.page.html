@@ -22,6 +22,7 @@
           type="search"
           class="ocupacao__busca"
           placeholder="Buscar por quarto ou pessoa..."
+          aria-label="Buscar por quarto ou pessoa"
           [value]="termoBuscaQuartos()"
           (input)="termoBuscaQuartos.set($any($event.target).value)"
         />
@@ -155,7 +156,7 @@
                   @for (pendente of quarto.pendentesRevisao; track pendente.idEstadia + '_' + pendente.idPessoa) {
                     <li>
                       <span>{{ pendente.nomePessoa }} — desde {{ pendente.dataEntrada | date: 'dd/MM/yyyy' }}</span>
-                      <a [routerLink]="['/estadias', pendente.idEstadia, 'editar']">Revisar</a>
+                      <a [routerLink]="['/estadias', pendente.idEstadia, 'editar'] | porCima">Revisar</a>
                     </li>
                   }
                 </ul>
@@ -190,6 +191,7 @@
           type="search"
           class="vencimentos__busca"
           placeholder="Buscar pessoa ou material..."
+          aria-label="Buscar pessoa ou material"
           [value]="termoBuscaVencimentos()"
           (input)="termoBuscaVencimentos.set($any($event.target).value)"
         />
@@ -255,3 +257,6 @@
 
   <app-finalizar-estadia-dialog (finalizado)="aoFinalizarEstadia()" (finalizadoAcompanhante)="aoFinalizarEstadia()" />
 </div>
+
+<!-- Os popups abertos daqui. Escondido para não ocupar lugar na página. -->
+<div hidden><router-outlet /></div>

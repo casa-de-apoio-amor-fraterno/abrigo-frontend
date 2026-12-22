@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -32,7 +33,7 @@ export class VoluntarioCadastroPage {
   private readonly fb = inject(FormBuilder);
   private readonly voluntarioService = inject(VoluntarioService);
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  protected readonly dialogRef = inject(MatDialogRef);
 
   protected readonly voluntarioId = this.route.snapshot.paramMap.get('id')
     ? Number(this.route.snapshot.paramMap.get('id'))
@@ -120,7 +121,7 @@ export class VoluntarioCadastroPage {
 
     operacao.subscribe({
       next: () => {
-        void this.router.navigateByUrl('/voluntarios');
+        this.dialogRef.close();
       },
       error: (error) => {
         this.salvando.set(false);
@@ -143,7 +144,7 @@ export class VoluntarioCadastroPage {
 
     this.voluntarioService.inativar(this.voluntarioId).subscribe({
       next: () => {
-        void this.router.navigateByUrl('/voluntarios');
+        this.dialogRef.close();
       },
       error: (error) => {
         this.inativando.set(false);

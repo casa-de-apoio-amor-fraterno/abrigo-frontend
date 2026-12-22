@@ -69,13 +69,10 @@
     >
       @if (gerando()) {
         <mat-spinner diameter="18" />
-        Gerando...
-      } @else {
-        <ng-container>
-          <mat-icon>picture_as_pdf</mat-icon>
-          Gerar PDF
-        </ng-container>
       }
+      <!-- Fora do @if: só um ícone direto no botão é alinhado pelo Material. -->
+      <mat-icon [hidden]="gerando()">picture_as_pdf</mat-icon>
+      {{ gerando() ? 'Gerando...' : 'Gerar PDF' }}
     </button>
 
     @if (pdfUrl(); as url) {

@@ -2,7 +2,8 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -27,6 +28,7 @@ import {
   CadastroDialogShellComponent
 } from '../../../shared/ui/cadastro-dialog-shell/cadastro-dialog-shell.component';
 import { CadastroAcoesComponent } from '../../../shared/ui/cadastro-acoes/cadastro-acoes.component';
+import { ListaHistoricoComponent } from '../../../shared/ui/lista-historico/lista-historico.component';
 import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
 import { agoraDatetimeLocal, calcularTempoEstadia } from '../../../shared/util/data';
 
@@ -65,9 +67,11 @@ const OPCOES_TIPO_PESSOA: OpcaoFiltroPill[] = [
     MatCheckboxModule,
     CadastroDialogShellComponent,
     CadastroAcoesComponent,
+    ListaHistoricoComponent,
     FiltroPillsComponent
   ],
-  templateUrl: './estadia-cadastro.page.html'
+  templateUrl: './estadia-cadastro.page.html',
+  styleUrl: './estadia-cadastro.page.scss'
 })
 export class EstadiaCadastroPage {
   protected readonly opcoesSituacaoAtiva = OPCOES_SITUACAO_ATIVA;
@@ -80,7 +84,7 @@ export class EstadiaCadastroPage {
   private readonly hospitalService = inject(HospitalService);
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  protected readonly dialogRef = inject(MatDialogRef);
 
   protected readonly estadiaId = this.route.snapshot.paramMap.get('id')
     ? Number(this.route.snapshot.paramMap.get('id'))
@@ -248,7 +252,7 @@ export class EstadiaCadastroPage {
 
     operacao.subscribe({
       next: () => {
-        void this.router.navigateByUrl('/estadias');
+        this.dialogRef.close();
       },
       error: (error) => {
         this.salvando.set(false);
@@ -270,7 +274,7 @@ export class EstadiaCadastroPage {
     const tempo = calcularTempoEstadia(this.form.controls.dataEntrada.value, dataSaida);
     this.estadiaService.encerrar(this.estadiaId, dataSaida, tempo.valor, tempo.unidade, idUsuario).subscribe({
       next: () => {
-        void this.router.navigateByUrl('/estadias');
+        this.dialogRef.close();
       },
       error: (error) => {
         this.encerrando.set(false);

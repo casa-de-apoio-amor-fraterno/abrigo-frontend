@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, model } from '@angular/core';
+import { Component, ElementRef, afterRenderEffect, computed, inject, input, model } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -34,6 +34,20 @@ export class CadastroDialogShellComponent {
   readonly abaAtiva = model<string>('');
 
   protected readonly mostrarPills = computed(() => this.abas().length > 1);
+
+  constructor() {
+    // No celular as pills rolam de lado; a aba aberta (inclusive quando a
+    // própria página troca, ex.: falta um contato) precisa estar à vista.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterRenderEffect(() => {
+      this.abaAtiva();
+      const pill = host.querySelector<HTMLElement>('.cadastro-dialog__pill--ativa');
+      const faixa = pill?.parentElement;
+      if (pill && faixa) {
+        faixa.scrollLeft = pill.offsetLeft - (faixa.clientWidth - pill.offsetWidth) / 2;
+      }
+    });
+  }
 
   protected selecionarAba(id: string): void {
     this.abaAtiva.set(id);

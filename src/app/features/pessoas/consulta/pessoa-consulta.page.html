@@ -34,6 +34,7 @@
     <input
       type="search"
       placeholder="Buscar por nome, CPF ou telefone..."
+      aria-label="Buscar por nome, CPF ou telefone"
       [value]="termoBusca()"
       (input)="termoBusca.set($any($event.target).value)"
     />
@@ -81,7 +82,9 @@
         @let emprestimos = pessoa.emprestimos_abertos;
         @let aberta = expandidas().has(pessoa.id);
         <tr class="pessoas__linha">
-          <td class="consulta__coluna-principal">{{ pessoa.nome }}</td>
+          <td class="consulta__coluna-principal">{{ pessoa.nome }}
+            <span class="consulta__detalhe-celular">{{ pessoa.telefone_principal || 'Sem telefone' }}</span>
+          </td>
           <td>{{ pessoa.cpf ? mascararCpf(pessoa.cpf) : '—' }}</td>
           <td>{{ pessoa.telefone_principal || '—' }}</td>
           <td>{{ pessoa.data_nascimento ? (pessoa.data_nascimento | date: 'dd/MM/yyyy') : '—' }}</td>
@@ -152,7 +155,7 @@
                         </dd>
                       </div>
                     </dl>
-                    <a class="pessoas__link" [routerLink]="['/emprestimos', emprestimo.id, 'editar']">
+                    <a class="pessoas__link" [routerLink]="['/emprestimos', emprestimo.id, 'editar'] | porCima">
                       Abrir empréstimo
                     </a>
                   </li>

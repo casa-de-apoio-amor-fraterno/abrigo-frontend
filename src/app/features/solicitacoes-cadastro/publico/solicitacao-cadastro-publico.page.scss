@@ -3,16 +3,37 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f3f6f6;
+  background: var(--abrigo-bg);
+  box-sizing: border-box;
   padding: 24px;
+
+  @media (max-width: 680px) {
+    align-items: flex-start;
+    padding: 24px 16px;
+  }
+
+  app-captura-foto {
+    align-self: center;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+  }
 
   &__card {
     width: 100%;
     max-width: 420px;
-    background: #fff;
+    background: var(--abrigo-surface);
     border-radius: 16px;
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 20px 45px var(--abrigo-sombra);
     padding: 40px 36px;
+
+    @media (max-width: 680px) {
+      box-sizing: border-box;
+      padding: 32px 24px;
+    }
+
     display: flex;
     flex-direction: column;
 
@@ -27,11 +48,18 @@
     max-width: 200px;
     align-self: center;
     margin-bottom: 24px;
+
+    // O logo tem letras pretas: no tema escuro precisa de um fundo claro.
+    :host-context([data-theme='dark']) & {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #fff;
+    }
   }
 
   &__subtitulo {
     margin: 0 0 20px;
-    color: rgba(0, 0, 0, 0.6);
+    color: var(--abrigo-texto-secundario);
     font-size: 14px;
   }
 
@@ -41,7 +69,7 @@
   }
 
   &__erro {
-    color: #c62828;
+    color: var(--abrigo-erro);
     font-size: 13px;
     margin: 4px 0 0;
   }
@@ -59,9 +87,10 @@
   &__link {
     display: block;
     text-align: center;
-    margin-top: 16px;
+    margin-top: 4px;
+    padding: 12px 0;
     font-size: 13px;
-    color: var(--abrigo-primary-dark);
+    color: var(--abrigo-link);
     text-decoration: none;
 
     &:hover {
@@ -81,7 +110,7 @@
     }
 
     p {
-      color: rgba(0, 0, 0, 0.65);
+      color: var(--abrigo-texto-secundario);
       font-size: 14px;
       line-height: 1.5;
       margin: 0 0 24px;

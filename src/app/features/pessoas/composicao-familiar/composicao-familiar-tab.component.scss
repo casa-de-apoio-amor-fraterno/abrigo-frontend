@@ -46,7 +46,7 @@
   // No celular as sete colunas não cabem: cada familiar vira um cartão.
   @media (max-width: 700px) {
     &__tabela {
-      display: block;
+      table-layout: fixed;
       background: transparent;
 
       // Só `tr` e `td`: o Material cria `thead` e `tbody` fora do template, e o

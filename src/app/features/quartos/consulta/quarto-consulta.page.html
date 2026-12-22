@@ -30,6 +30,7 @@
     <input
       type="search"
       placeholder="Buscar por número, leito ou descrição..."
+      aria-label="Buscar por número, leito ou descrição"
       [value]="termoBusca()"
       (input)="termoBusca.set($any($event.target).value)"
     />
@@ -49,7 +50,11 @@
     <tbody>
       @for (quarto of quartos(); track quarto.id) {
         <tr [class.consulta__linha--inativa]="!quarto.ativo">
-          <td class="consulta__coluna-principal">{{ quarto.numero }}</td>
+          <td class="consulta__coluna-principal">{{ quarto.numero }}
+            <span class="consulta__detalhe-celular">
+              {{ quarto.leito }} leito(s){{ quarto.descricao ? ' · ' + quarto.descricao : '' }}{{ quarto.ativo ? '' : ' · Inativo' }}
+            </span>
+          </td>
           <td>{{ quarto.leito }}</td>
           <td>{{ quarto.descricao || '—' }}</td>
           <td>

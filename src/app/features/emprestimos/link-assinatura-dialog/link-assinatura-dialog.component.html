@@ -9,7 +9,7 @@
       últimos dígitos do CPF, lê o contrato de comodato e assina — sem precisar de login.
     </p>
 
-    <input class="link-assinatura__campo" readonly [value]="url" (focus)="$any($event.target).select()" />
+    <input class="link-assinatura__campo" aria-label="Link de assinatura" readonly [value]="url" (focus)="$any($event.target).select()" />
 
     <div class="link-assinatura__acoes">
       <button mat-stroked-button type="button" (click)="copiar()">

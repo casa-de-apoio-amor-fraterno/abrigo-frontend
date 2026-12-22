@@ -14,6 +14,7 @@ import { exportarCsv } from '../../../shared/util/csv';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
 import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
 import { PessoaDetalheDialogComponent } from '../detalhe-dialog/pessoa-detalhe-dialog.component';
+import { PorCimaPipe } from '../../../shared/ui/cadastro-dialog-host/por-cima.pipe';
 import { escutarRefrescoDaLista } from '../../../shared/ui/cadastro-dialog-host/lista-refresh.service';
 
 const ITENS_POR_PAGINA = 20;
@@ -31,6 +32,7 @@ const OPCOES_FILTRO: OpcaoFiltroPill[] = [
     FormsModule,
     RouterLink,
     RouterOutlet,
+    PorCimaPipe,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
@@ -65,7 +67,7 @@ export class PessoaConsultaPage {
 
   constructor() {
     this.consultar();
-    escutarRefrescoDaLista('/pessoas', () => this.consultar());
+    escutarRefrescoDaLista(['/pessoas', '/emprestimos'], () => this.consultar());
   }
 
   protected alternar(pessoa: PessoaResumo): void {
