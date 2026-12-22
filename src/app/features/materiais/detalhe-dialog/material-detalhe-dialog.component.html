@@ -22,7 +22,7 @@
   } @else if (material(); as mat) {
     <div class="material-detalhe__principal">
       @if (mat.tem_foto) {
-        <img class="material-detalhe__foto" [src]="fotoUrl(mat.id)" alt="" />
+        <img class="material-detalhe__foto" [appFotoMaterial]="mat.id" alt="" />
       }
       <dl class="material-detalhe__campos">
         <div class="material-detalhe__campo">

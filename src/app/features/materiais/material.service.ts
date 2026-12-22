@@ -82,14 +82,12 @@ export class MaterialService {
     return this.http.post<MaterialDto>(`${this.resource}/${id}/alocar`, dados).pipe(map(paraModel));
   }
 
-  /** URL direta da imagem (GET /api/materiais/{id}/foto) — sem endpoint próprio
-   * pra baixar/pré-carregar, usada direto em `<img [src]>`. */
-  fotoUrl(id: number): string {
-    return `${this.resource}/${id}/foto`;
-  }
-
-  fotoThumbUrl(id: number): string {
-    return `${this.resource}/${id}/foto/thumb`;
+  /** A rota exige login, então a URL não serve direto num `<img [src]>`: passa
+   * pelo `HttpClient` (o `authInterceptor` anexa o token) e vira object URL.
+   * Para só mostrar, use `appFotoMaterial`. */
+  buscarFoto(id: number, miniatura = false): Observable<Blob> {
+    const url = `${this.resource}/${id}/foto${miniatura ? '/thumb' : ''}`;
+    return this.http.get(url, { responseType: 'blob' });
   }
 
   salvarFoto(id: number, arquivo: Blob): Observable<Material> {

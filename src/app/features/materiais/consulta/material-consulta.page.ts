@@ -16,6 +16,7 @@ import { MaterialLocalService } from '../../materiais-locais/material-local.serv
 import { exportarCsv } from '../../../shared/util/csv';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
 import { MaterialDetalheDialogComponent } from '../detalhe-dialog/material-detalhe-dialog.component';
+import { FotoMaterialDirective } from '../../../shared/ui/foto-material/foto-material.directive';
 import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
 import { escutarRefrescoDaLista } from '../../../shared/ui/cadastro-dialog-host/lista-refresh.service';
 
@@ -41,7 +42,8 @@ const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
     MatSelectModule,
     MatSlideToggleModule,
     PaginaConsultaComponent,
-    FiltroPillsComponent
+    FiltroPillsComponent,
+    FotoMaterialDirective
   ],
   templateUrl: './material-consulta.page.html',
   styleUrl: './material-consulta.page.scss'
@@ -77,10 +79,6 @@ export class MaterialConsultaPage {
       .listar(false)
       .subscribe((locais) => this.locais.set(locais));
     escutarRefrescoDaLista('/materiais', () => this.consultar());
-  }
-
-  protected fotoThumbUrl(id: number): string {
-    return this.materialService.fotoThumbUrl(id);
   }
 
   protected visualizar(material: MaterialResumo): void {
