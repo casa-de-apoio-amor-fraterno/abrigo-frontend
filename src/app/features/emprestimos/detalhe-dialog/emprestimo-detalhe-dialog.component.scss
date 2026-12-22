@@ -32,7 +32,7 @@
   }
 
   &__erro {
-    color: #c62828;
+    color: var(--abrigo-erro);
   }
 
   &__campos {
@@ -118,4 +118,26 @@ mat-dialog-actions {
   flex-wrap: wrap;
   row-gap: 8px;
   justify-content: flex-end;
+
+  // No celular, dois por linha e na largura toda, em vez de uma escada.
+  @media (max-width: 680px) {
+    gap: 8px;
+    padding-inline: 16px;
+
+    > * {
+      flex: 1 1 calc(50% - 4px);
+      margin-left: 0 !important; // o Material recua o segundo botão em diante
+      padding-inline: 8px;
+      white-space: nowrap;
+    }
+
+    > :first-child {
+      order: 1;
+    }
+
+    // Meia largura não comporta ícone e "Renovar empréstimo" juntos.
+    mat-icon {
+      display: none;
+    }
+  }
 }

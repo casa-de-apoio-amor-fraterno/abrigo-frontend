@@ -15,8 +15,29 @@ html {
     )
   );
 
+  // Título dos popups no tamanho do resto do app, e canto igual ao de
+  // shared/ui/acao-dialog.
+  @include mat.dialog-overrides(
+    (
+      container-color: var(--abrigo-surface),
+      container-shape: 16px,
+      subhead-size: 20px,
+      subhead-weight: 700,
+      subhead-line-height: 28px,
+      subhead-color: var(--abrigo-ink),
+    )
+  );
+  // Todo botão cheio tem a cor da casa, mesmo sem classe própria na tela.
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--abrigo-primary),
+      filled-label-text-color: #fff,
+    )
+  );
+
   --abrigo-primary: #39b9b0;
   --abrigo-primary-dark: #278f89;
+  --abrigo-link: #1c7973; // texto pequeno: --abrigo-primary-dark não tem contraste no claro
   --abrigo-ink: #2b2b2b;
   --abrigo-sidenav-bg: #e4f3f2;
   --abrigo-pill-ativo-bg: #cdeae7;
@@ -29,6 +50,11 @@ html {
   --abrigo-texto-secundario: rgba(0, 0, 0, 0.6);
   --abrigo-texto-terciario: rgba(0, 0, 0, 0.4);
   --abrigo-sombra: rgba(0, 0, 0, 0.06);
+
+  // Só para texto e ícone; o claro delas no tema escuro não serve de fundo.
+  --abrigo-erro: #c62828;
+  --abrigo-aviso: #9a4807;
+  --abrigo-sucesso: #196b37;
 }
 
 html[data-theme='dark'] {
@@ -40,6 +66,7 @@ html[data-theme='dark'] {
   // direto sobre o fundo escuro.
   --abrigo-primary: #39b9b0;
   --abrigo-primary-dark: #6be0d4;
+  --abrigo-link: #6be0d4;
   --abrigo-ink: #e8ecec;
   --abrigo-sidenav-bg: #16302e;
   --abrigo-pill-ativo-bg: rgba(79, 209, 197, 0.22);
@@ -53,6 +80,10 @@ html[data-theme='dark'] {
   --abrigo-texto-terciario: rgba(255, 255, 255, 0.45);
   --abrigo-sombra: rgba(0, 0, 0, 0.4);
 
+  --abrigo-erro: #ff9a94;
+  --abrigo-aviso: #f5b26b;
+  --abrigo-sucesso: #7fd6a0;
+
   color-scheme: dark;
 }
 
@@ -62,6 +93,27 @@ body {
   margin: 0;
   font-family: Roboto, 'Helvetica Neue', sans-serif;
   background: var(--abrigo-bg);
+}
+
+@media (max-width: 680px) {
+  h1 {
+    font-size: 26px;
+    line-height: 1.25;
+  }
+}
+
+// Cabeçalho de popup com um h2 dentro (título + situação ou botão de fechar): o
+// h2 herda o tamanho do título, e a linha de base do Material sai, porque num
+// flex ela vira um item vazio que empurra o texto.
+.mat-mdc-dialog-title.mat-mdc-dialog-title {
+  &:has(h2)::before {
+    content: none;
+  }
+
+  > h2 {
+    font: inherit;
+    overflow-wrap: anywhere;
+  }
 }
 
 // O Material esconde de propósito o indicador nativo de calendário
@@ -212,12 +264,17 @@ input[matInput][type='datetime-local'] {
     display: none;
   }
 
+  // Segunda linha da coluna principal no celular, onde as outras colunas somem.
+  &__detalhe-celular {
+    display: none;
+  }
+
   // Exportar CSV é uma ação de desktop (baixa arquivo, usa junto de
   // planilha) — sem uso real no celular e só disputava espaço no
   // cabeçalho.
   &__exportar-btn {
     @media (max-width: 680px) {
-      display: none;
+      display: none !important; // o Material define o display do botão depois
     }
   }
 
@@ -249,6 +306,7 @@ input[matInput][type='datetime-local'] {
         align-items: center;
         justify-content: space-between;
         gap: 8px;
+        min-height: 56px;
         padding: 4px 16px;
         // Sem isso o padding soma ao width:100% (box-sizing padrão do
         // navegador é content-box) e a linha fica 32px mais larga que a
@@ -281,9 +339,20 @@ input[matInput][type='datetime-local'] {
       display: block !important;
       flex: 1;
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      padding: 4px 0 !important;
+      overflow-wrap: anywhere;
+    }
+
+    &__detalhe-celular {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--abrigo-texto-secundario);
+    }
+
+    // Com datas no meio, o botão fica numa linha só dele.
+    &__busca--com-periodo &__busca-btn {
+      flex: 1 1 100%;
     }
 
     &__coluna-acao {
@@ -333,7 +402,7 @@ input[matInput][type='datetime-local'] {
     font-size: 12px;
     font-weight: 600;
     background: rgba(38, 166, 91, 0.12);
-    color: #1e7e42;
+    color: var(--abrigo-sucesso);
 
     &--neutro {
       background: var(--abrigo-border);
@@ -345,12 +414,12 @@ input[matInput][type='datetime-local'] {
     // mesmos tons de `app-filtro-pills`/home.page.scss).
     &--aviso {
       background: rgba(180, 83, 9, 0.14);
-      color: #b45309;
+      color: var(--abrigo-aviso);
     }
 
     &--erro {
       background: rgba(198, 40, 40, 0.12);
-      color: #c62828;
+      color: var(--abrigo-erro);
     }
   }
 
@@ -420,6 +489,10 @@ input[matInput][type='datetime-local'] {
     display: flex;
     flex-direction: column;
     gap: 20px;
+
+    @media (max-width: 680px) {
+      padding: 16px;
+    }
   }
 
   &__abas {
@@ -431,6 +504,11 @@ input[matInput][type='datetime-local'] {
 
   &__aba-conteudo {
     padding: 24px;
+
+    // O popup já tem a própria margem.
+    @media (max-width: 680px) {
+      padding: 0;
+    }
   }
 
   &__aviso {
@@ -440,6 +518,19 @@ input[matInput][type='datetime-local'] {
     background: var(--abrigo-surface-alt);
     color: var(--abrigo-texto-secundario);
     font-size: 13px;
+  }
+
+  // Erro ao abrir ou salvar. Fica preso acima do rodapé: em formulário longo
+  // ele nascia fora da tela e o botão Salvar parecia não responder.
+  &__erro {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin: 0;
+    padding: 10px 0;
+    background: var(--abrigo-surface);
+    color: var(--abrigo-erro);
+    font-size: 14px;
   }
 
   &__secao {
@@ -493,7 +584,8 @@ input[matInput][type='datetime-local'] {
       // app-captura-foto/app-upload-foto (160px fixos) só na esquerda,
       // com o resto da largura vazio ao lado — melhor centralizar.
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
     }
   }
 
@@ -597,7 +689,7 @@ input[matInput][type='datetime-local'] {
   }
 
   &__erro {
-    color: #c62828;
+    color: var(--abrigo-erro);
     font-size: 13px;
     margin: 0;
   }
@@ -630,6 +722,13 @@ input[matInput][type='datetime-local'] {
       font-size: 15px;
       font-weight: 600;
       color: var(--abrigo-ink);
+    }
+
+    // Título em cima e botões embaixo, na largura toda.
+    @media (max-width: 680px) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
     }
   }
 
@@ -687,14 +786,39 @@ input[matInput][type='datetime-local'] {
     align-items: center;
     justify-content: flex-end;
     gap: 8px;
+    width: 100%;
   }
 
   &__espaco {
     flex: 1;
   }
 
+  // No celular, Cancelar e Salvar dividem a última linha; a ação perigosa, se
+  // houver, fica na de cima.
+  @media (max-width: 680px) {
+    &__acoes {
+      flex-wrap: wrap;
+      justify-content: space-evenly;
+
+      > .cadastro__espaco {
+        flex: 0 0 100%;
+        margin-bottom: -8px;
+
+        &:first-child {
+          display: none;
+        }
+
+        ~ a,
+        ~ button {
+          flex: 1 1 0;
+          white-space: nowrap;
+        }
+      }
+    }
+  }
+
   &__acao-perigo {
-    color: #c62828 !important;
+    color: var(--abrigo-erro) !important;
   }
 
   &__salvar {
@@ -758,6 +882,8 @@ input[matInput][type='datetime-local'] {
 }
 
 .cadastro-dialog-panel {
+  --mat-table-background-color: transparent;
+
   .mat-mdc-dialog-container {
     --mdc-dialog-container-color: var(--abrigo-surface);
     height: 100%;

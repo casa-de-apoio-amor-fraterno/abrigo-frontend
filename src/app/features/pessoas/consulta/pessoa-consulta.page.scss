@@ -26,6 +26,10 @@
     white-space: nowrap;
     cursor: pointer;
 
+    @media (max-width: 680px) {
+      min-height: 40px;
+    }
+
     &:hover {
       background: var(--abrigo-surface-alt);
     }
@@ -116,7 +120,7 @@
   }
 
   &__link {
-    color: var(--abrigo-primary-dark);
+    color: var(--abrigo-link);
     font-weight: 500;
     white-space: nowrap;
   }

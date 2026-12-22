@@ -16,13 +16,13 @@
   }
 
   &__aprovar {
-    color: #1e7e42 !important;
+    color: var(--abrigo-sucesso) !important;
     border-color: var(--abrigo-border-forte) !important;
     margin-right: 8px;
   }
 
   &__revogar {
-    color: #c62828 !important;
+    color: var(--abrigo-erro) !important;
     border-color: var(--abrigo-border-forte) !important;
   }
 }
@@ -34,6 +34,32 @@
 
 // No celular cada data ocupa metade da linha, com o rótulo acima (igual a estadias).
 @media (max-width: 680px) {
+  // A foto ajuda a reconhecer a pessoa, e os dois botões não cabem ao lado do nome.
+  .consulta__tabela tr {
+    flex-wrap: wrap;
+    padding-block: 8px;
+  }
+
+  .consulta__tabela .solicitacao-cadastro__coluna-foto {
+    display: flex;
+    justify-content: center;
+    width: 36px;
+  }
+
+  .solicitacao-cadastro__acoes {
+    flex: 1 0 100%;
+    gap: 8px;
+
+    &:empty {
+      display: none !important;
+    }
+
+    button {
+      flex: 1;
+      margin: 0;
+    }
+  }
+
   .consulta__busca-periodo {
     flex: 1 1 100%;
   }

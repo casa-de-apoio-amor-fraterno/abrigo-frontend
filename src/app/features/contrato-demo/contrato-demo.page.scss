@@ -3,6 +3,11 @@
   margin: 24px auto;
   padding: 0 16px;
 
+  @media (max-width: 680px) {
+    margin: 0;
+    padding: 0;
+  }
+
   &__card {
     display: flex;
     flex-direction: column;
@@ -20,11 +25,15 @@
     background: #fff3e0;
     color: #7a4a00;
     font-size: 0.85rem;
+
+    mat-icon {
+      flex-shrink: 0;
+    }
   }
 
   &__erro {
     margin: 0;
-    color: #c62828;
+    color: var(--abrigo-erro);
   }
 
   &__acoes {

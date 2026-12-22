@@ -27,6 +27,7 @@ import {
   CadastroDialogShellComponent
 } from '../../../shared/ui/cadastro-dialog-shell/cadastro-dialog-shell.component';
 import { CadastroAcoesComponent } from '../../../shared/ui/cadastro-acoes/cadastro-acoes.component';
+import { ListaHistoricoComponent } from '../../../shared/ui/lista-historico/lista-historico.component';
 import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
 import { agoraDatetimeLocal, calcularTempoEstadia } from '../../../shared/util/data';
 
@@ -65,9 +66,11 @@ const OPCOES_TIPO_PESSOA: OpcaoFiltroPill[] = [
     MatCheckboxModule,
     CadastroDialogShellComponent,
     CadastroAcoesComponent,
+    ListaHistoricoComponent,
     FiltroPillsComponent
   ],
-  templateUrl: './estadia-cadastro.page.html'
+  templateUrl: './estadia-cadastro.page.html',
+  styleUrl: './estadia-cadastro.page.scss'
 })
 export class EstadiaCadastroPage {
   protected readonly opcoesSituacaoAtiva = OPCOES_SITUACAO_ATIVA;

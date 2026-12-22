@@ -39,6 +39,7 @@ import {
   CadastroDialogShellComponent
 } from '../../../shared/ui/cadastro-dialog-shell/cadastro-dialog-shell.component';
 import { CadastroAcoesComponent } from '../../../shared/ui/cadastro-acoes/cadastro-acoes.component';
+import { ListaHistoricoComponent } from '../../../shared/ui/lista-historico/lista-historico.component';
 
 @Component({
   selector: 'app-emprestimo-cadastro-page',
@@ -58,6 +59,7 @@ import { CadastroAcoesComponent } from '../../../shared/ui/cadastro-acoes/cadast
     MatSelectModule,
     CadastroDialogShellComponent,
     CadastroAcoesComponent,
+    ListaHistoricoComponent,
     AssinaturaCanvasComponent
   ],
   templateUrl: './emprestimo-cadastro.page.html',

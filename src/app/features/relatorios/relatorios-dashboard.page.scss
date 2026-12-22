@@ -1,5 +1,10 @@
 .relatorios {
   padding: 8px 4px;
+
+  @media (max-width: 680px) {
+    padding: 0;
+  }
+
   max-width: 860px;
   // Centraliza em telas grandes em vez de deixar a lista colada à
   // esquerda com espaço vazio sobrando — sem efeito em telas estreitas,
@@ -18,7 +23,7 @@
 
   &__lista {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
     gap: 10px;
   }
 

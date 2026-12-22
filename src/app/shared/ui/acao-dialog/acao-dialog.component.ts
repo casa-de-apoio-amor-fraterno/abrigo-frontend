@@ -1,4 +1,13 @@
-import { Component, HostListener, input, output } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  inject,
+  input,
+  output
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -18,7 +27,9 @@ export interface DetalheAcao {
  *
  * `z-index` fica abaixo do overlay do CDK (1000) de propósito: painéis de
  * autocomplete/select abertos de dentro do popup precisam aparecer por
- * cima dele.
+ * cima dele. Pelo mesmo motivo o popup é levado para o <body>: dentro da
+ * página, a barra do topo e o menu de baixo do celular cobriam o título e os
+ * botões.
  */
 @Component({
   selector: 'app-acao-dialog',
@@ -26,7 +37,9 @@ export interface DetalheAcao {
   templateUrl: './acao-dialog.component.html',
   styleUrl: './acao-dialog.component.scss'
 })
-export class AcaoDialogComponent {
+export class AcaoDialogComponent implements AfterViewInit, OnDestroy {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
   readonly icone = input.required<string>();
   readonly titulo = input.required<string>();
   readonly subtitulo = input<string>('');
@@ -41,6 +54,14 @@ export class AcaoDialogComponent {
   readonly cancelar = output<void>();
   readonly confirmar = output<void>();
 
+  ngAfterViewInit(): void {
+    this.host.ownerDocument.body.appendChild(this.host);
+  }
+
+  ngOnDestroy(): void {
+    this.host.remove();
+  }
+
   @HostListener('document:keydown.escape')
   protected aoEsc(): void {
     if (!this.confirmando()) {
@@ -48,7 +69,8 @@ export class AcaoDialogComponent {
     }
   }
 
-  protected aoClicarFundo(): void {
+  protected aoClicarFundo(evento: Event): void {
+    evento.stopPropagation();
     if (!this.confirmando()) {
       this.cancelar.emit();
     }

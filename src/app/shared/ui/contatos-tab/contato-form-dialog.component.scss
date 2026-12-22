@@ -5,7 +5,7 @@
   // além da da página.
   &__dialog-conteudo {
     padding-top: 4px !important;
-    min-width: 320px;
+    min-width: min(320px, 100%);
     max-height: none !important;
     overflow: visible !important;
   }
@@ -39,7 +39,7 @@
   }
 
   &__erro {
-    color: #c62828;
+    color: var(--abrigo-erro);
     font-size: 13px;
     margin: 8px 0 0;
   }
@@ -50,6 +50,23 @@
     justify-content: flex-end;
     gap: 8px;
     padding: 4px 24px 16px !important;
+
+    // Remover em cima; Cancelar e Salvar dividem a linha de baixo.
+    @media (max-width: 480px) {
+      flex-wrap: wrap;
+
+      .cadastro__espaco {
+        display: none;
+      }
+
+      .cadastro__acao-perigo {
+        flex: 1 0 100%;
+      }
+
+      button {
+        flex: 1 1 auto;
+      }
+    }
   }
 
   &__salvar {

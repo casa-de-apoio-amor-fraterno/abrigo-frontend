@@ -5,7 +5,7 @@
   [abas]="abas"
   [(abaAtiva)]="abaAtiva"
 >
-  @if (modoEdicao && semContato() && !avisarContato() && abaAtiva() !== 'contatos') {
+  @if (modoEdicao && semContato() && !erro() && !avisarContato() && abaAtiva() !== 'contatos') {
     <p class="cadastro__aviso">
       Esta pessoa ainda não tem contato. Para salvar mudanças, inclua um na aba Contatos.
     </p>
