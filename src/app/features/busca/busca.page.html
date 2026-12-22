@@ -153,7 +153,12 @@
                           @for (item of itensDevolver(); track item.id) {
                             <li>
                               @if (item.temFotoMaterial) {
-                                <img class="busca__itens-devolver-thumb" [src]="fotoThumbUrl(item.idMaterial)" alt="" />
+                                <img
+                                  class="busca__itens-devolver-thumb"
+                                  [appFotoMaterial]="item.idMaterial"
+                                  [miniatura]="true"
+                                  alt=""
+                                />
                               } @else {
                                 <div class="busca__itens-devolver-thumb busca__itens-devolver-thumb--vazio">
                                   <mat-icon>inventory_2</mat-icon>

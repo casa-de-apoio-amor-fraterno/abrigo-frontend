@@ -6,6 +6,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { Subscription } from 'rxjs';
 
 import { descreverErroHttp } from '../../../core/http/api-error';
 import { MaterialService } from '../material.service';
@@ -43,6 +44,7 @@ export class MaterialCadastroPage {
   private readonly materialLocalService = inject(MaterialLocalService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly materialId = this.route.snapshot.paramMap.get('id')
     ? Number(this.route.snapshot.paramMap.get('id'))
@@ -86,10 +88,11 @@ export class MaterialCadastroPage {
   // enviada fica local (Blob + object URL de prévia) e só é mandada depois
   // que `salvar()` cria o material e recebe o id.
   protected readonly temFoto = signal(false);
-  protected readonly fotoVersion = signal(0);
   protected readonly erroFoto = signal<string | null>(null);
   protected readonly fotoLocal = signal<Blob | null>(null);
   protected readonly fotoLocalUrl = signal<string | null>(null);
+  protected readonly fotoRemotaUrl = signal<string | null>(null);
+  private buscaFoto?: Subscription;
 
   protected readonly form = this.fb.nonNullable.group({
     descricao: ['', [Validators.required]],
@@ -99,11 +102,12 @@ export class MaterialCadastroPage {
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       const url = this.fotoLocalUrl();
       if (url) {
         URL.revokeObjectURL(url);
       }
+      this.descartarFotoRemota();
     });
 
     this.materialLocalService.listar().subscribe((locais) => {
@@ -127,6 +131,7 @@ export class MaterialCadastroPage {
           this.idLocalAtual.set(material.idLocal);
           this.ativo.set(material.ativo ?? true);
           this.temFoto.set(material.tem_foto);
+          this.carregarFotoRemota();
           this.carregando.set(false);
         },
         error: () => {
@@ -285,12 +290,29 @@ export class MaterialCadastroPage {
     if (this.materialId === null) {
       return this.fotoLocalUrl();
     }
-    if (!this.temFoto()) {
-      return null;
+    return this.fotoRemotaUrl();
+  }
+
+  private carregarFotoRemota(): void {
+    this.descartarFotoRemota();
+    // O popup pode ter sido fechado enquanto a foto nova era enviada.
+    if (this.materialId === null || !this.temFoto() || this.destroyRef.destroyed) {
+      return;
     }
-    // cache-busting: sem isso, o navegador mostraria a foto antiga (mesma
-    // URL) depois de trocar/remover.
-    return `${this.materialService.fotoUrl(this.materialId)}?v=${this.fotoVersion()}`;
+    this.buscaFoto = this.materialService.buscarFoto(this.materialId).subscribe({
+      next: (blob) => this.fotoRemotaUrl.set(URL.createObjectURL(blob)),
+      error: () => this.erroFoto.set('Não foi possível carregar a foto. Abra o cadastro de novo.')
+    });
+  }
+
+  /** Cancela a busca em andamento e libera a object URL da foto do servidor. */
+  private descartarFotoRemota(): void {
+    this.buscaFoto?.unsubscribe();
+    const url = this.fotoRemotaUrl();
+    if (url) {
+      URL.revokeObjectURL(url);
+      this.fotoRemotaUrl.set(null);
+    }
   }
 
   protected salvarFoto(arquivo: Blob): void {
@@ -309,7 +331,7 @@ export class MaterialCadastroPage {
     this.materialService.salvarFoto(this.materialId, arquivo).subscribe({
       next: () => {
         this.temFoto.set(true);
-        this.fotoVersion.update((v) => v + 1);
+        this.carregarFotoRemota();
       },
       error: (error) => this.erroFoto.set(descreverErroHttp(error.error))
     });
@@ -336,7 +358,7 @@ export class MaterialCadastroPage {
     this.materialService.removerFoto(this.materialId).subscribe({
       next: () => {
         this.temFoto.set(false);
-        this.fotoVersion.update((v) => v + 1);
+        this.carregarFotoRemota();
       },
       error: (error) => this.erroFoto.set(descreverErroHttp(error.error))
     });

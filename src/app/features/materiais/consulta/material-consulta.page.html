@@ -81,7 +81,13 @@
         <tr>
           <td>
             @if (material.tem_foto) {
-              <img class="consulta__thumb" [src]="fotoThumbUrl(material.id)" alt="" />
+              <img
+                class="consulta__thumb"
+                [appFotoMaterial]="material.id"
+                [miniatura]="true"
+                [versao]="material"
+                alt=""
+              />
             } @else {
               <div class="consulta__thumb consulta__thumb--vazio">
                 <mat-icon>inventory_2</mat-icon>

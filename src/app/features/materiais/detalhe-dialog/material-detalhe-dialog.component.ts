@@ -8,6 +8,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MaterialDetalhe } from '../material.model';
 import { MaterialService } from '../material.service';
 import { MaterialLocalService } from '../../materiais-locais/material-local.service';
+import { FotoMaterialDirective } from '../../../shared/ui/foto-material/foto-material.directive';
 
 export interface MaterialDetalheDialogData {
   materialId: number;
@@ -28,7 +29,14 @@ export interface MaterialDetalheDialogData {
  * listagem já tinha em mãos. */
 @Component({
   selector: 'app-material-detalhe-dialog',
-  imports: [RouterLink, MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    MatDialogModule,
+    MatIconModule,
+    MatProgressSpinnerModule,
+    FotoMaterialDirective
+  ],
   templateUrl: './material-detalhe-dialog.component.html',
   styleUrl: './material-detalhe-dialog.component.scss'
 })
@@ -57,10 +65,6 @@ export class MaterialDetalheDialogComponent {
         this.carregando.set(false);
       }
     });
-  }
-
-  protected fotoUrl(id: number): string {
-    return this.materialService.fotoUrl(id);
   }
 
   protected editar(): void {

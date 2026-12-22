@@ -29,6 +29,7 @@ import { ContratosDialogComponent } from '../emprestimos/contratos-dialog/contra
 import { VoluntarioService } from '../voluntarios/voluntario.service';
 import { VoluntarioResumo } from '../voluntarios/voluntario.model';
 import { AcaoDialogComponent, DetalheAcao } from '../../shared/ui/acao-dialog/acao-dialog.component';
+import { FotoMaterialDirective } from '../../shared/ui/foto-material/foto-material.directive';
 import { FinalizarEstadiaDialogComponent } from '../../shared/ui/finalizar-estadia-dialog/finalizar-estadia-dialog.component';
 
 const LIMITE_RESULTADOS = 10;
@@ -71,7 +72,8 @@ interface EmprestimoComPessoa extends EmprestimoResumo {
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    FotoMaterialDirective
   ],
   templateUrl: './busca.page.html',
   styleUrl: './busca.page.scss'
@@ -460,10 +462,6 @@ export class BuscaPage {
     this.emprestimoDevolverAberto.set(null);
     this.erroDevolver.set(null);
     this.itensDevolver.set([]);
-  }
-
-  protected fotoThumbUrl(idMaterial: number): string {
-    return this.materialService.fotoThumbUrl(idMaterial);
   }
 
   protected confirmarDevolver(emprestimo: EmprestimoComPessoa): void {
