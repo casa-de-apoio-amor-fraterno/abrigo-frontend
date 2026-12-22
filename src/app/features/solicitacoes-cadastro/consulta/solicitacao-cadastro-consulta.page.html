@@ -22,6 +22,7 @@
     <input
       type="search"
       placeholder="Buscar por nome, CPF ou telefone..."
+      aria-label="Buscar por nome, CPF ou telefone"
       [value]="termoBusca()"
       (input)="termoBusca.set($any($event.target).value)"
     />
@@ -68,7 +69,12 @@
               <mat-icon>person</mat-icon>
             }
           </td>
-          <td class="consulta__coluna-principal">{{ solicitacao.nome }}</td>
+          <td class="consulta__coluna-principal">{{ solicitacao.nome }}
+            <span class="consulta__detalhe-celular">
+              {{ solicitacao.telefone || 'Sem telefone' }} ·
+              {{ solicitacao.dataSolicitacao | date: 'dd/MM/yyyy HH:mm' }} · {{ solicitacao.situacao }}
+            </span>
+          </td>
           <td>{{ solicitacao.cpf || '—' }}</td>
           <td>{{ solicitacao.telefone || '—' }}</td>
           <td>{{ solicitacao.dataSolicitacao | date: 'dd/MM/yyyy HH:mm' }}</td>
@@ -80,7 +86,7 @@
               {{ solicitacao.situacao }}
             </span>
           </td>
-          <td class="consulta__coluna-acao">
+          <td class="consulta__coluna-acao solicitacao-cadastro__acoes">
             @if (solicitacao.situacao === 'Pendente') {
               <button
                 mat-stroked-button

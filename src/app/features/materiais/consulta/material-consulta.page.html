@@ -33,6 +33,7 @@
     <input
       type="search"
       placeholder="Buscar por descrição ou nº patrimônio..."
+      aria-label="Buscar por descrição ou nº patrimônio"
       [value]="termoBusca()"
       (input)="termoBusca.set($any($event.target).value)"
     />
@@ -90,7 +91,10 @@
           <td class="consulta__coluna-principal">
             {{ material.descricao }}
             <!-- No celular só esta coluna aparece. -->
-            <span class="material-consulta__uso">
+            <span class="consulta__detalhe-celular">
+              {{ material.numeroPatrimonio || 'Sem patrimônio' }} · {{ material.situacao }}
+            </span>
+            <span class="consulta__detalhe-celular">
               {{ material.pessoasAjudadas }}
               {{ material.pessoasAjudadas === 1 ? 'pessoa ajudada' : 'pessoas ajudadas' }}
             </span>

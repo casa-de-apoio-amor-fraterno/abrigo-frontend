@@ -1,7 +1,7 @@
 .acao-dialog {
   width: 480px;
   max-width: calc(100vw - 32px);
-  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 32px);
   background: var(--abrigo-surface);
   border-radius: 16px;
   box-shadow: 0 16px 48px var(--abrigo-sombra), 0 0 0 1px var(--abrigo-border);
@@ -102,15 +102,11 @@
       color: var(--abrigo-ink);
       overflow-wrap: anywhere;
     }
-
-    @media (max-width: 480px) {
-      grid-template-columns: 1fr;
-    }
   }
 
   &__erro {
     margin: 0;
-    color: var(--abrigo-erro, #c62828);
+    color: var(--abrigo-erro);
     font-size: 13px;
   }
 
@@ -120,6 +116,12 @@
     gap: 8px;
     flex-shrink: 0;
     padding: 8px 24px 20px;
+
+    @media (max-width: 480px) {
+      button {
+        flex: 1 1 auto;
+      }
+    }
   }
 
   &__confirmar {

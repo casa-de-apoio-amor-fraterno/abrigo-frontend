@@ -23,7 +23,7 @@
     // (styles.scss) — funciona em cima de qualquer fundo, claro ou escuro,
     // sem precisar de uma variante dedicada pro tema escuro.
     background: rgba(180, 83, 9, 0.14);
-    color: #b45309;
+    color: var(--abrigo-aviso);
     font-size: 0.85rem;
 
     // Só aparece se o aparelho ainda estiver em retrato — a trava de
@@ -57,5 +57,18 @@
     padding: 12px;
     padding-bottom: max(12px, env(safe-area-inset-bottom));
     border-top: 1px solid var(--abrigo-border-forte);
+
+    // Em pé, os três botões não cabem lado a lado.
+    @media (max-width: 480px) {
+      flex-wrap: wrap;
+
+      button {
+        flex: 1;
+      }
+
+      button:last-child {
+        flex: 1 0 100%;
+      }
+    }
   }
 }

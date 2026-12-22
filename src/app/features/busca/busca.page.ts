@@ -108,6 +108,8 @@ export class BuscaPage {
   protected readonly erroDevolver = signal<string | null>(null);
   protected readonly itensDevolver = signal<EmprestimoItem[]>([]);
 
+  protected readonly erroBusca = signal<string | null>(null);
+
   // Aviso de ações que não puderam ser iniciadas (ex.: acompanhante já saiu).
   protected readonly avisoAcao = signal<string | null>(null);
   // Acompanhantes (estadia:pessoa) cuja saída já foi registrada nesta tela —
@@ -185,18 +187,25 @@ export class BuscaPage {
     this.termoBuscado = termo;
     this.buscando.set(true);
     this.buscou.set(true);
+    this.erroBusca.set(null);
 
     forkJoin({
       pessoas: this.pessoaService.listar({ busca: termo, take: LIMITE_RESULTADOS }),
       materiais: this.materialService.listar({ busca: termo, take: LIMITE_RESULTADOS }),
       voluntarios: this.voluntarioService.listar({ busca: termo, take: LIMITE_RESULTADOS })
-    }).subscribe(({ pessoas, materiais, voluntarios }) => {
-      this.pessoas.set(pessoas.items);
-      this.materiais.set(materiais.items);
-      this.voluntarios.set(voluntarios.items);
-      this.buscarEstadiasDasPessoas(pessoas.items);
-      this.buscarEmprestimos(pessoas.items, termo);
-      this.buscando.set(false);
+    }).subscribe({
+      next: ({ pessoas, materiais, voluntarios }) => {
+        this.pessoas.set(pessoas.items);
+        this.materiais.set(materiais.items);
+        this.voluntarios.set(voluntarios.items);
+        this.buscarEstadiasDasPessoas(pessoas.items);
+        this.buscarEmprestimos(pessoas.items, termo);
+        this.buscando.set(false);
+      },
+      error: () => {
+        this.erroBusca.set('Não foi possível fazer a busca. Tente de novo.');
+        this.buscando.set(false);
+      }
     });
   }
 

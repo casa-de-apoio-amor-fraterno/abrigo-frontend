@@ -22,6 +22,7 @@
           type="search"
           class="ocupacao__busca"
           placeholder="Buscar por quarto ou pessoa..."
+          aria-label="Buscar por quarto ou pessoa"
           [value]="termoBuscaQuartos()"
           (input)="termoBuscaQuartos.set($any($event.target).value)"
         />
@@ -190,6 +191,7 @@
           type="search"
           class="vencimentos__busca"
           placeholder="Buscar pessoa ou material..."
+          aria-label="Buscar pessoa ou material"
           [value]="termoBuscaVencimentos()"
           (input)="termoBuscaVencimentos.set($any($event.target).value)"
         />

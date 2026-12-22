@@ -30,6 +30,7 @@
     <input
       type="search"
       placeholder="Buscar por nome..."
+      aria-label="Buscar por nome"
       [value]="termoBusca()"
       (input)="termoBusca.set($any($event.target).value)"
     />
@@ -47,7 +48,11 @@
     <tbody>
       @for (hospital of hospitais(); track hospital.id) {
         <tr [class.consulta__linha--inativa]="!hospital.ativo">
-          <td class="consulta__coluna-principal">{{ hospital.nome }}</td>
+          <td class="consulta__coluna-principal">{{ hospital.nome }}
+            @if (!hospital.ativo) {
+              <span class="consulta__detalhe-celular">Inativo</span>
+            }
+          </td>
           <td>
             <span class="consulta__badge" [class.consulta__badge--neutro]="!hospital.ativo">
               {{ hospital.ativo ? 'Ativo' : 'Inativo' }}

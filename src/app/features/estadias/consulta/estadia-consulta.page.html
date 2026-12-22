@@ -40,6 +40,7 @@
     <input
       type="search"
       placeholder="Buscar por nome da pessoa..."
+      aria-label="Buscar por nome da pessoa"
       [value]="termoBusca()"
       (input)="termoBusca.set($any($event.target).value)"
     />
@@ -98,7 +99,13 @@
     <tbody>
       @for (estadia of itens(); track estadia.id) {
         <tr>
-          <td class="consulta__coluna-principal">{{ nomesPessoas()[estadia.idPessoa] || '—' }}</td>
+          <td class="consulta__coluna-principal">{{ nomesPessoas()[estadia.idPessoa] || '—' }}
+            <span class="consulta__detalhe-celular">
+              Quarto {{ numerosQuartos()[estadia.idQuarto] || '—' }} · desde
+              {{ estadia.dataEntrada | date: 'dd/MM/yyyy' }}
+            </span>
+            <span class="consulta__detalhe-celular">{{ estadia.tipoPessoa }} · {{ estadia.situacao }}</span>
+          </td>
           <td>{{ estadia.tipoPessoa }}</td>
           <td>{{ numerosQuartos()[estadia.idQuarto] || '—' }}</td>
           <td>{{ estadia.dataEntrada | date: 'dd/MM/yyyy' }}</td>

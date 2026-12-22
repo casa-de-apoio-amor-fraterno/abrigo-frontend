@@ -1,0 +1,26 @@
+// No celular, nome em cima e datas com o botão de saída embaixo.
+@media (max-width: 680px) {
+  .cadastro__lista li {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+
+    > div:first-child {
+      flex: 1 1 100%;
+    }
+  }
+
+  .cadastro__lista-datas {
+    flex: 1;
+    flex-wrap: wrap;
+
+    button {
+      margin-left: auto;
+    }
+  }
+}
+
+.cadastro__lista .consulta__badge {
+  align-self: flex-start;
+  font-size: 12px;
+  color: var(--abrigo-sucesso);
+}

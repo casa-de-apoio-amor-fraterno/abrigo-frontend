@@ -10,6 +10,7 @@
       <input
         type="search"
         placeholder="Pesquisar pessoas, estadias, materiais..."
+        aria-label="Pesquisar pessoas, estadias, materiais"
         [value]="termoBusca()"
         (input)="termoBusca.set($any($event.target).value)"
       />
@@ -19,6 +20,10 @@
     </form>
 
     <span class="shell__spacer"></span>
+
+    <a mat-icon-button class="shell__busca-btn" routerLink="/busca" aria-label="Buscar">
+      <mat-icon>search</mat-icon>
+    </a>
 
     <button
       mat-icon-button

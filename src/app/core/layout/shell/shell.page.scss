@@ -123,8 +123,16 @@
   }
 
   &__tema-btn,
-  &__perfil-btn {
+  &__perfil-btn,
+  &__busca-btn {
     color: var(--abrigo-primary-dark) !important;
+  }
+
+  // No celular a barra de busca some do topo; o ícone leva à página de busca.
+  &__busca-btn {
+    @media (min-width: 701px) {
+      display: none !important; // o Material define o display do botão depois
+    }
   }
 
   &__usuario-nome {

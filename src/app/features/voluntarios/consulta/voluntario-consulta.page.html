@@ -33,6 +33,7 @@
     <input
       type="search"
       placeholder="Buscar por nome, CPF ou setor..."
+      aria-label="Buscar por nome, CPF ou setor"
       [value]="termoBusca()"
       (input)="termoBusca.set($any($event.target).value)"
     />
@@ -52,7 +53,11 @@
     <tbody>
       @for (voluntario of itens(); track voluntario.id) {
         <tr [class.consulta__linha--inativa]="!voluntario.ativo">
-          <td class="consulta__coluna-principal">{{ voluntario.nome }}</td>
+          <td class="consulta__coluna-principal">{{ voluntario.nome }}
+            <span class="consulta__detalhe-celular">
+              {{ voluntario.setor || 'Sem setor' }} · {{ voluntario.telefonePrincipal || 'Sem telefone' }}{{ voluntario.ativo ? '' : ' · Inativo' }}
+            </span>
+          </td>
           <td>{{ voluntario.telefonePrincipal || '—' }}</td>
           <td>{{ voluntario.setor || '—' }}</td>
           <td>

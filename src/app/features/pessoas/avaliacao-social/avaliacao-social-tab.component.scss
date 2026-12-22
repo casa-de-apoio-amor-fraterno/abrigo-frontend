@@ -12,6 +12,12 @@
     justify-content: space-between;
     gap: 16px;
     margin-bottom: 16px;
+
+    @media (max-width: 680px) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
   }
 
   &__subtitulo {
@@ -109,7 +115,7 @@
   }
 
   &__erro {
-    color: #c62828;
+    color: var(--abrigo-erro);
     font-size: 13px;
     margin: 0;
   }
@@ -118,6 +124,12 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
+
+    @media (max-width: 680px) {
+      button {
+        flex: 1 1 auto;
+      }
+    }
   }
 
   &__salvar {

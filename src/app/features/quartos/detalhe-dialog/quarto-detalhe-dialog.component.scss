@@ -19,6 +19,10 @@
 
   &__conteudo {
     min-width: 380px;
+    // Mais largo que a janela no celular, cortaria a segunda coluna.
+    @media (max-width: 680px) {
+      min-width: 0;
+    }
   }
 
   &__estado {
@@ -28,7 +32,7 @@
   }
 
   &__erro {
-    color: #c62828;
+    color: var(--abrigo-erro);
   }
 
   &__campos {

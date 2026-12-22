@@ -42,7 +42,11 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: #2e7d32;
+    color: var(--abrigo-sucesso);
     font-size: 0.9rem;
+
+    mat-icon {
+      flex-shrink: 0;
+    }
   }
 }

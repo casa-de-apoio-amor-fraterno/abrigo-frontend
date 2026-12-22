@@ -20,6 +20,12 @@
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 12px;
+
+    @media (max-width: 680px) {
+      > * {
+        flex: 1 1 auto;
+      }
+    }
   }
 
   &__codigo {
@@ -52,7 +58,7 @@
 
   &__erro {
     margin: 12px 0 0;
-    color: var(--abrigo-erro, #c62828);
+    color: var(--abrigo-erro);
     font-size: 13px;
   }
 }
