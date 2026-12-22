@@ -36,6 +36,10 @@ export class ShellPage {
   protected readonly sessao = this.auth.sessao;
   protected readonly podeVerParametros = computed(() => this.sessao()?.perfil === 'geral');
 
+  protected readonly funcao = computed(() =>
+    this.sessao()?.perfil === 'assistente_social' ? 'Assistente Social' : 'Geral'
+  );
+
   protected readonly termoBusca = signal('');
 
   protected buscar(): void {

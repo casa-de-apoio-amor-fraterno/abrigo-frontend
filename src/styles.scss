@@ -87,6 +87,12 @@ html[data-theme='dark'] {
   color-scheme: dark;
 }
 
+// Dentro do CAAF, só o popup aparece (ver core/layout/popup).
+html.em-popup,
+html.em-popup body {
+  background: transparent;
+}
+
 html,
 body {
   height: 100%;

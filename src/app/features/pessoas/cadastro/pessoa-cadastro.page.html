@@ -153,6 +153,6 @@
   }
 
   <ng-container acoes>
-    <app-cadastro-acoes voltarPara="/pessoas" formularioId="pessoa-form" [salvando]="salvando()" />
+    <app-cadastro-acoes (cancelar)="dialogRef.close()" formularioId="pessoa-form" [salvando]="salvando()" />
   </ng-container>
 </app-cadastro-dialog-shell>

@@ -35,16 +35,21 @@
     </button>
 
     <button
-      mat-icon-button
-      class="shell__perfil-btn"
+      mat-button
+      class="shell__usuario"
       [matMenuTriggerFor]="menuUsuario"
-      aria-label="Menu do usuário"
+      [attr.aria-label]="'Menu de ' + (sessao()?.nome ?? 'usuário')"
     >
       <mat-icon>account_circle</mat-icon>
+      <span class="shell__quem">
+        <span>{{ sessao()?.nome }}</span>
+        <small>{{ funcao() }}</small>
+      </span>
     </button>
     <mat-menu #menuUsuario="matMenu">
       <div class="shell__usuario-nome" mat-menu-item disabled>
         {{ sessao()?.nome ?? 'Usuário' }}
+        <small>{{ funcao() }}</small>
       </div>
       @if (podeVerParametros()) {
         <a mat-menu-item routerLink="/parametros">

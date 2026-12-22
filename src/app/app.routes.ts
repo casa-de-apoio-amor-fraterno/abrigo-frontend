@@ -3,6 +3,102 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { perfilGuard } from './core/auth/perfil.guard';
 
+// Rotas dos popups de cadastro/edição, usadas por mais de uma tela de fundo.
+const popupsPessoas: Routes = [
+  {
+    path: 'novo',
+    loadComponent: () =>
+      import('./features/pessoas/cadastro/pessoa-cadastro-dialog.page').then(
+        (m) => m.PessoaCadastroDialogPage
+      )
+  },
+  {
+    path: ':id/editar',
+    loadComponent: () =>
+      import('./features/pessoas/cadastro/pessoa-cadastro-dialog.page').then(
+        (m) => m.PessoaCadastroDialogPage
+      )
+  }
+];
+
+const popupsEstadias: Routes = [
+  {
+    path: 'novo',
+    loadComponent: () =>
+      import('./features/estadias/cadastro/estadia-cadastro-dialog.page').then(
+        (m) => m.EstadiaCadastroDialogPage
+      )
+  },
+  {
+    path: ':id/editar',
+    loadComponent: () =>
+      import('./features/estadias/cadastro/estadia-cadastro-dialog.page').then(
+        (m) => m.EstadiaCadastroDialogPage
+      )
+  }
+];
+
+const popupsVoluntarios: Routes = [
+  {
+    path: 'novo',
+    loadComponent: () =>
+      import('./features/voluntarios/cadastro/voluntario-cadastro-dialog.page').then(
+        (m) => m.VoluntarioCadastroDialogPage
+      )
+  },
+  {
+    path: ':id/editar',
+    loadComponent: () =>
+      import('./features/voluntarios/cadastro/voluntario-cadastro-dialog.page').then(
+        (m) => m.VoluntarioCadastroDialogPage
+      )
+  }
+];
+
+const popupsEmprestimos: Routes = [
+  {
+    path: 'novo',
+    loadComponent: () =>
+      import('./features/emprestimos/cadastro/emprestimo-cadastro-dialog.page').then(
+        (m) => m.EmprestimoCadastroDialogPage
+      )
+  },
+  {
+    path: ':id/editar',
+    loadComponent: () =>
+      import('./features/emprestimos/cadastro/emprestimo-cadastro-dialog.page').then(
+        (m) => m.EmprestimoCadastroDialogPage
+      )
+  }
+];
+
+const popupsMateriais: Routes = [
+  {
+    path: 'novo',
+    loadComponent: () =>
+      import('./features/materiais/cadastro/material-cadastro-dialog.page').then(
+        (m) => m.MaterialCadastroDialogPage
+      )
+  },
+  {
+    path: ':id/editar',
+    loadComponent: () =>
+      import('./features/materiais/cadastro/material-cadastro-dialog.page').then(
+        (m) => m.MaterialCadastroDialogPage
+      )
+  }
+];
+
+// De outra tela, o popup abre em `/inicio/estadias/5/editar`, por exemplo, sem
+// trocar o que está por trás (ver `porCima`).
+const popupsDeTodos: Routes = [
+  { path: 'pessoas', children: popupsPessoas },
+  { path: 'estadias', children: popupsEstadias },
+  { path: 'voluntarios', children: popupsVoluntarios },
+  { path: 'emprestimos', children: popupsEmprestimos },
+  { path: 'materiais', children: popupsMateriais }
+];
+
 export const routes: Routes = [
   {
     // Público — o endereço para passar a pacientes e acompanhantes.
@@ -37,6 +133,13 @@ export const routes: Routes = [
       )
   },
   {
+    // Aberto pela tela inicial do CAAF, que mostra só o popup por cima dela.
+    path: 'popup',
+    canActivate: [authGuard],
+    loadComponent: () => import('./core/layout/popup/popup.page').then((m) => m.PopupPage),
+    children: popupsDeTodos
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./core/layout/shell/shell.page').then((m) => m.ShellPage),
@@ -44,7 +147,8 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       {
         path: 'inicio',
-        loadComponent: () => import('./core/layout/home/home.page').then((m) => m.HomePage)
+        loadComponent: () => import('./core/layout/home/home.page').then((m) => m.HomePage),
+        children: popupsDeTodos
       },
       {
         path: 'pessoas',
@@ -55,22 +159,7 @@ export const routes: Routes = [
         // router-outlet filho troca. Rota irmã destruiria a consulta ao
         // navegar pra /pessoas/:id/editar, perdendo a busca (ver
         // cadastro-dialog-host.base.ts).
-        children: [
-          {
-            path: 'novo',
-            loadComponent: () =>
-              import('./features/pessoas/cadastro/pessoa-cadastro-dialog.page').then(
-                (m) => m.PessoaCadastroDialogPage
-              )
-          },
-          {
-            path: ':id/editar',
-            loadComponent: () =>
-              import('./features/pessoas/cadastro/pessoa-cadastro-dialog.page').then(
-                (m) => m.PessoaCadastroDialogPage
-              )
-          }
-        ]
+        children: [...popupsPessoas, { path: 'emprestimos', children: popupsEmprestimos }]
       },
       {
         path: 'quartos',
@@ -118,85 +207,25 @@ export const routes: Routes = [
         path: 'estadias',
         loadComponent: () =>
           import('./features/estadias/consulta/estadia-consulta.page').then((m) => m.EstadiaConsultaPage),
-        children: [
-          {
-            path: 'novo',
-            loadComponent: () =>
-              import('./features/estadias/cadastro/estadia-cadastro-dialog.page').then(
-                (m) => m.EstadiaCadastroDialogPage
-              )
-          },
-          {
-            path: ':id/editar',
-            loadComponent: () =>
-              import('./features/estadias/cadastro/estadia-cadastro-dialog.page').then(
-                (m) => m.EstadiaCadastroDialogPage
-              )
-          }
-        ]
+        children: popupsEstadias
       },
       {
         path: 'voluntarios',
         loadComponent: () =>
           import('./features/voluntarios/consulta/voluntario-consulta.page').then((m) => m.VoluntarioConsultaPage),
-        children: [
-          {
-            path: 'novo',
-            loadComponent: () =>
-              import('./features/voluntarios/cadastro/voluntario-cadastro-dialog.page').then(
-                (m) => m.VoluntarioCadastroDialogPage
-              )
-          },
-          {
-            path: ':id/editar',
-            loadComponent: () =>
-              import('./features/voluntarios/cadastro/voluntario-cadastro-dialog.page').then(
-                (m) => m.VoluntarioCadastroDialogPage
-              )
-          }
-        ]
+        children: popupsVoluntarios
       },
       {
         path: 'emprestimos',
         loadComponent: () =>
           import('./features/emprestimos/consulta/emprestimo-consulta.page').then((m) => m.EmprestimoConsultaPage),
-        children: [
-          {
-            path: 'novo',
-            loadComponent: () =>
-              import('./features/emprestimos/cadastro/emprestimo-cadastro-dialog.page').then(
-                (m) => m.EmprestimoCadastroDialogPage
-              )
-          },
-          {
-            path: ':id/editar',
-            loadComponent: () =>
-              import('./features/emprestimos/cadastro/emprestimo-cadastro-dialog.page').then(
-                (m) => m.EmprestimoCadastroDialogPage
-              )
-          }
-        ]
+        children: popupsEmprestimos
       },
       {
         path: 'materiais',
         loadComponent: () =>
           import('./features/materiais/consulta/material-consulta.page').then((m) => m.MaterialConsultaPage),
-        children: [
-          {
-            path: 'novo',
-            loadComponent: () =>
-              import('./features/materiais/cadastro/material-cadastro-dialog.page').then(
-                (m) => m.MaterialCadastroDialogPage
-              )
-          },
-          {
-            path: ':id/editar',
-            loadComponent: () =>
-              import('./features/materiais/cadastro/material-cadastro-dialog.page').then(
-                (m) => m.MaterialCadastroDialogPage
-              )
-          }
-        ]
+        children: popupsMateriais
       },
       {
         path: 'parametros',
@@ -206,7 +235,8 @@ export const routes: Routes = [
       },
       {
         path: 'busca',
-        loadComponent: () => import('./features/busca/busca.page').then((m) => m.BuscaPage)
+        loadComponent: () => import('./features/busca/busca.page').then((m) => m.BuscaPage),
+        children: popupsDeTodos
       },
       {
         path: 'relatorios',

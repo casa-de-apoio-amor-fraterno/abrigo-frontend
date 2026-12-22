@@ -156,7 +156,7 @@
                   @for (pendente of quarto.pendentesRevisao; track pendente.idEstadia + '_' + pendente.idPessoa) {
                     <li>
                       <span>{{ pendente.nomePessoa }} — desde {{ pendente.dataEntrada | date: 'dd/MM/yyyy' }}</span>
-                      <a [routerLink]="['/estadias', pendente.idEstadia, 'editar']">Revisar</a>
+                      <a [routerLink]="['/estadias', pendente.idEstadia, 'editar'] | porCima">Revisar</a>
                     </li>
                   }
                 </ul>
@@ -257,3 +257,6 @@
 
   <app-finalizar-estadia-dialog (finalizado)="aoFinalizarEstadia()" (finalizadoAcompanhante)="aoFinalizarEstadia()" />
 </div>
+
+<!-- Os popups abertos daqui. Escondido para não ocupar lugar na página. -->
+<div hidden><router-outlet /></div>

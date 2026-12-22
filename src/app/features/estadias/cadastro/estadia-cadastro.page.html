@@ -192,7 +192,7 @@
   }
 
   <ng-container acoes>
-    <app-cadastro-acoes voltarPara="/estadias" formularioId="estadia-form" [salvando]="salvando()">
+    <app-cadastro-acoes (cancelar)="dialogRef.close()" formularioId="estadia-form" [salvando]="salvando()">
       @if (modoEdicao && situacaoAtual() !== 'Finalizada') {
         <button
           extra

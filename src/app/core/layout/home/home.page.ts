@@ -1,6 +1,6 @@
 import { Component, HostListener, computed, inject, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -26,6 +26,8 @@ import { FinalizarEstadiaDialogComponent } from '../../../shared/ui/finalizar-es
 import { PessoaAutocompleteComponent } from '../../../shared/ui/pessoa-autocomplete/pessoa-autocomplete.component';
 import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
 import { EmprestimoDetalheDialogComponent } from '../../../features/emprestimos/detalhe-dialog/emprestimo-detalhe-dialog.component';
+import { escutarRefrescoDaLista } from '../../../shared/ui/cadastro-dialog-host/lista-refresh.service';
+import { PorCimaPipe } from '../../../shared/ui/cadastro-dialog-host/por-cima.pipe';
 import { agoraDatetimeLocal } from '../../../shared/util/data';
 import { linkWhatsapp } from '../../../shared/util/whatsapp';
 
@@ -58,6 +60,8 @@ interface ContatoAlerta {
     RouterLink,
     AcaoDialogComponent,
     FinalizarEstadiaDialogComponent,
+    PorCimaPipe,
+    RouterOutlet,
     PessoaAutocompleteComponent,
     FiltroPillsComponent,
     MatFormFieldModule,
@@ -168,6 +172,7 @@ export class HomePage {
   constructor() {
     this.carregarOcupacao();
     this.carregarVencimentos();
+    escutarRefrescoDaLista('/estadias', () => this.carregarOcupacao());
     this.hospitalService.listar().subscribe((hospitais) => this.hospitais.set(hospitais));
   }
 

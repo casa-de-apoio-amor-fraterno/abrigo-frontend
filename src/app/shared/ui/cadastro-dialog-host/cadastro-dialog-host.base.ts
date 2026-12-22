@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { MatDialog, MatDialogConfig, MatDialogRef } from '@angular/material/dialog';
 
 import { ListaRefreshService } from './lista-refresh.service';
+import { telaDeFundo } from './por-cima.pipe';
 
 /** Exportado pra quem abre um formulário de cadastro direto via
  * `MatDialog.open()`, fora do fluxo roteado desta base (ver
@@ -26,11 +27,10 @@ export const CONFIG_PADRAO_DIALOG_CADASTRO: MatDialogConfig = {
  * abrem o formulário num modal centralizado, em vez de página cheia. A rota
  * carrega essa classe (via loadComponent) em vez do formulário direto; ela
  * abre o formulário de verdade dentro de um MatDialog centralizado
- * (posição/backdrop padrão do CDK) e devolve pra lista quando ele fecha —
- * seja pelo próprio formulário navegando (Salvar/Cancelar, que já usam
- * routerLink/router.navigateByUrl) ou pelo usuário fechando o popup (X, ESC,
- * clique fora), caso em que a URL fica desatualizada com /novo ou
- * /:id/editar se a gente não corrigir explicitamente.
+ * (posição/backdrop padrão do CDK) e, quando ele fecha (Salvar, Cancelar, X,
+ * ESC ou clique fora), volta pra tela que está por trás — a listagem, o
+ * Início ou a busca. Por isso o formulário só fecha o próprio popup
+ * (`dialogRef.close()`), sem navegar.
  */
 @Directive()
 export abstract class CadastroDialogHostBase implements OnInit, OnDestroy {
@@ -48,6 +48,7 @@ export abstract class CadastroDialogHostBase implements OnInit, OnDestroy {
   protected abstract carregarComponente(): Promise<Type<unknown>>;
 
   async ngOnInit(): Promise<void> {
+    const fundo = telaDeFundo(this.router);
     const componente = await this.carregarComponente();
 
     this.dialogRef = this.dialog.open(componente, {
@@ -58,7 +59,7 @@ export abstract class CadastroDialogHostBase implements OnInit, OnDestroy {
 
     this.dialogRef.afterClosed().subscribe(() => {
       if (!this.fechandoPelaRota) {
-        void this.router.navigateByUrl(this.listaUrl);
+        void this.router.navigate(['/', fundo], { queryParamsHandling: 'preserve' });
       }
       // Fecha por Salvar, Cancelar ou X/ESC/backdrop — em todos os casos a
       // consulta por trás precisa recarregar (registro criado/editado ou

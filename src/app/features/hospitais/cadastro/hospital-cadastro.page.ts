@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -26,7 +27,7 @@ export class HospitalCadastroPage {
   private readonly fb = inject(FormBuilder);
   private readonly hospitalService = inject(HospitalService);
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  protected readonly dialogRef = inject(MatDialogRef);
 
   protected readonly hospitalId = this.route.snapshot.paramMap.get('id')
     ? Number(this.route.snapshot.paramMap.get('id'))
@@ -77,7 +78,7 @@ export class HospitalCadastroPage {
 
     operacao.subscribe({
       next: () => {
-        void this.router.navigateByUrl('/hospitais');
+        this.dialogRef.close();
       },
       error: (error) => {
         this.salvando.set(false);
@@ -99,7 +100,7 @@ export class HospitalCadastroPage {
 
     this.hospitalService.inativar(this.hospitalId).subscribe({
       next: () => {
-        void this.router.navigateByUrl('/hospitais');
+        this.dialogRef.close();
       },
       error: (error) => {
         this.inativando.set(false);

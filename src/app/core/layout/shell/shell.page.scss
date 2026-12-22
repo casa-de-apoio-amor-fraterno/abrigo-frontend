@@ -123,9 +123,56 @@
   }
 
   &__tema-btn,
-  &__perfil-btn,
   &__busca-btn {
     color: var(--abrigo-primary-dark) !important;
+  }
+
+  // Nome de quem entrou, com a função embaixo.
+  &__usuario {
+    height: 44px;
+    color: var(--abrigo-ink) !important;
+  }
+
+  &__quem {
+    display: flex;
+    flex-direction: column;
+    max-width: 200px;
+    font-weight: 500;
+    line-height: 18px;
+    text-align: left;
+
+    > * {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small {
+      color: var(--abrigo-texto-secundario);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+    }
+
+    // Em tela menor fica só o ícone; o nome está no menu.
+    @media (max-width: 900px) {
+      display: none;
+    }
+  }
+
+  &__usuario mat-icon {
+    color: var(--abrigo-primary-dark);
+  }
+
+  @media (max-width: 900px) {
+    &__usuario {
+      min-width: 48px;
+      padding: 0;
+    }
+
+    &__usuario mat-icon {
+      margin: 0;
+    }
   }
 
   // No celular a barra de busca some do topo; o ícone leva à página de busca.
@@ -140,6 +187,13 @@
     font-weight: 600;
     color: var(--abrigo-ink);
     opacity: 1 !important;
+
+    small {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--abrigo-texto-secundario);
+    }
   }
 
   &__body {

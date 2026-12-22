@@ -1,6 +1,6 @@
 import { Component, HostListener, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -29,6 +29,8 @@ import { ContratosDialogComponent } from '../emprestimos/contratos-dialog/contra
 import { VoluntarioService } from '../voluntarios/voluntario.service';
 import { VoluntarioResumo } from '../voluntarios/voluntario.model';
 import { AcaoDialogComponent, DetalheAcao } from '../../shared/ui/acao-dialog/acao-dialog.component';
+import { escutarRefrescoDaLista } from '../../shared/ui/cadastro-dialog-host/lista-refresh.service';
+import { PorCimaPipe, porCima } from '../../shared/ui/cadastro-dialog-host/por-cima.pipe';
 import { FotoMaterialDirective } from '../../shared/ui/foto-material/foto-material.directive';
 import { FinalizarEstadiaDialogComponent } from '../../shared/ui/finalizar-estadia-dialog/finalizar-estadia-dialog.component';
 
@@ -65,6 +67,8 @@ interface EmprestimoComPessoa extends EmprestimoResumo {
   imports: [
     FormsModule,
     RouterLink,
+    RouterOutlet,
+    PorCimaPipe,
     AcaoDialogComponent,
     FinalizarEstadiaDialogComponent,
     MatButtonModule,
@@ -88,6 +92,7 @@ export class BuscaPage {
   private readonly dialog = inject(MatDialog);
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   protected readonly termo = signal(this.route.snapshot.queryParamMap.get('q') ?? '');
   protected readonly buscando = signal(false);
@@ -178,6 +183,11 @@ export class BuscaPage {
     if (this.termo().trim()) {
       this.buscar();
     }
+
+    escutarRefrescoDaLista(
+      ['/pessoas', '/estadias', '/emprestimos', '/materiais', '/voluntarios'],
+      () => this.consultar(this.termoBuscado)
+    );
   }
 
   protected buscar(): void {
@@ -189,6 +199,14 @@ export class BuscaPage {
     this.termoBuscado = termo;
     this.buscando.set(true);
     this.buscou.set(true);
+    this.consultar(termo);
+  }
+
+  /** Também refaz a última busca quando um popup fecha, sem esconder os resultados. */
+  private consultar(termo: string): void {
+    if (!termo) {
+      return;
+    }
     this.erroBusca.set(null);
 
     forkJoin({
@@ -363,7 +381,7 @@ export class BuscaPage {
     this.dialog
       .open(EmprestimoDetalheDialogComponent, {
         width: '560px',
-        data: { emprestimoId: emprestimo.id, linkEditar: ['/emprestimos', emprestimo.id, 'editar'], acoesRapidas: true }
+        data: { emprestimoId: emprestimo.id, linkEditar: porCima(this.router, ['/emprestimos', emprestimo.id, 'editar']), acoesRapidas: true }
       })
       .afterClosed()
       .subscribe((alterou) => {

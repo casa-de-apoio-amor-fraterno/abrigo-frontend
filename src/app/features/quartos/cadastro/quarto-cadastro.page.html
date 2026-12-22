@@ -36,7 +36,7 @@
     }
 
     <ng-container acoes>
-      <app-cadastro-acoes voltarPara="/quartos" [salvando]="salvando()">
+      <app-cadastro-acoes (cancelar)="dialogRef.close()" [salvando]="salvando()">
         @if (modoEdicao && ativo()) {
           <button
             extra

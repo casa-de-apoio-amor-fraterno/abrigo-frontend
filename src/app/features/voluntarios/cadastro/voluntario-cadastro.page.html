@@ -74,7 +74,7 @@
   }
 
   <ng-container acoes>
-    <app-cadastro-acoes voltarPara="/voluntarios" formularioId="voluntario-form" [salvando]="salvando()">
+    <app-cadastro-acoes (cancelar)="dialogRef.close()" formularioId="voluntario-form" [salvando]="salvando()">
       @if (modoEdicao && ativo()) {
         <button
           extra

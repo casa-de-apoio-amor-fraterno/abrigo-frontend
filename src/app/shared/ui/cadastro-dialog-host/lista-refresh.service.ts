@@ -25,10 +25,10 @@ export class ListaRefreshService {
  * pra recarregar a lista sempre que um dialog de cadastro dessa mesma
  * listaUrl fechar.
  */
-export function escutarRefrescoDaLista(listaUrl: string, callback: () => void): void {
+export function escutarRefrescoDaLista(listaUrl: string | string[], callback: () => void): void {
   inject(ListaRefreshService)
     .eventos$.pipe(
-      filter((url) => url === listaUrl),
+      filter((url) => [listaUrl].flat().includes(url)),
       takeUntilDestroyed()
     )
     .subscribe(callback);

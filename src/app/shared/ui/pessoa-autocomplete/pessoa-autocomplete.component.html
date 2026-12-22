@@ -1,6 +1,16 @@
 <mat-form-field appearance="outline" class="pessoa-autocomplete">
   <mat-label>{{ label() }}</mat-label>
   <input matInput [formControl]="termo" [matAutocomplete]="auto" placeholder="Buscar por nome ou CPF..." />
+  <button
+    mat-icon-button
+    matSuffix
+    type="button"
+    aria-label="Procurar na lista de pessoas"
+    title="Procurar na lista"
+    (click)="abrirLista($event)"
+  >
+    <mat-icon>search</mat-icon>
+  </button>
   <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selecionar($event)">
     @for (pessoa of opcoes(); track pessoa.id) {
       <mat-option [value]="pessoa">{{ pessoa.nome }}</mat-option>

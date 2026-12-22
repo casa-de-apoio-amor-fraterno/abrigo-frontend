@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -52,7 +53,7 @@ export class PessoaCadastroPage {
   private readonly municipioService = inject(MunicipioService);
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  protected readonly dialogRef = inject(MatDialogRef);
 
   protected readonly pessoaId = this.route.snapshot.paramMap.get('id')
     ? Number(this.route.snapshot.paramMap.get('id'))
@@ -223,7 +224,7 @@ export class PessoaCadastroPage {
 
     if (this.pessoaId !== null) {
       this.pessoaService.atualizar(this.pessoaId, formulario).subscribe({
-        next: () => void this.router.navigateByUrl('/pessoas'),
+        next: () => this.dialogRef.close(),
         error: (error) => {
           this.salvando.set(false);
           this.erro.set(descreverErroHttp(error.error));
@@ -238,7 +239,7 @@ export class PessoaCadastroPage {
         next: (pessoaCriada) => {
           const foto = this.fotoLocal();
           if (!foto) {
-            void this.router.navigateByUrl('/pessoas');
+            this.dialogRef.close();
             return;
           }
 
@@ -246,7 +247,7 @@ export class PessoaCadastroPage {
           // não desfaz a criação, só avisa (a foto pode ser adicionada
           // depois, em edição).
           this.pessoaService.salvarFoto(pessoaCriada.id, foto).subscribe({
-            next: () => void this.router.navigateByUrl('/pessoas'),
+            next: () => this.dialogRef.close(),
             error: (error) => {
               this.salvando.set(false);
               this.erro.set(

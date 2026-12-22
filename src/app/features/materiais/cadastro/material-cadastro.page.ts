@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -43,7 +44,7 @@ export class MaterialCadastroPage {
   private readonly materialService = inject(MaterialService);
   private readonly materialLocalService = inject(MaterialLocalService);
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  protected readonly dialogRef = inject(MatDialogRef);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly materialId = this.route.snapshot.paramMap.get('id')
@@ -170,7 +171,7 @@ export class MaterialCadastroPage {
 
     if (this.materialId !== null) {
       this.materialService.atualizar(this.materialId, dados).subscribe({
-        next: () => void this.router.navigateByUrl('/materiais'),
+        next: () => this.dialogRef.close(),
         error: (error) => {
           this.salvando.set(false);
           this.erro.set(descreverErroHttp(error.error));
@@ -183,7 +184,7 @@ export class MaterialCadastroPage {
       next: (materialCriado) => {
         const foto = this.fotoLocal();
         if (!foto) {
-          void this.router.navigateByUrl('/materiais');
+          this.dialogRef.close();
           return;
         }
 
@@ -191,7 +192,7 @@ export class MaterialCadastroPage {
         // não desfaz a criação, só avisa (a foto pode ser adicionada
         // depois, em edição).
         this.materialService.salvarFoto(materialCriado.id, foto).subscribe({
-          next: () => void this.router.navigateByUrl('/materiais'),
+          next: () => this.dialogRef.close(),
           error: (error) => {
             this.salvando.set(false);
             this.erro.set(`Material criado, mas não foi possível salvar a foto: ${descreverErroHttp(error.error)}`);
@@ -215,7 +216,7 @@ export class MaterialCadastroPage {
 
     this.materialService.inativar(this.materialId).subscribe({
       next: () => {
-        void this.router.navigateByUrl('/materiais');
+        this.dialogRef.close();
       },
       error: (error) => {
         this.inativando.set(false);

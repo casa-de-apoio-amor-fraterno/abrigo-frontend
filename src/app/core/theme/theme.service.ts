@@ -7,6 +7,14 @@ export type Tema = 'claro' | 'escuro';
 const CHAVE_TEMA_GLOBAL = 'abrigo.tema';
 const PREFIXO_CHAVE_TEMA_USUARIO = 'abrigo.tema.';
 
+/** Em `/popup/...` vale o tema da tela do CAAF, que está em volta. */
+function temaDoCaaf(): Tema | null {
+  const tema = new URLSearchParams(location.search).get('tema');
+  return location.pathname.startsWith('/popup/') && (tema === 'claro' || tema === 'escuro')
+    ? tema
+    : null;
+}
+
 /**
  * Preferência de tema (claro/escuro) por usuário logado — pedido
  * explicitamente pelo usuário (2026-09-11). A preferência fica só no navegador
@@ -19,6 +27,7 @@ const PREFIXO_CHAVE_TEMA_USUARIO = 'abrigo.tema.';
 export class ThemeService {
   private readonly auth = inject(AuthService);
 
+  private readonly doCaaf = temaDoCaaf();
   readonly tema = signal<Tema>(this.lerTemaInicial());
 
   constructor() {
@@ -51,6 +60,9 @@ export class ThemeService {
   }
 
   private lerTemaSalvo(usuarioId: number | null): Tema {
+    if (this.doCaaf) {
+      return this.doCaaf;
+    }
     try {
       const chaveUsuario = usuarioId ? `${PREFIXO_CHAVE_TEMA_USUARIO}${usuarioId}` : null;
       const salvo = (chaveUsuario && localStorage.getItem(chaveUsuario)) || localStorage.getItem(CHAVE_TEMA_GLOBAL);
