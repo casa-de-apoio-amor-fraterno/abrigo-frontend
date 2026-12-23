@@ -1,10 +1,14 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { MatButtonModule } from '@angular/material/button';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { merge } from 'rxjs';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { descreverErroHttp } from '../../../core/http/api-error';
@@ -33,6 +37,7 @@ import { ContatosTabComponent } from '../../../shared/ui/contatos-tab/contatos-t
     ComposicaoFamiliarTabComponent,
     CapturaFotoComponent,
     ContatosTabComponent,
+    MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -43,6 +48,10 @@ import { ContatosTabComponent } from '../../../shared/ui/contatos-tab/contatos-t
   styles: `
     .pessoa-cadastro__erro-contato {
       margin-bottom: 16px;
+    }
+
+    .pessoa-cadastro__conferir {
+      margin-top: 8px;
     }
   `,
 })
@@ -102,6 +111,8 @@ export class PessoaCadastroPage {
   protected readonly carregando = signal(this.modoEdicao);
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
+  /** O CPF já existe no CAAF com outro nome: a equipe confere e confirma, ou corrige. */
+  protected readonly conferirNome = signal(false);
 
   // Foto (feature nova, 2026-09-11 — ver pessoa.legacy.md): na criação
   // ainda não existe `id_pessoa` pra usar `PUT /pessoas/{id}/foto`, então a
@@ -121,7 +132,7 @@ export class PessoaCadastroPage {
   protected readonly municipios = signal<Municipio[]>([]);
 
   protected readonly form = this.fb.nonNullable.group({
-    nome: ['', [Validators.required]],
+    nome: ['', [Validators.required, Validators.minLength(2)]],
     dataNascimento: ['', [Validators.required]],
     rg: [''],
     cpf: [''],
@@ -144,6 +155,16 @@ export class PessoaCadastroPage {
         URL.revokeObjectURL(remota);
       }
     });
+
+    // Mudou o nome ou o CPF: a conferência pedida era sobre os anteriores.
+    merge(this.form.controls.nome.valueChanges, this.form.controls.cpf.valueChanges)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        if (this.conferirNome()) {
+          this.conferirNome.set(false);
+          this.erro.set(null);
+        }
+      });
 
     this.estadoService.listar().subscribe((estados) => this.estados.set(estados));
 
@@ -191,7 +212,7 @@ export class PessoaCadastroPage {
     }
   }
 
-  protected salvar(): void {
+  protected salvar(confirmarNomeDiferente = false): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       // Os campos obrigatórios ficam todos nesta aba.
@@ -221,20 +242,23 @@ export class PessoaCadastroPage {
 
     this.salvando.set(true);
     this.erro.set(null);
+    this.conferirNome.set(false);
 
     if (this.pessoaId !== null) {
-      this.pessoaService.atualizar(this.pessoaId, formulario).subscribe({
+      this.pessoaService.atualizar(this.pessoaId, formulario, confirmarNomeDiferente).subscribe({
         next: () => this.dialogRef.close(),
-        error: (error) => {
-          this.salvando.set(false);
-          this.erro.set(descreverErroHttp(error.error));
-        },
+        error: (error) => this.mostrarErroAoSalvar(error),
       });
       return;
     }
 
     this.pessoaService
-      .criar(formulario, this.composicaoFamiliarLocal(), this.contatosLocais())
+      .criar(
+        formulario,
+        this.composicaoFamiliarLocal(),
+        this.contatosLocais(),
+        confirmarNomeDiferente,
+      )
       .subscribe({
         next: (pessoaCriada) => {
           const foto = this.fotoLocal();
@@ -256,11 +280,14 @@ export class PessoaCadastroPage {
             },
           });
         },
-        error: (error) => {
-          this.salvando.set(false);
-          this.erro.set(descreverErroHttp(error.error));
-        },
+        error: (error) => this.mostrarErroAoSalvar(error),
       });
+  }
+
+  private mostrarErroAoSalvar(error: HttpErrorResponse): void {
+    this.salvando.set(false);
+    this.erro.set(descreverErroHttp(error.error));
+    this.conferirNome.set(error.error?.codigo === 'nome_diferente');
   }
 
   protected get contatosUrl(): string | null {

@@ -63,19 +63,28 @@ export class PessoaService {
     formulario: PessoaFormulario,
     composicaoFamiliar: ComposicaoFamiliarCreateDto[],
     contatos: ContatoFormulario[],
+    confirmarNomeDiferente = false,
   ): Observable<Pessoa> {
     return this.http
       .post<PessoaDto>(this.resource, {
         ...paraEntradaDto(formulario),
         composicao_familiar: composicaoFamiliar,
         contatos: contatos.map(paraContatoEntradaDto),
+        confirmar_nome_diferente: confirmarNomeDiferente,
       })
       .pipe(map(paraPessoaModel));
   }
 
-  atualizar(id: number, formulario: PessoaFormulario): Observable<Pessoa> {
+  atualizar(
+    id: number,
+    formulario: PessoaFormulario,
+    confirmarNomeDiferente = false,
+  ): Observable<Pessoa> {
     return this.http
-      .put<PessoaDto>(`${this.resource}/${id}`, paraEntradaDto(formulario))
+      .put<PessoaDto>(`${this.resource}/${id}`, {
+        ...paraEntradaDto(formulario),
+        confirmar_nome_diferente: confirmarNomeDiferente,
+      })
       .pipe(map(paraPessoaModel));
   }
 
