@@ -17,6 +17,8 @@ import {
   FiltroMenuComponent,
   GrupoFiltro,
 } from '../../shared/ui/filtro-menu/filtro-menu.component';
+import { GraficoAreaComponent } from '../../shared/ui/grafico/grafico-area.component';
+import { GraficoBarrasComponent } from '../../shared/ui/grafico/grafico-barras.component';
 import { MaterialAutocompleteComponent } from '../../shared/ui/material-autocomplete/material-autocomplete.component';
 import {
   FiltrosRelatorio,
@@ -24,6 +26,7 @@ import {
   PeriodoRelatorio,
   RELATORIOS_DISPONIVEIS,
   RelatorioDisponivel,
+  RelatorioGrafico,
   RelatorioResumoItem,
   RelatorioService,
 } from './relatorio.service';
@@ -39,6 +42,8 @@ function isoLocal(dia: Date): string {
   selector: 'app-relatorios-page',
   imports: [
     FiltroMenuComponent,
+    GraficoAreaComponent,
+    GraficoBarrasComponent,
     MatIconModule,
     MatProgressSpinnerModule,
     MaterialAutocompleteComponent,
@@ -64,6 +69,11 @@ export class RelatoriosPage {
 
   protected readonly carregando = signal(false);
   protected readonly resumo = signal<RelatorioResumoItem[]>([]);
+  protected readonly grafico = signal<RelatorioGrafico | null>(null);
+  protected readonly rotulos = computed(() => this.grafico()?.pontos.map((p) => p.rotulo) ?? []);
+  protected readonly series = computed(() => [
+    { nome: this.relatorio().unidade, valores: this.grafico()?.pontos.map((p) => p.valor) ?? [] },
+  ]);
   protected readonly erro = signal<string | null>(null);
   protected readonly baixando = signal(false);
   protected readonly erroArquivo = signal<string | null>(null);
@@ -213,6 +223,7 @@ export class RelatoriosPage {
     this.erroArquivo.set(null);
     this.erro.set(null);
     this.resumo.set([]);
+    this.grafico.set(null);
     this.carregando.set(false);
     if (this.faltaMaterial()) return;
     this.carregando.set(true);
@@ -220,8 +231,9 @@ export class RelatoriosPage {
       .buscarResumo(this.relatorio().tipo, this.filtros())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ itens }) => {
+        next: ({ itens, grafico }) => {
           this.resumo.set(itens);
+          this.grafico.set(grafico ?? null);
           this.carregando.set(false);
         },
         error: (e: HttpErrorResponse) => {

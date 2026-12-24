@@ -18,6 +18,8 @@ export interface RelatorioDisponivel {
   tipo: TipoRelatorio;
   titulo: string;
   descricao: string;
+  /** O que o gráfico conta, escrito ao lado do valor. */
+  unidade: string;
   /** Nome do grupo no seletor de relatório. */
   grupo: string;
   /** Materiais não tem campo de data no legado (ver
@@ -42,6 +44,18 @@ export interface RelatorioResumoItem {
   valor: string;
 }
 
+/** `periodo`: um ponto por dia ou mês. `partes`: divisão do total de hoje. */
+export interface RelatorioGrafico {
+  titulo: string;
+  forma: 'periodo' | 'partes';
+  pontos: { rotulo: string; valor: number }[];
+}
+
+export interface RelatorioResumo {
+  itens: RelatorioResumoItem[];
+  grafico?: RelatorioGrafico | null;
+}
+
 const OPCOES_SITUACAO_ESTADIA: OpcaoSituacaoRelatorio[] = [
   { valor: 'todos', rotulo: 'Todas' },
   { valor: 'em_acompanhamento', rotulo: 'Em acompanhamento' },
@@ -58,6 +72,7 @@ export const RELATORIOS_DISPONIVEIS: RelatorioDisponivel[] = [
   {
     tipo: 'pessoas',
     titulo: 'Pessoas',
+    unidade: 'cadastros',
     descricao: 'Lista de pessoas cadastradas.',
     grupo: 'Pessoas e estadias',
     suportaPeriodo: true,
@@ -65,6 +80,7 @@ export const RELATORIOS_DISPONIVEIS: RelatorioDisponivel[] = [
   {
     tipo: 'estadias',
     titulo: 'Estadias',
+    unidade: 'estadias',
     descricao: 'Estadias registradas nos quartos.',
     grupo: 'Pessoas e estadias',
     suportaPeriodo: true,
@@ -73,6 +89,7 @@ export const RELATORIOS_DISPONIVEIS: RelatorioDisponivel[] = [
   {
     tipo: 'materiais',
     titulo: 'Materiais',
+    unidade: 'materiais',
     descricao: 'Materiais do Empréstimo Solidário.',
     grupo: 'Empréstimo Solidário',
     suportaPeriodo: false,
@@ -80,6 +97,7 @@ export const RELATORIOS_DISPONIVEIS: RelatorioDisponivel[] = [
   {
     tipo: 'emprestimos',
     titulo: 'Empréstimos',
+    unidade: 'itens',
     descricao: 'Empréstimos e seus itens.',
     grupo: 'Empréstimo Solidário',
     suportaPeriodo: true,
@@ -88,6 +106,7 @@ export const RELATORIOS_DISPONIVEIS: RelatorioDisponivel[] = [
   {
     tipo: 'historico-material',
     titulo: 'Pessoas atendidas por item',
+    unidade: 'empréstimos',
     descricao: 'Escolha um item e veja, por data, todas as pessoas que o receberam emprestado.',
     grupo: 'Empréstimo Solidário',
     suportaPeriodo: false,
@@ -116,11 +135,8 @@ export class RelatorioService {
     return this.http.get(`${this.resource}/${tipo}/pdf`, { responseType: 'blob', params });
   }
 
-  buscarResumo(
-    tipo: TipoRelatorio,
-    params: FiltrosRelatorio,
-  ): Observable<{ itens: RelatorioResumoItem[] }> {
-    return this.http.get<{ itens: RelatorioResumoItem[] }>(`${this.resource}/${tipo}/resumo`, {
+  buscarResumo(tipo: TipoRelatorio, params: FiltrosRelatorio): Observable<RelatorioResumo> {
+    return this.http.get<RelatorioResumo>(`${this.resource}/${tipo}/resumo`, {
       params,
     });
   }

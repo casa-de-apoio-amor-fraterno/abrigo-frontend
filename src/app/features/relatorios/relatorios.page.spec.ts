@@ -69,6 +69,36 @@ describe('RelatoriosPage', () => {
     expect(raiz.textContent).toContain('42');
   });
 
+  it('mostra o gráfico do período e o das partes', async () => {
+    const { tela, raiz, abrirMenu } = await abrir('pessoas');
+    const grafico = (titulo: string, forma: string, rotulos: string[]) => ({
+      titulo,
+      forma,
+      pontos: rotulos.map((rotulo, i) => ({ rotulo, valor: i + 1 })),
+    });
+    api
+      .expectOne((r) => r.url.endsWith('/pessoas/resumo'))
+      .flush({ itens: [], grafico: grafico('Cadastros por dia', 'periodo', ['01/11', '02/11']) });
+    await tela.fixture.whenStable();
+    const controle = raiz.querySelector<HTMLInputElement>('app-grafico-area input')!;
+    controle.dispatchEvent(new Event('focus'));
+    await tela.fixture.whenStable();
+    expect(controle.getAttribute('aria-valuetext')).toBe('02/11: cadastros 2');
+
+    await abrirMenu('Pessoas');
+    [...document.querySelectorAll<HTMLElement>('.menu-filtro [mat-menu-item]')]
+      .find((i) => i.textContent?.includes('Materiais'))!
+      .click();
+    await vi.waitFor(() =>
+      api
+        .expectOne((r) => r.url.endsWith('/materiais/resumo'))
+        .flush({ itens: [], grafico: grafico('Por situação', 'partes', ['Disponível']) }),
+    );
+    await tela.fixture.whenStable();
+    expect(raiz.querySelector('app-grafico-area')).toBeNull();
+    expect(raiz.querySelector('app-grafico-barras')?.textContent).toContain('Disponível');
+  });
+
   it('filtra a situação e limpa', async () => {
     const { tela, raiz, usar } = await abrir('emprestimos');
     responder('/emprestimos/resumo', { periodo: 'mensal', situacao: 'todos' });
