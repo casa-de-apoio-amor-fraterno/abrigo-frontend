@@ -10,6 +10,7 @@ export function paraModel(dto: PessoaResumoDto): PessoaResumo {
     data_nascimento: dto.data_nascimento,
     tem_foto: dto.tem_foto,
     emprestimos_abertos: dto.emprestimos_abertos,
+    problema_cpf: dto.problema_cpf,
   };
 }
 
