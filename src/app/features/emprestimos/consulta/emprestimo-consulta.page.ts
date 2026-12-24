@@ -1,6 +1,5 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -13,26 +12,24 @@ import { exportarCsv } from '../../../shared/util/csv';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
 import { EmprestimoDetalheDialogComponent } from '../detalhe-dialog/emprestimo-detalhe-dialog.component';
 import { ContratosDialogComponent } from '../contratos-dialog/contratos-dialog.component';
-import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
+import {
+  BarraFiltrosComponent,
+  CampoBuscaComponent
+} from '../../../shared/ui/filtro-menu/barra-filtros.component';
+import { Datas } from '../../../shared/ui/filtro-menu/escolher-datas-dialog.component';
+import { FiltroDatasComponent } from '../../../shared/ui/filtro-menu/filtro-datas.component';
+import { FiltroOpcoesComponent, OpcaoFiltro } from '../../../shared/ui/filtro-menu/filtro-opcoes.component';
 import { escutarRefrescoDaLista } from '../../../shared/ui/cadastro-dialog-host/lista-refresh.service';
 
 const ITENS_POR_PAGINA = 20;
 
-const FEITOS_NO_MES = 'mes';
-
-const OPCOES_FILTRO: OpcaoFiltroPill[] = [
+const OPCOES_FILTRO: OpcaoFiltro[] = [
   { valor: '', rotulo: 'Todos' },
   { valor: 'Pendente', rotulo: 'Pendentes' },
-  { valor: 'proximo', rotulo: 'Próximos a vencer', variante: 'aviso' },
-  { valor: 'vencido', rotulo: 'Vencidos', variante: 'erro' },
-  { valor: 'Devolvido', rotulo: 'Devolvidos' },
-  { valor: FEITOS_NO_MES, rotulo: 'Feitos no mês' }
+  { valor: 'proximo', rotulo: 'Próximos a vencer' },
+  { valor: 'vencido', rotulo: 'Vencidos' },
+  { valor: 'Devolvido', rotulo: 'Devolvidos' }
 ];
-
-/** Formato de `<input type="date">`. */
-function formatoCampo(data: Date): string {
-  return paraDatetimeLocal(data).slice(0, 10);
-}
 
 function formatarData(data: string | null): string {
   return data ? data.split('-').reverse().join('/') : '';
@@ -42,13 +39,15 @@ function formatarData(data: string | null): string {
   selector: 'app-emprestimo-consulta-page',
   imports: [
     DatePipe,
-    FormsModule,
     RouterLink,
     RouterOutlet,
     MatButtonModule,
     MatIconModule,
     PaginaConsultaComponent,
-    FiltroPillsComponent
+    BarraFiltrosComponent,
+    CampoBuscaComponent,
+    FiltroDatasComponent,
+    FiltroOpcoesComponent
   ],
   templateUrl: './emprestimo-consulta.page.html',
   styleUrl: './emprestimo-consulta.page.scss'
@@ -108,6 +107,11 @@ export class EmprestimoConsultaPage {
     });
   }
 
+  protected procurar(texto: string): void {
+    this.termoBusca.set(texto);
+    this.buscar();
+  }
+
   protected buscar(): void {
     this.pagina.set(0);
     this.consultar();
@@ -165,29 +169,25 @@ export class EmprestimoConsultaPage {
     );
   }
 
-  /** "Feitos no mês" preenche o período do empréstimo, que fica à vista e pode
-   * ser ajustado; sair desse filtro limpa o que ele preencheu. */
   protected filtrar(valor: string): void {
-    if (valor === FEITOS_NO_MES) {
-      const hoje = new Date();
-      this.dataEmprestimoInicio.set(formatoCampo(new Date(hoje.getFullYear(), hoje.getMonth(), 1)));
-      this.dataEmprestimoFim.set(
-        formatoCampo(new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0))
-      );
-    } else if (this.filtro() === FEITOS_NO_MES) {
-      this.dataEmprestimoInicio.set('');
-      this.dataEmprestimoFim.set('');
-    }
     this.filtro.set(valor);
-    this.pagina.set(0);
-    this.consultar();
+    this.buscar();
   }
 
-  protected mudarPeriodoEmprestimo(campo: 'inicio' | 'fim', valor: string): void {
-    (campo === 'inicio' ? this.dataEmprestimoInicio : this.dataEmprestimoFim).set(valor);
-    if (this.filtro() === FEITOS_NO_MES) {
+  protected filtrarEmprestimo({ de, ate }: Datas): void {
+    // A tela abre em "Pendentes", que esconderia o que já foi devolvido.
+    if ((de || ate) && !this.dataEmprestimoInicio() && !this.dataEmprestimoFim() && this.filtro() === 'Pendente') {
       this.filtro.set('');
     }
+    this.dataEmprestimoInicio.set(de);
+    this.dataEmprestimoFim.set(ate);
+    this.buscar();
+  }
+
+  protected filtrarDevolucao({ de, ate }: Datas): void {
+    this.dataDevolucaoInicio.set(de);
+    this.dataDevolucaoFim.set(ate);
+    this.buscar();
   }
 
   /** Os mesmos para a lista e para o CSV. */
@@ -195,7 +195,7 @@ export class EmprestimoConsultaPage {
     const filtro = this.filtro();
     const prazo = filtro === 'proximo' || filtro === 'vencido';
     return {
-      situacao: prazo || filtro === FEITOS_NO_MES ? undefined : filtro || undefined,
+      situacao: prazo ? undefined : filtro || undefined,
       vencimento: prazo ? filtro : undefined,
       busca: this.termoBusca().trim() || undefined,
       dataEmprestimoInicio: this.dataEmprestimoInicio() || undefined,

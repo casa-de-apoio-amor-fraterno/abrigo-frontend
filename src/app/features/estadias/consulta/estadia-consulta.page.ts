@@ -1,6 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { Subscription, defaultIfEmpty, forkJoin, of } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,43 +9,43 @@ import { MatIconModule } from '@angular/material/icon';
 import { PessoaService } from '../../pessoas/pessoa.service';
 import { QuartoService } from '../../quartos/quarto.service';
 import { ConsultaEstadiasQuery, EstadiaService } from '../estadia.service';
-import { mesAtual } from './mes-atual';
 import { EstadiaResumo, SituacaoEstadia } from '../estadia.model';
 import { exportarCsv } from '../../../shared/util/csv';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
 import { EstadiaDetalheDialogComponent } from '../detalhe-dialog/estadia-detalhe-dialog.component';
-import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
+import {
+  BarraFiltrosComponent,
+  CampoBuscaComponent
+} from '../../../shared/ui/filtro-menu/barra-filtros.component';
+import { Datas } from '../../../shared/ui/filtro-menu/escolher-datas-dialog.component';
+import { FiltroDatasComponent } from '../../../shared/ui/filtro-menu/filtro-datas.component';
+import { FiltroOpcoesComponent, OpcaoFiltro } from '../../../shared/ui/filtro-menu/filtro-opcoes.component';
 import { escutarRefrescoDaLista } from '../../../shared/ui/cadastro-dialog-host/lista-refresh.service';
 
 const ITENS_POR_PAGINA = 20;
 
-const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
+const OPCOES_SITUACAO: OpcaoFiltro[] = [
   { valor: '', rotulo: 'Todas' },
   { valor: 'Em acompanhamento', rotulo: 'Em acompanhamento' },
-  { valor: 'Aguardando retorno', rotulo: 'Aguardando retorno', variante: 'aviso' },
-  { valor: 'Finalizada', rotulo: 'Finalizada', variante: 'erro' }
-];
-
-const OPCOES_PERIODO: OpcaoFiltroPill[] = [
-  { valor: '', rotulo: 'Qualquer data' },
-  { valor: 'entrada-mes', rotulo: 'Entraram no mês' },
-  { valor: 'saida-mes', rotulo: 'Saíram no mês' }
+  { valor: 'Aguardando retorno', rotulo: 'Aguardando retorno' },
+  { valor: 'Finalizada', rotulo: 'Finalizada' }
 ];
 
 @Component({
   selector: 'app-estadia-consulta-page',
   imports: [
     DatePipe,
-    FormsModule,
     RouterLink,
     RouterOutlet,
     MatButtonModule,
     MatIconModule,
     PaginaConsultaComponent,
-    FiltroPillsComponent
+    BarraFiltrosComponent,
+    CampoBuscaComponent,
+    FiltroDatasComponent,
+    FiltroOpcoesComponent
   ],
-  templateUrl: './estadia-consulta.page.html',
-  styleUrl: './estadia-consulta.page.scss'
+  templateUrl: './estadia-consulta.page.html'
 })
 export class EstadiaConsultaPage {
   private readonly estadiaService = inject(EstadiaService);
@@ -57,28 +56,12 @@ export class EstadiaConsultaPage {
   private consulta?: Subscription;
 
   protected readonly opcoesSituacao = OPCOES_SITUACAO;
-  protected readonly opcoesPeriodo = OPCOES_PERIODO;
   protected readonly situacao = signal<SituacaoEstadia | ''>('Em acompanhamento');
   protected readonly termoBusca = signal('');
   protected readonly entradaInicio = signal('');
   protected readonly entradaFim = signal('');
   protected readonly saidaInicio = signal('');
   protected readonly saidaFim = signal('');
-
-  /** O atalho marcado sai das próprias datas, então nunca contradiz os campos. */
-  protected readonly periodo = computed(() => {
-    const mes = mesAtual();
-    const doMes = (inicio: string, fim: string) => inicio === mes.inicio && fim === mes.fim;
-    const semEntrada = !this.entradaInicio() && !this.entradaFim();
-    const semSaida = !this.saidaInicio() && !this.saidaFim();
-    if (semEntrada && semSaida) {
-      return '';
-    }
-    if (semSaida && doMes(this.entradaInicio(), this.entradaFim())) {
-      return 'entrada-mes';
-    }
-    return semEntrada && doMes(this.saidaInicio(), this.saidaFim()) ? 'saida-mes' : 'personalizado';
-  });
 
   protected readonly carregando = signal(false);
   protected readonly erro = signal<string | null>(null);
@@ -105,6 +88,11 @@ export class EstadiaConsultaPage {
         linkEditar: ['/estadias', estadia.id, 'editar']
       }
     });
+  }
+
+  protected procurar(texto: string): void {
+    this.termoBusca.set(texto);
+    this.buscar();
   }
 
   protected buscar(): void {
@@ -160,19 +148,25 @@ export class EstadiaConsultaPage {
     this.consultar();
   }
 
-  protected filtrarPorPeriodo(valor: string): void {
-    const { inicio, fim } = mesAtual();
-    const entrada = valor === 'entrada-mes';
-    const saida = valor === 'saida-mes';
-    this.entradaInicio.set(entrada ? inicio : '');
-    this.entradaFim.set(entrada ? fim : '');
-    this.saidaInicio.set(saida ? inicio : '');
-    this.saidaFim.set(saida ? fim : '');
-    if (entrada || saida) {
-      // A tela abre em "Em acompanhamento", que esconderia quem já saiu.
+  protected filtrarEntrada({ de, ate }: Datas): void {
+    this.incluirFinalizadas(this.entradaInicio() + this.entradaFim(), de + ate);
+    this.entradaInicio.set(de);
+    this.entradaFim.set(ate);
+    this.buscar();
+  }
+
+  protected filtrarSaida({ de, ate }: Datas): void {
+    this.incluirFinalizadas(this.saidaInicio() + this.saidaFim(), de + ate);
+    this.saidaInicio.set(de);
+    this.saidaFim.set(ate);
+    this.buscar();
+  }
+
+  /** A tela abre em "Em acompanhamento", que esconderia quem já saiu no período. */
+  private incluirFinalizadas(antes: string, depois: string): void {
+    if (!antes && depois && this.situacao() === 'Em acompanhamento') {
       this.situacao.set('');
     }
-    this.buscar();
   }
 
   protected paginaAnterior(): void {

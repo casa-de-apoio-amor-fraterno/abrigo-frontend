@@ -1,6 +1,5 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -12,14 +11,20 @@ import { PessoaResumo } from '../pessoa.model';
 import { mascararCpf } from '../../../shared/util/cpf';
 import { exportarCsv } from '../../../shared/util/csv';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
-import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
+import {
+  BarraFiltrosComponent,
+  CampoBuscaComponent
+} from '../../../shared/ui/filtro-menu/barra-filtros.component';
+import { Datas } from '../../../shared/ui/filtro-menu/escolher-datas-dialog.component';
+import { FiltroDatasComponent } from '../../../shared/ui/filtro-menu/filtro-datas.component';
+import { FiltroOpcoesComponent, OpcaoFiltro } from '../../../shared/ui/filtro-menu/filtro-opcoes.component';
 import { PessoaDetalheDialogComponent } from '../detalhe-dialog/pessoa-detalhe-dialog.component';
 import { PorCimaPipe } from '../../../shared/ui/cadastro-dialog-host/por-cima.pipe';
 import { escutarRefrescoDaLista } from '../../../shared/ui/cadastro-dialog-host/lista-refresh.service';
 
 const ITENS_POR_PAGINA = 20;
 
-const OPCOES_FILTRO: OpcaoFiltroPill[] = [
+const OPCOES_FILTRO: OpcaoFiltro[] = [
   { valor: '', rotulo: 'Todas' },
   { valor: 'emprestimo', rotulo: 'Com empréstimo em aberto' },
   { valor: 'sem-contato', rotulo: 'Sem contato' },
@@ -32,7 +37,6 @@ const PROBLEMAS_CPF = { invalido: 'CPF inválido', repetido: 'CPF repetido' };
   selector: 'app-pessoa-consulta-page',
   imports: [
     DatePipe,
-    FormsModule,
     RouterLink,
     RouterOutlet,
     PorCimaPipe,
@@ -40,7 +44,10 @@ const PROBLEMAS_CPF = { invalido: 'CPF inválido', repetido: 'CPF repetido' };
     MatIconModule,
     MatTooltipModule,
     PaginaConsultaComponent,
-    FiltroPillsComponent
+    BarraFiltrosComponent,
+    CampoBuscaComponent,
+    FiltroDatasComponent,
+    FiltroOpcoesComponent
   ],
   templateUrl: './pessoa-consulta.page.html',
   styleUrl: './pessoa-consulta.page.scss'
@@ -132,6 +139,17 @@ export class PessoaConsultaPage {
         },
         error: () => this.exportando.set(false)
       });
+  }
+
+  protected procurar(texto: string): void {
+    this.termoBusca.set(texto);
+    this.buscar();
+  }
+
+  protected filtrarCadastro({ de, ate }: Datas): void {
+    this.cadastroInicio.set(de);
+    this.cadastroFim.set(ate);
+    this.buscar();
   }
 
   protected buscar(): void {

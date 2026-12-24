@@ -12,9 +12,17 @@ describe('consulta de empréstimos', () => {
   const pedido = () => api.expectOne((r) => r.url === '/api/emprestimos');
   const vazio = { items: [], total: 0 };
 
-  function filtrar(rotulo: string) {
-    const pills = [...tela.nativeElement.querySelectorAll('[role="radio"]')] as HTMLElement[];
-    pills.find((p) => p.textContent?.trim() === rotulo)!.click();
+  function escolher(menu: string, item: string): void {
+    const botoes = [...tela.nativeElement.querySelectorAll('app-filtro-menu .abrir')];
+    botoes.find((b: HTMLElement) => b.ariaLabel?.startsWith(menu)).click();
+    tela.detectChanges();
+    const itens = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+    itens.filter((i) => i.textContent?.includes(item)).at(-1)!.click();
+    tela.detectChanges();
+  }
+
+  function filtrar(rotulo: string, menu = 'Situação') {
+    escolher(menu, rotulo);
     const req = pedido();
     req.flush(vazio);
     tela.detectChanges();
@@ -67,18 +75,18 @@ describe('consulta de empréstimos', () => {
     }
   });
 
-  it('"Feitos no mês" preenche o período e sair dele limpa', () => {
+  it('o período do empréstimo traz também os devolvidos, e dá para juntar os dois filtros', () => {
     pedido().flush(vazio);
     tela.detectChanges();
 
-    const mes = filtrar('Feitos no mês');
+    const mes = filtrar('Este mês', 'Empréstimo');
     expect(mes.get('data_emprestimo_inicio')).toBe('2026-02-01');
     expect(mes.get('data_emprestimo_fim')).toBe('2026-02-28');
     expect(mes.has('situacao')).toBe(false);
 
     const devolvidos = filtrar('Devolvidos');
     expect(devolvidos.get('situacao')).toBe('Devolvido');
-    expect(devolvidos.has('data_emprestimo_inicio')).toBe(false);
+    expect(devolvidos.get('data_emprestimo_inicio')).toBe('2026-02-01');
   });
 
   it('o CSV usa os mesmos filtros da lista', () => {

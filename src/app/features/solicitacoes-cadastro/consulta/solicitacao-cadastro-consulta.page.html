@@ -12,40 +12,26 @@
   (paginaAnterior)="paginaAnterior()"
   (paginaProxima)="proximaPagina()"
 >
-  <app-filtro-pills
-    filtros
-    [opcoes]="opcoesSituacao"
-    [valor]="situacao()"
-    (mudanca)="filtrarPorSituacao($any($event))"
-  />
-  <form filtros class="consulta__busca consulta__busca--com-periodo" (ngSubmit)="buscar()">
-    <input
-      type="search"
-      placeholder="Buscar por nome, CPF ou telefone..."
-      aria-label="Buscar por nome, CPF ou telefone"
-      [value]="termoBusca()"
-      (input)="termoBusca.set($any($event.target).value)"
+  <app-barra-filtros filtros>
+    <app-campo-busca
+      busca
+      ajuda="Nome, CPF ou telefone"
+      [valor]="termoBusca()"
+      (buscar)="procurar($event)"
     />
-    <div class="consulta__busca-periodo">
-      <label class="consulta__busca-data">
-        Solicitado de
-        <input
-          type="date"
-          [value]="solicitacaoInicio()"
-          (input)="solicitacaoInicio.set($any($event.target).value)"
-        />
-      </label>
-      <label class="consulta__busca-data">
-        até
-        <input
-          type="date"
-          [value]="solicitacaoFim()"
-          (input)="solicitacaoFim.set($any($event.target).value)"
-        />
-      </label>
-    </div>
-    <button mat-flat-button type="submit" class="consulta__busca-btn">Buscar</button>
-  </form>
+    <app-filtro-opcoes
+      padrao="Pendente"
+      [opcoes]="opcoesSituacao"
+      [valor]="situacao()"
+      (mudanca)="filtrarPorSituacao($any($event))"
+    />
+    <app-filtro-datas
+      rotulo="Solicitação"
+      [de]="solicitacaoInicio()"
+      [ate]="solicitacaoFim()"
+      (mudanca)="filtrarSolicitacao($event)"
+    />
+  </app-barra-filtros>
 
   <table class="consulta__tabela">
     <thead>

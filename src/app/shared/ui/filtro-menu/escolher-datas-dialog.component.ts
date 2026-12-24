@@ -10,11 +10,17 @@ export interface Datas {
   ate: string;
 }
 
+export interface DadosDatas extends Datas {
+  titulo?: string;
+  /** Aceita só a primeira ou só a última data. */
+  umaBasta?: boolean;
+}
+
 @Component({
   selector: 'app-escolher-datas-dialog',
   imports: [MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule],
   template: `
-    <h2 mat-dialog-title>Escolher datas</h2>
+    <h2 mat-dialog-title>{{ datas.titulo ?? 'Escolher datas' }}</h2>
     <form (submit)="aplicar($event, de.value, ate.value)">
       <mat-dialog-content>
         <div class="datas">
@@ -51,13 +57,16 @@ export interface Datas {
 })
 export class EscolherDatasDialogComponent {
   private readonly ref = inject<MatDialogRef<EscolherDatasDialogComponent, Datas>>(MatDialogRef);
-  protected readonly datas = inject<Datas>(MAT_DIALOG_DATA);
+  protected readonly datas = inject<DadosDatas>(MAT_DIALOG_DATA);
   protected readonly erro = signal<string | null>(null);
 
   protected aplicar(evento: Event, de: string, ate: string): void {
     evento.preventDefault();
-    if (!de || !ate) this.erro.set('Informe as duas datas.');
-    else if (de > ate) this.erro.set('A data inicial precisa vir antes da final.');
+    if (this.datas.umaBasta ? !de && !ate : !de || !ate) {
+      this.erro.set(
+        this.datas.umaBasta ? 'Informe pelo menos uma data.' : 'Informe as duas datas.',
+      );
+    } else if (de && ate && de > ate) this.erro.set('A data inicial precisa vir antes da final.');
     else this.ref.close({ de, ate });
   }
 }

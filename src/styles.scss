@@ -164,73 +164,6 @@ input[matInput][type='datetime-local'] {
     text-decoration: none;
   }
 
-  &__busca {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    max-width: 720px;
-
-    input {
-      flex: 1;
-      height: 40px;
-      padding: 0 14px;
-      border-radius: 8px;
-      border: 1px solid var(--abrigo-border-forte);
-      font-size: 14px;
-      outline: none;
-
-      &:focus {
-        border-color: var(--abrigo-primary);
-      }
-    }
-  }
-
-  // Busca com período de datas: sem o teto de 720px e com o par "de/até"
-  // agrupado, pra nunca quebrar de linha separado (o "até" ficava sozinho).
-  &__busca--com-periodo {
-    max-width: none;
-
-    > input[type='search'] {
-      flex: 1 1 260px;
-      min-width: 200px;
-    }
-  }
-
-  &__busca-periodo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: nowrap;
-  }
-
-  &__busca-data {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: var(--abrigo-texto-secundario);
-    white-space: nowrap;
-
-    input {
-      flex: initial;
-      width: 150px;
-    }
-  }
-
-  &__busca-btn {
-    background: var(--abrigo-primary) !important;
-    color: #fff !important;
-  }
-
-  &__select-situacao {
-    max-width: 260px;
-    background: var(--abrigo-surface);
-    border-radius: 8px;
-    padding: 6px 12px;
-    border: 1px solid var(--abrigo-border-forte);
-  }
-
   &__tabela {
     width: 100%;
     border-collapse: collapse;
@@ -355,11 +288,6 @@ input[matInput][type='datetime-local'] {
       margin-top: 2px;
       font-size: 12px;
       color: var(--abrigo-texto-secundario);
-    }
-
-    // Com datas no meio, o botão fica numa linha só dele.
-    &__busca--com-periodo &__busca-btn {
-      flex: 1 1 100%;
     }
 
     &__coluna-acao {

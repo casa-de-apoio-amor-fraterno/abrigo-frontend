@@ -8,17 +8,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { EstadiaConsultaPage } from './estadia-consulta.page';
-import { mesAtual } from './mes-atual';
-
-describe('mesAtual', () => {
-  it('vai do primeiro ao último dia, inclusive em fevereiro e dezembro', () => {
-    expect(mesAtual(new Date(2028, 1, 10))).toEqual({ inicio: '2028-02-01', fim: '2028-02-29' });
-    expect(mesAtual(new Date(2026, 11, 31, 23, 59))).toEqual({
-      inicio: '2026-12-01',
-      fim: '2026-12-31',
-    });
-  });
-});
+import { periodosDaLista } from '../../../shared/ui/filtro-menu/filtro-datas.component';
 
 describe('filtros de estadias', () => {
   let api: HttpTestingController;
@@ -49,21 +39,25 @@ describe('filtros de estadias', () => {
     botoes.find((b) => b.textContent?.includes(texto))!.click();
     tela.detectChanges();
   };
-  const marcadas = () =>
-    [...tela.nativeElement.querySelectorAll('[aria-checked="true"]')].map((b: Element) =>
-      b.textContent?.trim(),
-    );
+  function escolher(menu: string, item: string): void {
+    const botoes = [...tela.nativeElement.querySelectorAll('app-filtro-menu .abrir')];
+    botoes.find((b: HTMLElement) => b.ariaLabel?.startsWith(menu)).click();
+    tela.detectChanges();
+    const itens = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+    itens.filter((i) => i.textContent?.includes(item)).at(-1)!.click();
+    tela.detectChanges();
+  }
 
-  it('"Entraram no mês" traz também quem já saiu e descarta a consulta anterior', () => {
+  it('a data de entrada traz também quem já saiu e descarta a consulta anterior', () => {
     const primeira = listagem();
     expect(filtrosDe(primeira)).toEqual({ situacao: 'Em acompanhamento' });
 
-    clicar('Entraram no mês');
+    escolher('Entrada', 'Este mês');
 
     expect(primeira.cancelled).toBe(true);
-    const { inicio, fim } = mesAtual();
-    expect(filtrosDe(listagem())).toEqual({ data_entrada_inicio: inicio, data_entrada_fim: fim });
-    expect(marcadas()).toEqual(['Todas', 'Entraram no mês']);
+    const { de, ate } = periodosDaLista(false)[1];
+    expect(filtrosDe(listagem())).toEqual({ data_entrada_inicio: de, data_entrada_fim: ate });
+    expect(tela.nativeElement.textContent).toContain('Situação: Todas');
   });
 
   it('exporta com os mesmos filtros da lista, mesmo sem nenhum resultado', () => {
@@ -71,7 +65,7 @@ describe('filtros de estadias', () => {
     vi.stubGlobal('URL', { createObjectURL: () => 'blob:x', revokeObjectURL: baixar });
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     listagem();
-    clicar('Saíram no mês');
+    escolher('Saída', 'Este mês');
     const lista = listagem();
     lista.flush({ items: [], total: 0 });
 

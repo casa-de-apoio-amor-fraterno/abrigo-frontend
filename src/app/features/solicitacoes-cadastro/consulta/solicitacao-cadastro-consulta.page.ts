@@ -2,7 +2,6 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -16,13 +15,19 @@ import {
   ContatoFormDialogData,
   ContatoFormDialogResultado
 } from '../../../shared/ui/contatos-tab/contato-form-dialog.component';
-import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
+import {
+  BarraFiltrosComponent,
+  CampoBuscaComponent
+} from '../../../shared/ui/filtro-menu/barra-filtros.component';
+import { Datas } from '../../../shared/ui/filtro-menu/escolher-datas-dialog.component';
+import { FiltroDatasComponent } from '../../../shared/ui/filtro-menu/filtro-datas.component';
+import { FiltroOpcoesComponent, OpcaoFiltro } from '../../../shared/ui/filtro-menu/filtro-opcoes.component';
 import { SolicitacaoCadastro, SituacaoSolicitacaoCadastro } from '../solicitacao-cadastro.model';
 import { SolicitacaoCadastroService } from '../solicitacao-cadastro.service';
 
 const ITENS_POR_PAGINA = 20;
 
-const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
+const OPCOES_SITUACAO: OpcaoFiltro[] = [
   { valor: '', rotulo: 'Todas' },
   { valor: 'Pendente', rotulo: 'Pendente' },
   { valor: 'Aprovada', rotulo: 'Aprovada' },
@@ -36,7 +41,16 @@ const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
  */
 @Component({
   selector: 'app-solicitacao-cadastro-consulta-page',
-  imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, PaginaConsultaComponent, FiltroPillsComponent],
+  imports: [
+    DatePipe,
+    MatButtonModule,
+    MatIconModule,
+    PaginaConsultaComponent,
+    BarraFiltrosComponent,
+    CampoBuscaComponent,
+    FiltroDatasComponent,
+    FiltroOpcoesComponent
+  ],
   templateUrl: './solicitacao-cadastro-consulta.page.html',
   styleUrl: './solicitacao-cadastro-consulta.page.scss'
 })
@@ -72,6 +86,17 @@ export class SolicitacaoCadastroConsultaPage {
     this.situacao.set(valor);
     this.pagina.set(0);
     this.consultar();
+  }
+
+  protected procurar(texto: string): void {
+    this.termoBusca.set(texto);
+    this.buscar();
+  }
+
+  protected filtrarSolicitacao({ de, ate }: Datas): void {
+    this.solicitacaoInicio.set(de);
+    this.solicitacaoFim.set(ate);
+    this.buscar();
   }
 
   protected buscar(): void {

@@ -23,46 +23,39 @@
     </a>
   </ng-container>
 
-  <app-filtro-pills
-    filtros
-    [opcoes]="opcoesSituacao"
-    [valor]="situacao()"
-    (mudanca)="filtrar(situacao, $any($event))"
-  />
-  <form filtros class="consulta__busca" (ngSubmit)="buscar()">
-    <input
-      type="search"
-      placeholder="Buscar por descrição ou nº patrimônio..."
-      aria-label="Buscar por descrição ou nº patrimônio"
-      [value]="termoBusca()"
-      (input)="termoBusca.set($any($event.target).value)"
+  <app-barra-filtros filtros>
+    <app-campo-busca
+      busca
+      ajuda="Descrição ou nº patrimônio"
+      [valor]="termoBusca()"
+      (buscar)="procurar($event)"
     />
-    <button mat-flat-button type="submit" class="consulta__busca-btn">Buscar</button>
-  </form>
-  <div filtros class="material-consulta__opcoes">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Local</mat-label>
-      <mat-select [value]="idLocal()" (selectionChange)="filtrar(idLocal, $event.value)">
-        <mat-option value="">Todos</mat-option>
-        @for (local of locais(); track local.id) {
-          <mat-option [value]="local.id">{{ local.nome }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Ordenar por</mat-label>
-      <mat-select [value]="ordem()" (selectionChange)="filtrar(ordem, $event.value)">
-        <mat-option value="descricao">Descrição</mat-option>
-        <mat-option value="mais_usados">Mais usados</mat-option>
-      </mat-select>
-    </mat-form-field>
-    <mat-slide-toggle
-      [checked]="apenasDisponiveis()"
-      (change)="filtrar(apenasDisponiveis, $event.checked)"
-    >
-      Só disponíveis para empréstimo
-    </mat-slide-toggle>
-  </div>
+    <app-filtro-opcoes
+      [opcoes]="opcoesSituacao"
+      [valor]="situacao()"
+      (mudanca)="filtrar(situacao, $any($event))"
+    />
+    <app-filtro-opcoes
+      rotulo="Local"
+      [opcoes]="opcoesLocal()"
+      [valor]="'' + idLocal()"
+      (mudanca)="filtrar(idLocal, $event ? +$event : '')"
+    />
+    <app-filtro-opcoes
+      rotulo="Empréstimo"
+      [opcoes]="opcoesUso"
+      [valor]="apenasDisponiveis() ? 'sim' : ''"
+      (mudanca)="filtrar(apenasDisponiveis, $event === 'sim')"
+    />
+    <app-filtro-opcoes
+      rotulo="Ordem"
+      padrao="descricao"
+      icone="swap_vert"
+      [opcoes]="opcoesOrdem"
+      [valor]="ordem()"
+      (mudanca)="filtrar(ordem, $any($event))"
+    />
+  </app-barra-filtros>
 
   <table class="consulta__tabela">
     <thead>

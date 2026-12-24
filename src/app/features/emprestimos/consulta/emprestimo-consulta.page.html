@@ -23,53 +23,33 @@
     </a>
   </ng-container>
 
-  <app-filtro-pills filtros [opcoes]="opcoesFiltro" [valor]="filtro()" (mudanca)="filtrar($event)" />
-  <form filtros class="consulta__busca consulta__busca--com-periodo" (ngSubmit)="buscar()">
-    <input
-      type="search"
-      placeholder="Buscar por pessoa, responsável, material ou nº patrimônio..."
-      aria-label="Buscar por pessoa, responsável, material ou nº patrimônio"
-      [value]="termoBusca()"
-      (input)="termoBusca.set($any($event.target).value)"
+  <app-barra-filtros filtros>
+    <app-campo-busca
+      busca
+      ajuda="Pessoa, responsável, material ou nº patrimônio"
+      [valor]="termoBusca()"
+      (buscar)="procurar($event)"
     />
-    <div class="consulta__busca-periodo">
-      <label class="consulta__busca-data">
-        Empréstimo de
-        <input
-          type="date"
-          [value]="dataEmprestimoInicio()"
-          (input)="mudarPeriodoEmprestimo('inicio', $any($event.target).value)"
-        />
-      </label>
-      <label class="consulta__busca-data">
-        até
-        <input
-          type="date"
-          [value]="dataEmprestimoFim()"
-          (input)="mudarPeriodoEmprestimo('fim', $any($event.target).value)"
-        />
-      </label>
-    </div>
-    <div class="consulta__busca-periodo">
-      <label class="consulta__busca-data">
-        Devolução prevista de
-        <input
-          type="date"
-          [value]="dataDevolucaoInicio()"
-          (input)="dataDevolucaoInicio.set($any($event.target).value)"
-        />
-      </label>
-      <label class="consulta__busca-data">
-        até
-        <input
-          type="date"
-          [value]="dataDevolucaoFim()"
-          (input)="dataDevolucaoFim.set($any($event.target).value)"
-        />
-      </label>
-    </div>
-    <button mat-flat-button type="submit" class="consulta__busca-btn">Buscar</button>
-  </form>
+    <app-filtro-opcoes
+      padrao="Pendente"
+      [opcoes]="opcoesFiltro"
+      [valor]="filtro()"
+      (mudanca)="filtrar($event)"
+    />
+    <app-filtro-datas
+      rotulo="Empréstimo"
+      [de]="dataEmprestimoInicio()"
+      [ate]="dataEmprestimoFim()"
+      (mudanca)="filtrarEmprestimo($event)"
+    />
+    <app-filtro-datas
+      rotulo="Devolução prevista"
+      [futuro]="true"
+      [de]="dataDevolucaoInicio()"
+      [ate]="dataDevolucaoFim()"
+      (mudanca)="filtrarDevolucao($event)"
+    />
+  </app-barra-filtros>
 
   <table class="consulta__tabela">
     <thead>
