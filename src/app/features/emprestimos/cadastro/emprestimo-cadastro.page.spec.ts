@@ -121,4 +121,29 @@ describe('cadastro de empréstimo', () => {
     expect(campo('cpf').readOnly || campo('cpf').disabled).toBe(true);
     expect(campo('telefone').disabled).toBe(false);
   });
+
+  it('barra a data estranha, mas aceita a antiga que não mudou', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2030, 0, 10) });
+    abrir();
+    // Mudar só a observação salva, apesar de as datas terem mais de um ano.
+    preencher('observacao', 'Conferido');
+    salvar();
+    api.expectOne({ method: 'PUT', url: '/api/emprestimos/5' });
+
+    preencher('dataDevolucao', '2039-03-01');
+    salvar();
+    api.expectNone({ method: 'PUT', url: '/api/emprestimos/5' });
+    expect(tela.nativeElement.textContent).toContain('Use uma data de 01/02/2026 a 10/01/2031');
+
+    // O empréstimo passou para depois da devolução prevista.
+    preencher('dataDevolucao', '2026-03-01');
+    preencher('dataEmprestimo', '2026-03-02');
+    salvar();
+    api.expectNone({ method: 'PUT', url: '/api/emprestimos/5' });
+
+    preencher('dataDevolucao', '2026-03-02');
+    salvar();
+    api.expectOne({ method: 'PUT', url: '/api/emprestimos/5' });
+    vi.useRealTimers();
+  });
 });

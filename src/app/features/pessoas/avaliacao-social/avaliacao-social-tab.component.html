@@ -158,7 +158,14 @@
 
             <mat-form-field appearance="outline" class="avaliacoes__campo">
               <mat-label>Data movimento</mat-label>
-              <input matInput type="date" formControlName="dataMovimento" />
+              <input
+                matInput
+                type="date"
+                formControlName="dataMovimento"
+                [min]="limitesMovimento().de"
+                [max]="limitesMovimento().ate"
+              />
+              <mat-error>{{ mensagemLimites(limitesMovimento()) }}</mat-error>
             </mat-form-field>
           </div>
         </section>

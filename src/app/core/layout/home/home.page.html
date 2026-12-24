@@ -114,6 +114,8 @@
                   <input
                     matInput
                     type="datetime-local"
+                    [min]="limitesEntrada.de + 'T00:00'"
+                    [max]="limitesEntrada.ate + 'T23:59'"
                     [value]="dataEntradaNovaEstadia()"
                     (input)="dataEntradaNovaEstadia.set($any($event.target).value)"
                   />

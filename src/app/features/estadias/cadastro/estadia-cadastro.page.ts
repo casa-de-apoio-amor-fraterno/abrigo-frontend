@@ -31,6 +31,15 @@ import { CadastroAcoesComponent } from '../../../shared/ui/cadastro-acoes/cadast
 import { ListaHistoricoComponent } from '../../../shared/ui/lista-historico/lista-historico.component';
 import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
 import { agoraDatetimeLocal, calcularTempoEstadia } from '../../../shared/util/data';
+import {
+  ateHoje,
+  dentroDe,
+  desde,
+  Limites,
+  menorDia,
+  mensagemLimites,
+  umAnoAntes
+} from '../../../shared/util/limites-data';
 
 const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
   { valor: 'Em acompanhamento', rotulo: 'Em acompanhamento' },
@@ -138,13 +147,20 @@ export class EstadiaCadastroPage {
 
   private proximoIdAcompanhanteLocal = -1;
 
+  // As datas que a estadia já tem: a entrada sem mudança salva mesmo fora do limite.
+  private datasAtuais = { entrada: '', saida: '' };
+  protected readonly mensagemLimites = mensagemLimites;
+
   protected readonly form = this.fb.nonNullable.group({
     idQuarto: this.fb.control<number | null>(null, Validators.required),
     idHospital: this.fb.control<number | null>(null),
     // Pré-preenchido com a hora atual do computador ao criar uma estadia
     // nova (ver `agoraDatetimeLocal`) — em edição, sobrescrito pelo valor
     // real da estadia no `constructor` abaixo.
-    dataEntrada: [this.modoEdicao ? '' : agoraDatetimeLocal(), [Validators.required]],
+    dataEntrada: [
+      this.modoEdicao ? '' : agoraDatetimeLocal(),
+      [Validators.required, dentroDe(() => this.limitesEntrada(), () => this.datasAtuais.entrada)]
+    ],
     dataSaida: [''],
     tipoPessoa: this.fb.nonNullable.control<TipoPessoaEstadia>('Paciente'),
     situacao: this.fb.nonNullable.control<SituacaoEstadia>('Em acompanhamento', Validators.required),
@@ -152,8 +168,8 @@ export class EstadiaCadastroPage {
   });
 
   protected readonly formAcompanhante = this.fb.nonNullable.group({
-    dataEntrada: ['', [Validators.required]],
-    dataSaida: [''],
+    dataEntrada: ['', [Validators.required, dentroDe(() => this.limitesEntradaAcompanhante())]],
+    dataSaida: ['', dentroDe(() => this.limitesSaidaAcompanhante())],
     grauParentesco: [''],
     ocupaLeito: this.fb.nonNullable.control(false)
   });
@@ -161,6 +177,10 @@ export class EstadiaCadastroPage {
   constructor() {
     this.quartoService.listar(false).subscribe((quartos) => this.quartos.set(quartos));
     this.hospitalService.listar().subscribe((hospitais) => this.hospitais.set(hospitais));
+
+    this.formAcompanhante.controls.dataEntrada.valueChanges.subscribe(() =>
+      this.formAcompanhante.controls.dataSaida.updateValueAndValidity()
+    );
 
     this.form.controls.tipoPessoa.valueChanges.subscribe((tipoPessoa) => {
       this.tipoPessoaAtual.set(tipoPessoa);
@@ -178,6 +198,10 @@ export class EstadiaCadastroPage {
     if (this.estadiaId !== null) {
       this.estadiaService.buscar(this.estadiaId).subscribe({
         next: (estadia) => {
+          this.datasAtuais = {
+            entrada: estadia.dataEntrada.slice(0, 16),
+            saida: estadia.dataSaida?.slice(0, 16) ?? ''
+          };
           this.form.patchValue({
             idQuarto: estadia.idQuarto,
             idHospital: estadia.idHospital,
@@ -206,6 +230,22 @@ export class EstadiaCadastroPage {
     }
   }
 
+  /** Do último ano até hoje ou até a saída, se já houver uma. */
+  protected limitesEntrada(): Limites {
+    const { entrada, saida } = this.datasAtuais;
+    const { de, ate } = ateHoje(entrada, saida);
+    return { de, ate: menorDia(ate, saida) };
+  }
+
+  /** Numa estadia antiga ainda aberta, vale desde a entrada do paciente. */
+  protected limitesEntradaAcompanhante(): Limites {
+    return desde(menorDia(umAnoAntes(), this.datasAtuais.entrada));
+  }
+
+  protected limitesSaidaAcompanhante(): Limites {
+    return desde(this.formAcompanhante?.controls.dataEntrada.value);
+  }
+
   protected selecionarPessoa(pessoa: { id: number; nome: string } | null): void {
     this.pessoaSelecionada.set(pessoa);
   }
@@ -217,6 +257,7 @@ export class EstadiaCadastroPage {
   protected salvar(): void {
     if (this.form.invalid || this.pessoaSelecionada() === null) {
       this.form.markAllAsTouched();
+      this.abaAtiva.set('dados');
       if (this.pessoaSelecionada() === null) {
         this.erro.set('Selecione a pessoa atendida.');
       }
@@ -285,6 +326,7 @@ export class EstadiaCadastroPage {
 
   protected abrirFormAcompanhante(): void {
     this.pessoaAcompanhante.set(null);
+    this.erro.set(null);
     this.formAcompanhante.reset({ dataEntrada: '', dataSaida: '', grauParentesco: '', ocupaLeito: false });
     this.formAcompanhanteAberto.set(true);
   }

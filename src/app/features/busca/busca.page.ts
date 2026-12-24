@@ -33,6 +33,7 @@ import { escutarRefrescoDaLista } from '../../shared/ui/cadastro-dialog-host/lis
 import { PorCimaPipe, porCima } from '../../shared/ui/cadastro-dialog-host/por-cima.pipe';
 import { FotoMaterialDirective } from '../../shared/ui/foto-material/foto-material.directive';
 import { FinalizarEstadiaDialogComponent } from '../../shared/ui/finalizar-estadia-dialog/finalizar-estadia-dialog.component';
+import { desde, foraDe, hojeIso, mensagemLimites } from '../../shared/util/limites-data';
 
 const LIMITE_RESULTADOS = 10;
 const LIMITE_PESSOAS_PARA_ESTADIAS = 5;
@@ -111,6 +112,7 @@ export class BuscaPage {
 
   protected readonly emprestimoDevolverAberto = signal<number | null>(null);
   protected readonly dataDevolucao = signal('');
+  protected readonly limitesDevolucao = signal(desde(null));
   protected readonly devolvendo = signal(false);
   protected readonly erroDevolver = signal<string | null>(null);
   protected readonly itensDevolver = signal<EmprestimoItem[]>([]);
@@ -470,7 +472,8 @@ export class BuscaPage {
     event.stopPropagation();
     this.finalizarDialog().fechar();
     this.erroDevolver.set(null);
-    this.dataDevolucao.set(new Date().toISOString().slice(0, 10));
+    this.dataDevolucao.set(hojeIso());
+    this.limitesDevolucao.set(desde(emprestimo.dataEmprestimo));
     this.emprestimoDevolverAberto.set(emprestimo.id);
     this.itensDevolver.set([]);
     this.emprestimoService
@@ -490,6 +493,10 @@ export class BuscaPage {
     const dataDevolucao = this.dataDevolucao();
     if (!dataDevolucao) {
       this.erroDevolver.set('Informe a data de devolução.');
+      return;
+    }
+    if (foraDe(dataDevolucao, this.limitesDevolucao())) {
+      this.erroDevolver.set(mensagemLimites(this.limitesDevolucao()));
       return;
     }
 

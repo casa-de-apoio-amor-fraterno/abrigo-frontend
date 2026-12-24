@@ -39,10 +39,14 @@
 
             <mat-form-field appearance="outline" class="cadastro__campo">
               <mat-label>Data de nascimento</mat-label>
-              <input matInput type="date" formControlName="dataNascimento" />
-              @if (form.controls.dataNascimento.touched && form.controls.dataNascimento.invalid) {
-                <mat-error>Informe a data de nascimento</mat-error>
-              }
+              <input
+                matInput
+                type="date"
+                formControlName="dataNascimento"
+                [min]="limitesNascimento.de"
+                [max]="limitesNascimento.ate"
+              />
+              <mat-error>{{ mensagemLimites(limitesNascimento) }}</mat-error>
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="cadastro__campo">

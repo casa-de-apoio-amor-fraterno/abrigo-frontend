@@ -18,6 +18,15 @@ import { AssinaturaCanvasComponent } from '../../../shared/ui/assinatura-canvas/
 import { MaterialAutocompleteComponent } from '../../../shared/ui/material-autocomplete/material-autocomplete.component';
 import { PessoaAutocompleteComponent } from '../../../shared/ui/pessoa-autocomplete/pessoa-autocomplete.component';
 import { VALIDADOR_EMAIL } from '../../../shared/util/email';
+import {
+  ateHoje,
+  dentroDe,
+  foraDe,
+  Limites,
+  mensagemLimites,
+  umAnoAntes,
+  umAnoDepois
+} from '../../../shared/util/limites-data';
 import { GRAUS_PARENTESCO } from '../../pessoas/composicao-familiar/grau-parentesco';
 import { PessoaService } from '../../pessoas/pessoa.service';
 import { MaterialService } from '../../materiais/material.service';
@@ -174,16 +183,20 @@ export class EmprestimoCadastroPage {
   // só exibida (modo edição) em `situacaoAtual` abaixo.
   protected readonly situacaoAtual = signal<string | null>(null);
 
+  // As datas que o empréstimo já tem: sem mudança, salvam mesmo fora do limite.
+  private datasAtuais = { emprestimo: '', devolucao: '' };
+  protected readonly mensagemLimites = mensagemLimites;
+
   protected readonly form = this.fb.nonNullable.group({
     numeroContrato: [''],
     observacao: [''],
     // Prazo do aluguel — nível empréstimo (não mais item, ver
     // emprestimo.model.ts): um único prazo vale pra todos os itens.
-    dataEmprestimo: [''],
+    dataEmprestimo: ['', dentroDe(() => this.limitesEmprestimo(), () => this.datasAtuais.emprestimo)],
     // Não é enviado ao backend — só um atalho de UI pra calcular
     // `dataDevolucao` (data emprestimo + N dias), ver `aplicarDiasEmprestimo`.
     diasEmprestimo: [''],
-    dataDevolucao: [''],
+    dataDevolucao: ['', dentroDe(() => this.limitesDevolucao(), () => this.devolucaoAceita())],
     emailAssinante: ['', VALIDADOR_EMAIL]
   });
 
@@ -219,10 +232,18 @@ export class EmprestimoCadastroPage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((dias) => this.aplicarDiasEmprestimo(dias));
 
+    this.form.controls.dataEmprestimo.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.form.controls.dataDevolucao.updateValueAndValidity());
+
     if (this.emprestimoId !== null) {
       this.emprestimoService.situacaoEnvioEmail().subscribe((envio) => this.envio.set(envio));
       this.emprestimoService.buscar(this.emprestimoId).subscribe({
         next: (emprestimo) => {
+          this.datasAtuais = {
+            emprestimo: emprestimo.dataEmprestimo ?? '',
+            devolucao: emprestimo.dataDevolucao ?? ''
+          };
           this.form.patchValue({
             numeroContrato: emprestimo.numeroContrato ?? '',
             observacao: emprestimo.observacao ?? '',
@@ -261,6 +282,26 @@ export class EmprestimoCadastroPage {
         }
       });
     }
+  }
+
+  protected limitesEmprestimo(): Limites {
+    return ateHoje(this.datasAtuais.emprestimo, this.datasAtuais.devolucao);
+  }
+
+  /** A devolução prevista vai da data do empréstimo até daqui a um ano. */
+  protected limitesDevolucao(): Limites {
+    const emprestimo = this.form?.controls.dataEmprestimo.value;
+    const valido = emprestimo && !foraDe(emprestimo, this.limitesEmprestimo());
+    return {
+      de: valido ? emprestimo : umAnoAntes(this.datasAtuais.devolucao),
+      ate: umAnoDepois()
+    };
+  }
+
+  /** Mudou o empréstimo: a devolução que já existia precisa ser conferida de novo. */
+  private devolucaoAceita(): string {
+    const { emprestimo, devolucao } = this.datasAtuais;
+    return this.form?.controls.dataEmprestimo.value === emprestimo ? devolucao : '';
   }
 
   protected selecionarPessoa(pessoa: { id: number; nome: string } | null): void {
@@ -392,6 +433,8 @@ export class EmprestimoCadastroPage {
     const dataBase = dataBaseTexto ? new Date(`${dataBaseTexto}T00:00:00`) : new Date();
     dataBase.setDate(dataBase.getDate() + dias);
     this.form.controls.dataDevolucao.setValue(dataBase.toISOString().slice(0, 10));
+    // Dias demais: o aviso aparece na hora.
+    this.form.controls.dataDevolucao.markAsTouched();
   }
 
   protected salvarItem(): void {

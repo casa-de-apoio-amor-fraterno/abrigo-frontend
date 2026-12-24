@@ -29,6 +29,7 @@ import { EmprestimoDetalheDialogComponent } from '../../../features/emprestimos/
 import { escutarRefrescoDaLista } from '../../../shared/ui/cadastro-dialog-host/lista-refresh.service';
 import { PorCimaPipe } from '../../../shared/ui/cadastro-dialog-host/por-cima.pipe';
 import { agoraDatetimeLocal } from '../../../shared/util/data';
+import { ateHoje, foraDe, mensagemLimites } from '../../../shared/util/limites-data';
 import { linkWhatsapp } from '../../../shared/util/whatsapp';
 
 // Limites do "radar" de cores pedido pelo time (2026-09-26): até 7 dias
@@ -143,6 +144,7 @@ export class HomePage {
   protected readonly estadiaCriarAberta = signal<number | null>(null);
   protected readonly pessoaNovaEstadia = signal<{ id: number; nome: string } | null>(null);
   protected readonly dataEntradaNovaEstadia = signal('');
+  protected limitesEntrada = ateHoje();
   protected readonly tipoPessoaNovaEstadia = signal<TipoPessoaEstadia>('Paciente');
   protected readonly opcoesTipoPessoa = OPCOES_TIPO_PESSOA;
   protected readonly idHospitalNovaEstadia = signal<number | null>(null);
@@ -206,6 +208,7 @@ export class HomePage {
     this.erroCriarEstadia.set(null);
     this.pessoaNovaEstadia.set(null);
     this.dataEntradaNovaEstadia.set(agoraDatetimeLocal());
+    this.limitesEntrada = ateHoje();
     this.tipoPessoaNovaEstadia.set('Paciente');
     this.idHospitalNovaEstadia.set(null);
     this.observacaoNovaEstadia.set('');
@@ -226,6 +229,10 @@ export class HomePage {
     }
     if (!dataEntrada) {
       this.erroCriarEstadia.set('Informe a data de entrada.');
+      return;
+    }
+    if (foraDe(dataEntrada, this.limitesEntrada)) {
+      this.erroCriarEstadia.set(mensagemLimites(this.limitesEntrada));
       return;
     }
 

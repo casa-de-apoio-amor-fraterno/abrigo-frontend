@@ -9,6 +9,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { descreverErroHttp } from '../../../core/http/api-error';
 import { CapturaFotoComponent } from '../../../shared/ui/captura-foto/captura-foto.component';
+import { dentroDe, mensagemLimites, nascimento } from '../../../shared/util/limites-data';
 import { SolicitacaoCadastroService } from '../solicitacao-cadastro.service';
 
 /**
@@ -45,9 +46,12 @@ export class SolicitacaoCadastroPublicoPage {
   protected readonly fotoLocal = signal<Blob | null>(null);
   protected readonly fotoLocalUrl = signal<string | null>(null);
 
+  protected readonly limitesNascimento = nascimento();
+  protected readonly mensagemLimites = mensagemLimites;
+
   protected readonly form = this.fb.nonNullable.group({
     nome: ['', [Validators.required]],
-    dataNascimento: ['', [Validators.required]],
+    dataNascimento: ['', [Validators.required, dentroDe(nascimento)]],
     cpf: [''],
     telefone: ['', [Validators.required]]
   });
