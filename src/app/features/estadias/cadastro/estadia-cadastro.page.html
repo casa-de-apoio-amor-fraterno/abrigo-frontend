@@ -57,10 +57,14 @@
 
           <mat-form-field appearance="outline" class="cadastro__campo">
             <mat-label>Data/hora de entrada</mat-label>
-            <input matInput type="datetime-local" formControlName="dataEntrada" />
-            @if (form.controls.dataEntrada.touched && form.controls.dataEntrada.invalid) {
-              <mat-error>Informe a data de entrada</mat-error>
-            }
+            <input
+              matInput
+              type="datetime-local"
+              formControlName="dataEntrada"
+              [min]="limitesEntrada().de + 'T00:00'"
+              [max]="limitesEntrada().ate + 'T23:59'"
+            />
+            <mat-error>{{ mensagemLimites(limitesEntrada()) }}</mat-error>
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="cadastro__campo">
@@ -159,12 +163,26 @@
 
             <mat-form-field appearance="outline" class="cadastro__campo">
               <mat-label>Data de entrada</mat-label>
-              <input matInput type="date" formControlName="dataEntrada" />
+              <input
+                matInput
+                type="date"
+                formControlName="dataEntrada"
+                [min]="limitesEntradaAcompanhante().de"
+                [max]="limitesEntradaAcompanhante().ate"
+              />
+              <mat-error>{{ mensagemLimites(limitesEntradaAcompanhante()) }}</mat-error>
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="cadastro__campo">
               <mat-label>Data de saída</mat-label>
-              <input matInput type="date" formControlName="dataSaida" />
+              <input
+                matInput
+                type="date"
+                formControlName="dataSaida"
+                [min]="limitesSaidaAcompanhante().de"
+                [max]="limitesSaidaAcompanhante().ate"
+              />
+              <mat-error>{{ mensagemLimites(limitesSaidaAcompanhante()) }}</mat-error>
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="cadastro__campo cadastro__campo--largo">
@@ -183,6 +201,10 @@
             (cancelar)="cancelarAcompanhante()"
           />
         </form>
+      }
+
+      @if (erro()) {
+        <p class="cadastro__erro">{{ erro() }}</p>
       }
     </section>
   }

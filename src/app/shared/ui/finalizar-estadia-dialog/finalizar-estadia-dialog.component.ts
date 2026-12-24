@@ -9,6 +9,7 @@ import { HospitalService } from '../../../features/hospitais/hospital.service';
 import { QuartoService } from '../../../features/quartos/quarto.service';
 import { Estadia } from '../../../features/estadias/estadia.model';
 import { agoraDatetimeLocal, calcularTempoEstadia } from '../../util/data';
+import { desde, foraDe, mensagemLimites } from '../../util/limites-data';
 import { AcaoDialogComponent, DetalheAcao } from '../acao-dialog/acao-dialog.component';
 
 /**
@@ -59,6 +60,8 @@ export class FinalizarEstadiaDialogComponent {
   private readonly hospital = signal<string | null>(null);
   private readonly acompanhantesPresentes = signal<number | null>(null);
   private readonly dataEntradaSinal = signal('');
+
+  protected readonly limitesSaida = computed(() => desde(this.dataEntradaSinal()));
 
   protected readonly descricao = computed(() => {
     const nome = this.nomePessoa() || 'a pessoa';
@@ -155,6 +158,14 @@ export class FinalizarEstadiaDialogComponent {
     const dataSaida = this.dataSaida();
     if (!dataSaida) {
       this.erro.set('Informe a data de saída.');
+      return;
+    }
+    if (foraDe(dataSaida, this.limitesSaida())) {
+      this.erro.set(mensagemLimites(this.limitesSaida()));
+      return;
+    }
+    if (dataSaida < this.dataEntrada.slice(0, 16)) {
+      this.erro.set('A saída não pode ser antes da entrada.');
       return;
     }
 

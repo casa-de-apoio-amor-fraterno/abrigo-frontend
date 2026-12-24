@@ -27,6 +27,7 @@ import {
 } from '../../../shared/ui/cadastro-dialog-shell/cadastro-dialog-shell.component';
 import { CadastroAcoesComponent } from '../../../shared/ui/cadastro-acoes/cadastro-acoes.component';
 import { CapturaFotoComponent } from '../../../shared/ui/captura-foto/captura-foto.component';
+import { dentroDe, mensagemLimites, nascimento } from '../../../shared/util/limites-data';
 import { ContatosTabComponent } from '../../../shared/ui/contatos-tab/contatos-tab.component';
 
 @Component({
@@ -131,9 +132,13 @@ export class PessoaCadastroPage {
   protected readonly estados = signal<Estado[]>([]);
   protected readonly municipios = signal<Municipio[]>([]);
 
+  private nascimentoAtual = '';
+  protected readonly limitesNascimento = nascimento();
+  protected readonly mensagemLimites = mensagemLimites;
+
   protected readonly form = this.fb.nonNullable.group({
     nome: ['', [Validators.required, Validators.minLength(2)]],
-    dataNascimento: ['', [Validators.required]],
+    dataNascimento: ['', [Validators.required, dentroDe(nascimento, () => this.nascimentoAtual)]],
     rg: [''],
     cpf: [''],
     profissao: [''],
@@ -187,6 +192,7 @@ export class PessoaCadastroPage {
               .subscribe((municipios) => this.municipios.set(municipios));
           }
 
+          this.nascimentoAtual = pessoa.data_nascimento;
           this.form.patchValue({
             nome: pessoa.nome,
             dataNascimento: pessoa.data_nascimento,

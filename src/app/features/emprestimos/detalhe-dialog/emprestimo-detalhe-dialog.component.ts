@@ -18,6 +18,7 @@ import { PessoaService } from '../../pessoas/pessoa.service';
 import { Pessoa } from '../../pessoas/pessoa.model';
 import { mascararCpf } from '../../../shared/util/cpf';
 import { VALIDADOR_EMAIL } from '../../../shared/util/email';
+import { escreverDia, hojeIso, umAnoDepois } from '../../../shared/util/limites-data';
 import { EmailAssinanteComponent } from '../email-assinante/email-assinante.component';
 import { Emprestimo, EmprestimoItem, EnvioEmail, TipoContrato } from '../emprestimo.model';
 import { EmprestimoService } from '../emprestimo.service';
@@ -239,6 +240,15 @@ export class EmprestimoDetalheDialogComponent {
     const dias = Number(this.diasRenovacao());
     if (!this.diasRenovacao() || !Number.isFinite(dias) || dias <= 0) {
       this.erroAcao.set('Informe um número de dias válido.');
+      return;
+    }
+    // A API também confere, mas só depois da assinatura.
+    const limite = umAnoDepois();
+    const base = this.emprestimo()?.dataDevolucao ?? hojeIso();
+    if (dias > Math.round((Date.parse(limite) - Date.parse(base)) / 86_400_000)) {
+      this.erroAcao.set(
+        `A nova devolução pode ser até ${escreverDia(limite)}. Renove por menos dias.`
+      );
       return;
     }
     if (this.idsItensDevolver().size >= this.itensAtivos().length) {

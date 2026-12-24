@@ -14,6 +14,7 @@ import {
   CadastroDialogShellComponent
 } from '../../../shared/ui/cadastro-dialog-shell/cadastro-dialog-shell.component';
 import { CadastroAcoesComponent } from '../../../shared/ui/cadastro-acoes/cadastro-acoes.component';
+import { dentroDe, mensagemLimites, nascimento } from '../../../shared/util/limites-data';
 import { ContatosTabComponent } from '../../../shared/ui/contatos-tab/contatos-tab.component';
 
 @Component({
@@ -57,10 +58,14 @@ export class VoluntarioCadastroPage {
 
   protected readonly contatosLocais = signal<ContatoFormulario[]>([]);
 
+  private nascimentoAtual: string | null = null;
+  protected readonly limitesNascimento = nascimento();
+  protected readonly mensagemLimites = mensagemLimites;
+
   protected readonly form = this.fb.nonNullable.group({
     nome: ['', [Validators.required]],
     setor: [''],
-    dataNascimento: [''],
+    dataNascimento: ['', dentroDe(nascimento, () => this.nascimentoAtual)],
     estadoCivil: [''],
     cpf: [''],
     endereco: [''],
@@ -72,6 +77,7 @@ export class VoluntarioCadastroPage {
     if (this.voluntarioId !== null) {
       this.voluntarioService.buscar(this.voluntarioId).subscribe({
         next: (voluntario) => {
+          this.nascimentoAtual = voluntario.dataNascimento;
           this.form.patchValue({
             nome: voluntario.nome,
             setor: voluntario.setor ?? '',
@@ -96,6 +102,7 @@ export class VoluntarioCadastroPage {
   protected salvar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.abaAtiva.set('dados');
       return;
     }
 

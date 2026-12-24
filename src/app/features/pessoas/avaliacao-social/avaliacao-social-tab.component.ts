@@ -10,6 +10,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 
 import { descreverErroHttp } from '../../../core/http/api-error';
+import { ateHoje, dentroDe, Limites, mensagemLimites } from '../../../shared/util/limites-data';
 import { AvaliacaoSocialCreateDto } from './avaliacao-social.dto';
 import { AvaliacaoSocial } from './avaliacao-social.model';
 import { AvaliacaoSocialService } from './avaliacao-social.service';
@@ -69,8 +70,18 @@ export class AvaliacaoSocialTabComponent {
     custoMensalMedicamento: [''],
     alimentacaoEspecifica: [''],
     equipamentoParaLocomocao: [''],
-    dataMovimento: ['']
+    dataMovimento: ['', dentroDe(() => this.limitesMovimento(), () => this.movimentoAtual())]
   });
+
+  protected readonly mensagemLimites = mensagemLimites;
+
+  private movimentoAtual(): string {
+    return this.avaliacaoEmEdicao()?.dataMovimento?.slice(0, 10) ?? '';
+  }
+
+  protected limitesMovimento(): Limites {
+    return ateHoje(this.movimentoAtual());
+  }
 
   constructor() {
     // effect(), não chamada direta: no construtor o `pessoaId` ainda não chegou.
@@ -146,6 +157,11 @@ export class AvaliacaoSocialTabComponent {
   }
 
   protected salvar(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
     const valores = this.form.getRawValue();
     const dados: AvaliacaoSocialCreateDto = {
       fumante: valores.fumante,

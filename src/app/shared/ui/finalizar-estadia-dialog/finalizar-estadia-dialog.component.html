@@ -16,6 +16,8 @@
       <input
         matInput
         type="datetime-local"
+        [min]="limitesSaida().de + 'T00:00'"
+        [max]="limitesSaida().ate + 'T23:59'"
         [value]="dataSaida()"
         (input)="alterarDataSaida($any($event.target).value)"
       />
