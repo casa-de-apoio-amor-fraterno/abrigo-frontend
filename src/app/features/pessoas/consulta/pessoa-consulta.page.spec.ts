@@ -79,4 +79,24 @@ describe('PessoaConsultaPage', () => {
     expect(params.get('com_emprestimo_aberto')).toBe('true');
     expect(params.has('sem_contato')).toBe(false);
   });
+
+  it('Conferir CPF mostra o motivo em cada ficha', () => {
+    expect(tela().querySelector('.pessoas__problema-cpf')).toBeNull();
+    [...tela().querySelectorAll<HTMLButtonElement>('app-filtro-pills button')]
+      .find((b) => b.textContent?.includes('Conferir CPF'))!
+      .click();
+
+    const consulta = api.expectOne((r) => r.url === '/api/pessoas');
+    expect(consulta.request.params.get('conferir_cpf')).toBe('true');
+    consulta.flush({
+      items: [
+        { ...pessoa(1, 'Ana', []), problema_cpf: 'invalido' },
+        { ...pessoa(2, 'Bia', []), problema_cpf: 'repetido' },
+      ],
+      total: 2,
+    });
+    fixture.detectChanges();
+    const motivos = [...tela().querySelectorAll('.pessoas__problema-cpf')];
+    expect(motivos.map((m) => m.textContent)).toEqual(['CPF inválido', 'CPF repetido']);
+  });
 });

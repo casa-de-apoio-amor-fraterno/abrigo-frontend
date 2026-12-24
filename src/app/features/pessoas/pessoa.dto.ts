@@ -16,6 +16,8 @@ export interface PessoaResumoDto {
   data_nascimento: string | null;
   tem_foto: boolean;
   emprestimos_abertos: EmprestimoAbertoDto[];
+  /** Só vem preenchido no filtro `conferir_cpf`. */
+  problema_cpf: 'invalido' | 'repetido' | null;
 }
 
 export interface ListaPessoasDto {

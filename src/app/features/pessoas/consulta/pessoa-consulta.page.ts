@@ -22,8 +22,11 @@ const ITENS_POR_PAGINA = 20;
 const OPCOES_FILTRO: OpcaoFiltroPill[] = [
   { valor: '', rotulo: 'Todas' },
   { valor: 'emprestimo', rotulo: 'Com empréstimo em aberto' },
-  { valor: 'sem-contato', rotulo: 'Sem contato' }
+  { valor: 'sem-contato', rotulo: 'Sem contato' },
+  { valor: 'conferir-cpf', rotulo: 'Conferir CPF' }
 ];
+
+const PROBLEMAS_CPF = { invalido: 'CPF inválido', repetido: 'CPF repetido' };
 
 @Component({
   selector: 'app-pessoa-consulta-page',
@@ -44,6 +47,7 @@ const OPCOES_FILTRO: OpcaoFiltroPill[] = [
 })
 export class PessoaConsultaPage {
   protected readonly mascararCpf = mascararCpf;
+  protected readonly problemasCpf = PROBLEMAS_CPF;
 
   private readonly pessoaService = inject(PessoaService);
   private readonly route = inject(ActivatedRoute);
@@ -157,7 +161,8 @@ export class PessoaConsultaPage {
       cadastroInicio: this.cadastroInicio() || undefined,
       cadastroFim: this.cadastroFim() || undefined,
       comEmprestimoAberto: this.filtro() === 'emprestimo',
-      semContato: this.filtro() === 'sem-contato'
+      semContato: this.filtro() === 'sem-contato',
+      conferirCpf: this.filtro() === 'conferir-cpf'
     };
   }
 

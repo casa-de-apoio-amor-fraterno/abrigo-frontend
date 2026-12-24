@@ -59,6 +59,13 @@
     <button mat-flat-button type="submit" class="consulta__busca-btn">Buscar</button>
   </form>
 
+  @if (filtro() === 'conferir-cpf') {
+    <p class="pessoas__explicacao">
+      Corrija o CPF inválido. Nas fichas com CPF repetido, que aparecem uma embaixo da outra, deixe o
+      CPF só na ficha certa.
+    </p>
+  }
+
   <table class="consulta__tabela">
     <thead>
       <tr>
@@ -84,6 +91,9 @@
         <tr class="pessoas__linha">
           <td class="consulta__coluna-principal">{{ pessoa.nome }}
             <span class="consulta__detalhe-celular">{{ pessoa.telefone_principal || 'Sem telefone' }}</span>
+            @if (pessoa.problema_cpf; as problema) {
+              <span class="consulta__badge pessoas__problema-cpf">{{ problemasCpf[problema] }}</span>
+            }
           </td>
           <td>{{ pessoa.cpf ? mascararCpf(pessoa.cpf) : '—' }}</td>
           <td>{{ pessoa.telefone_principal || '—' }}</td>

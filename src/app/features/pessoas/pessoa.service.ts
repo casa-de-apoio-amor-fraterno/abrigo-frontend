@@ -17,6 +17,8 @@ export interface ConsultaPessoasQuery {
   cadastroFim?: string;
   comEmprestimoAberto?: boolean;
   semContato?: boolean;
+  /** Só fichas com CPF inválido ou repetido. */
+  conferirCpf?: boolean;
   skip?: number;
   take?: number;
 }
@@ -45,6 +47,9 @@ export class PessoaService {
     }
     if (query.semContato) {
       params['sem_contato'] = 'true';
+    }
+    if (query.conferirCpf) {
+      params['conferir_cpf'] = 'true';
     }
 
     return this.http.get<ListaPessoasDto>(this.resource, { params }).pipe(map(paraListaModel));

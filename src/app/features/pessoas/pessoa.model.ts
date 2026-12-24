@@ -14,6 +14,8 @@ export interface PessoaResumo {
   data_nascimento: string | null;
   tem_foto: boolean;
   emprestimos_abertos: EmprestimoAberto[];
+  /** Só vem preenchido no filtro "Conferir CPF". */
+  problema_cpf: 'invalido' | 'repetido' | null;
 }
 
 export interface ListaPessoas {
