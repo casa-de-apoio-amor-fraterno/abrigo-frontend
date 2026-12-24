@@ -40,7 +40,13 @@
       [matMenuTriggerFor]="menuUsuario"
       [attr.aria-label]="'Menu de ' + (sessao()?.nome ?? 'usuário')"
     >
-      <mat-icon>account_circle</mat-icon>
+      <mat-icon [class.shell__foto]="sessao()?.foto">
+        @if (sessao()?.foto; as foto) {
+          <img [src]="foto" alt="" />
+        } @else {
+          account_circle
+        }
+      </mat-icon>
       <span class="shell__quem">
         <span>{{ sessao()?.nome }}</span>
         <small>{{ funcao() }}</small>

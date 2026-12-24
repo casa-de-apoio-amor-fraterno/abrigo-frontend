@@ -26,7 +26,7 @@
   </div>
 }
 
-<mat-dialog-content class="cadastro-dialog__conteudo">
+<mat-dialog-content #conteudo class="cadastro-dialog__conteudo">
   @if (carregando()) {
     <div class="cadastro-dialog__estado">
       <mat-spinner diameter="32" />

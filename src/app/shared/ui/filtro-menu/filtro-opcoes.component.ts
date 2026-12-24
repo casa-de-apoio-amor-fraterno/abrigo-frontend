@@ -27,6 +27,11 @@ export interface OpcaoFiltro {
       flex: none;
       max-width: 100%;
     }
+    @media (max-width: 680px) {
+      :host {
+        flex: 1 1 auto;
+      }
+    }
   `,
 })
 export class FiltroOpcoesComponent {

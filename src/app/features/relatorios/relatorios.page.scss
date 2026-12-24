@@ -24,6 +24,10 @@
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 16px;
+
+    @media (max-width: 680px) {
+      align-items: flex-start;
+    }
   }
 
   &__filtros {
@@ -32,14 +36,9 @@
     gap: 8px;
     min-width: 0;
 
-    // No celular, uma linha só, que rola de lado; "Baixar PDF" fica sempre à vista.
+    // No celular, os filtros quebram de linha e "Baixar PDF" fica ao lado da primeira.
     @media (max-width: 680px) {
-      flex-wrap: nowrap;
-      // Espaço para o contorno do foco não ser cortado.
-      margin: -4px;
-      padding: 4px;
-      overflow-x: auto;
-      scrollbar-width: none;
+      flex: 1;
     }
   }
 

@@ -50,6 +50,11 @@ export function periodosDaLista(futuro: boolean, hoje = new Date()): (Datas & { 
       flex: none;
       max-width: 100%;
     }
+    @media (max-width: 680px) {
+      :host {
+        flex: 1 1 auto;
+      }
+    }
   `,
 })
 export class FiltroDatasComponent {
