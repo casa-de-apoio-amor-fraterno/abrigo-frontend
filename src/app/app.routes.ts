@@ -240,13 +240,13 @@ export const routes: Routes = [
       },
       {
         path: 'relatorios',
-        loadComponent: () =>
-          import('./features/relatorios/relatorios-dashboard.page').then((m) => m.RelatoriosDashboardPage)
+        pathMatch: 'full',
+        redirectTo: 'relatorios/pessoas'
       },
       {
         path: 'relatorios/:tipo',
         loadComponent: () =>
-          import('./features/relatorios/relatorio-detalhe.page').then((m) => m.RelatorioDetalhePage)
+          import('./features/relatorios/relatorios.page').then((m) => m.RelatoriosPage)
       },
       {
         // Protótipo do fluxo de assinatura por toque — ver contrato-demo.page.ts.
