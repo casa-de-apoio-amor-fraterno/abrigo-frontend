@@ -1,0 +1,72 @@
+<div class="relatorios">
+  <h1>Relatórios</h1>
+  <p class="relatorios__descricao">{{ relatorio().descricao }}</p>
+
+  <div class="relatorios__barra">
+    <div class="relatorios__filtros" role="group" aria-label="Filtros">
+      <app-filtro-menu
+        rotulo="Relatório"
+        [valor]="relatorio().titulo"
+        [grupos]="menuRelatorios()"
+      />
+      @if (relatorio().suportaPeriodo) {
+        <app-filtro-menu
+          class="filtro-periodo"
+          rotulo="Período"
+          icone="calendar_today"
+          [valor]="nomePeriodo()"
+          [grupos]="menuPeriodos()"
+        />
+      }
+      @if (relatorio().opcoesSituacao) {
+        <app-filtro-menu
+          rotulo="Situação"
+          [valor]="nomeSituacao()"
+          [limpavel]="!!nomeSituacao()"
+          [grupos]="menuSituacoes()"
+          (limpar)="alterarSituacao('todos')"
+        />
+      }
+    </div>
+    <button
+      type="button"
+      class="relatorios__baixar"
+      aria-label="Baixar PDF"
+      [disabled]="baixando() || carregando() || faltaMaterial()"
+      (click)="baixar()"
+    >
+      <mat-icon>download</mat-icon>
+      <span>{{ baixando() ? 'Gerando…' : 'Baixar PDF' }}</span>
+    </button>
+  </div>
+
+  @if (relatorio().exigeMaterial) {
+    <app-material-autocomplete
+      class="relatorios__item"
+      label="Item"
+      [apenasDisponiveis]="false"
+      (selecionado)="selecionarMaterial($event)"
+    />
+  }
+
+  @if (erroArquivo()) {
+    <p class="relatorios__erro" role="alert">{{ erroArquivo() }}</p>
+  }
+
+  @if (carregando()) {
+    <div class="relatorios__estado"><mat-spinner diameter="24" aria-label="Carregando" /></div>
+  } @else if (erro()) {
+    <p class="relatorios__erro" role="alert">{{ erro() }}</p>
+  } @else if (faltaMaterial()) {
+    <p class="relatorios__estado">Escolha um item para ver quem já o recebeu.</p>
+  } @else {
+    <dl class="relatorios__numeros">
+      @for (item of resumo(); track item.rotulo) {
+        <div>
+          <dd>{{ item.valor }}</dd>
+          <dt>{{ item.rotulo }}</dt>
+        </div>
+      }
+    </dl>
+  }
+</div>

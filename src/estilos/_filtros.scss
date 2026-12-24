@@ -1,0 +1,74 @@
+// Lista que abre nos botões da barra de filtros (app-filtro-menu). Fica fora do
+// componente porque o Material a desenha solta na página.
+.menu-filtro.mat-mdc-menu-panel {
+  --mat-menu-item-label-text-weight: 400;
+
+  min-width: 260px;
+  border-radius: 12px;
+  background: var(--abrigo-surface);
+
+  .mat-mdc-menu-item {
+    min-height: 40px;
+    color: var(--abrigo-ink);
+  }
+
+  [aria-checked='true'] {
+    --mat-menu-item-label-text-weight: 500;
+  }
+}
+
+.menu-filtro__grupo + .menu-filtro__grupo {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--abrigo-border);
+}
+
+.menu-filtro__titulo {
+  padding: 8px 12px 4px;
+  color: var(--abrigo-texto-secundario);
+  font:
+    500 12px / 16px Roboto,
+    sans-serif;
+}
+
+.menu-filtro__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.menu-filtro .menu-filtro__marca.mat-icon {
+  flex: none;
+  margin: 0;
+  color: var(--abrigo-link);
+}
+
+// No celular, a lista ocupa a largura toda e sobe da parte de baixo da tela.
+@media (max-width: 680px) {
+  .menu-filtro-fundo {
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  .cdk-overlay-pane:has(> .menu-filtro) {
+    // O Material calcula a posição no próprio elemento.
+    position: fixed !important;
+    inset: auto 0 0 !important;
+    width: 100%;
+    max-width: none !important;
+    max-height: none !important;
+    transform: none !important;
+  }
+
+  .menu-filtro.mat-mdc-menu-panel {
+    width: 100%;
+    max-width: none;
+    max-height: 75vh;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 16px 16px 0 0;
+
+    .mat-mdc-menu-item {
+      min-height: 48px;
+    }
+  }
+}
