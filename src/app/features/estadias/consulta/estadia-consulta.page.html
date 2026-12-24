@@ -23,65 +23,33 @@
     </a>
   </ng-container>
 
-  <app-filtro-pills
-    filtros
-    [opcoes]="opcoesSituacao"
-    [valor]="situacao()"
-    (mudanca)="filtrarPorSituacao($any($event))"
-  />
-  <app-filtro-pills
-    filtros
-    rotulo="Período"
-    [opcoes]="opcoesPeriodo"
-    [valor]="periodo()"
-    (mudanca)="filtrarPorPeriodo($event)"
-  />
-  <form filtros class="consulta__busca consulta__busca--com-periodo" (ngSubmit)="buscar()">
-    <input
-      type="search"
-      placeholder="Buscar por nome da pessoa..."
-      aria-label="Buscar por nome da pessoa"
-      [value]="termoBusca()"
-      (input)="termoBusca.set($any($event.target).value)"
+  <app-barra-filtros filtros>
+    <app-campo-busca
+      busca
+      ajuda="Nome da pessoa"
+      [valor]="termoBusca()"
+      (buscar)="procurar($event)"
     />
-    <div class="consulta__busca-periodo">
-      <label class="consulta__busca-data">
-        Entrada de
-        <input
-          type="date"
-          [value]="entradaInicio()"
-          (input)="entradaInicio.set($any($event.target).value)"
-        />
-      </label>
-      <label class="consulta__busca-data">
-        até
-        <input
-          type="date"
-          [value]="entradaFim()"
-          (input)="entradaFim.set($any($event.target).value)"
-        />
-      </label>
-    </div>
-    <div class="consulta__busca-periodo">
-      <label class="consulta__busca-data">
-        Saída de
-        <input
-          type="date"
-          [value]="saidaInicio()"
-          (input)="saidaInicio.set($any($event.target).value)"
-        />
-      </label>
-      <label class="consulta__busca-data">
-        até
-        <input
-          type="date"
-          [value]="saidaFim()"
-          (input)="saidaFim.set($any($event.target).value)"
-        />
-      </label>
-    </div>
-    <button mat-flat-button type="submit" class="consulta__busca-btn">Buscar</button>
-  </form>
+    <app-filtro-opcoes
+      padrao="Em acompanhamento"
+      [opcoes]="opcoesSituacao"
+      [valor]="situacao()"
+      (mudanca)="filtrarPorSituacao($any($event))"
+    />
+    <app-filtro-datas
+      rotulo="Entrada"
+      [de]="entradaInicio()"
+      [ate]="entradaFim()"
+      (mudanca)="filtrarEntrada($event)"
+    />
+    <app-filtro-datas
+      rotulo="Saída"
+      [futuro]="true"
+      [de]="saidaInicio()"
+      [ate]="saidaFim()"
+      (mudanca)="filtrarSaida($event)"
+    />
+  </app-barra-filtros>
 
   <table class="consulta__tabela">
     <thead>

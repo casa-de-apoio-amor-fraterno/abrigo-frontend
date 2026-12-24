@@ -23,41 +23,26 @@
     </a>
   </ng-container>
 
-  <app-filtro-pills
-    filtros
-    rotulo="Mostrar"
-    [opcoes]="opcoesFiltro"
-    [valor]="filtro()"
-    (mudanca)="filtrar($event)"
-  />
-  <form filtros class="consulta__busca consulta__busca--com-periodo" (ngSubmit)="buscar()">
-    <input
-      type="search"
-      placeholder="Buscar por nome, CPF ou telefone..."
-      aria-label="Buscar por nome, CPF ou telefone"
-      [value]="termoBusca()"
-      (input)="termoBusca.set($any($event.target).value)"
+  <app-barra-filtros filtros>
+    <app-campo-busca
+      busca
+      ajuda="Nome, CPF ou telefone"
+      [valor]="termoBusca()"
+      (buscar)="procurar($event)"
     />
-    <div class="consulta__busca-periodo">
-      <label class="consulta__busca-data">
-        Cadastro de
-        <input
-          type="date"
-          [value]="cadastroInicio()"
-          (input)="cadastroInicio.set($any($event.target).value)"
-        />
-      </label>
-      <label class="consulta__busca-data">
-        até
-        <input
-          type="date"
-          [value]="cadastroFim()"
-          (input)="cadastroFim.set($any($event.target).value)"
-        />
-      </label>
-    </div>
-    <button mat-flat-button type="submit" class="consulta__busca-btn">Buscar</button>
-  </form>
+    <app-filtro-opcoes
+      rotulo="Mostrar"
+      [opcoes]="opcoesFiltro"
+      [valor]="filtro()"
+      (mudanca)="filtrar($event)"
+    />
+    <app-filtro-datas
+      rotulo="Cadastro"
+      [de]="cadastroInicio()"
+      [ate]="cadastroFim()"
+      (mudanca)="filtrarCadastro($event)"
+    />
+  </app-barra-filtros>
 
   @if (filtro() === 'conferir-cpf') {
     <p class="pessoas__explicacao">

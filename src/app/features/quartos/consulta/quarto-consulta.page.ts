@@ -1,5 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -11,10 +10,14 @@ import { Quarto, SituacaoQuarto } from '../quarto.model';
 import { exportarCsv } from '../../../shared/util/csv';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
 import { QuartoDetalheDialogComponent } from '../detalhe-dialog/quarto-detalhe-dialog.component';
-import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
+import {
+  BarraFiltrosComponent,
+  CampoBuscaComponent
+} from '../../../shared/ui/filtro-menu/barra-filtros.component';
+import { FiltroOpcoesComponent, OpcaoFiltro } from '../../../shared/ui/filtro-menu/filtro-opcoes.component';
 import { escutarRefrescoDaLista } from '../../../shared/ui/cadastro-dialog-host/lista-refresh.service';
 
-const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
+const OPCOES_SITUACAO: OpcaoFiltro[] = [
   { valor: 'ativos', rotulo: 'Ativos' },
   { valor: 'com_vaga', rotulo: 'Com leito livre' },
   { valor: 'lotados', rotulo: 'Lotados' },
@@ -25,16 +28,16 @@ const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
 @Component({
   selector: 'app-quarto-consulta-page',
   imports: [
-    FormsModule,
     RouterLink,
     RouterOutlet,
     MatButtonModule,
     MatIconModule,
     PaginaConsultaComponent,
-    FiltroPillsComponent
+    BarraFiltrosComponent,
+    CampoBuscaComponent,
+    FiltroOpcoesComponent
   ],
-  templateUrl: './quarto-consulta.page.html',
-  styleUrl: './quarto-consulta.page.scss'
+  templateUrl: './quarto-consulta.page.html'
 })
 export class QuartoConsultaPage {
   private readonly quartoService = inject(QuartoService);
@@ -62,6 +65,11 @@ export class QuartoConsultaPage {
         linkEditar: ['/quartos', quarto.id, 'editar']
       }
     });
+  }
+
+  protected procurar(texto: string): void {
+    this.termoBusca.set(texto);
+    this.consultar();
   }
 
   protected filtrarPorSituacao(valor: SituacaoQuarto): void {

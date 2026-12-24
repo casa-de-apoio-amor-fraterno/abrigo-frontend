@@ -20,22 +20,20 @@
     </a>
   </ng-container>
 
-  <app-filtro-pills
-    filtros
-    [opcoes]="opcoesSituacao"
-    [valor]="situacao()"
-    (mudanca)="filtrarPorSituacao($any($event))"
-  />
-  <form filtros class="consulta__busca" (ngSubmit)="consultar()">
-    <input
-      type="search"
-      placeholder="Buscar por número, leito ou descrição..."
-      aria-label="Buscar por número, leito ou descrição"
-      [value]="termoBusca()"
-      (input)="termoBusca.set($any($event.target).value)"
+  <app-barra-filtros filtros>
+    <app-campo-busca
+      busca
+      ajuda="Número, leito ou descrição"
+      [valor]="termoBusca()"
+      (buscar)="procurar($event)"
     />
-    <button mat-flat-button type="submit" class="consulta__busca-btn">Buscar</button>
-  </form>
+    <app-filtro-opcoes
+      padrao="ativos"
+      [opcoes]="opcoesSituacao"
+      [valor]="situacao()"
+      (mudanca)="filtrarPorSituacao($any($event))"
+    />
+  </app-barra-filtros>
 
   <table class="consulta__tabela">
     <thead>

@@ -1,5 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -11,12 +10,16 @@ import { SituacaoVoluntario, VoluntarioResumo } from '../voluntario.model';
 import { exportarCsv } from '../../../shared/util/csv';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
 import { VoluntarioDetalheDialogComponent } from '../detalhe-dialog/voluntario-detalhe-dialog.component';
-import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
+import {
+  BarraFiltrosComponent,
+  CampoBuscaComponent
+} from '../../../shared/ui/filtro-menu/barra-filtros.component';
+import { FiltroOpcoesComponent, OpcaoFiltro } from '../../../shared/ui/filtro-menu/filtro-opcoes.component';
 import { escutarRefrescoDaLista } from '../../../shared/ui/cadastro-dialog-host/lista-refresh.service';
 
 const ITENS_POR_PAGINA = 20;
 
-const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
+const OPCOES_SITUACAO: OpcaoFiltro[] = [
   { valor: 'ativos', rotulo: 'Ativos' },
   { valor: 'inativos', rotulo: 'Inativos' },
   { valor: 'todos', rotulo: 'Todos' }
@@ -25,16 +28,16 @@ const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
 @Component({
   selector: 'app-voluntario-consulta-page',
   imports: [
-    FormsModule,
     RouterLink,
     RouterOutlet,
     MatButtonModule,
     MatIconModule,
     PaginaConsultaComponent,
-    FiltroPillsComponent
+    BarraFiltrosComponent,
+    CampoBuscaComponent,
+    FiltroOpcoesComponent
   ],
-  templateUrl: './voluntario-consulta.page.html',
-  styleUrl: './voluntario-consulta.page.scss'
+  templateUrl: './voluntario-consulta.page.html'
 })
 export class VoluntarioConsultaPage {
   private readonly voluntarioService = inject(VoluntarioService);
@@ -83,6 +86,11 @@ export class VoluntarioConsultaPage {
       },
       error: () => this.exportando.set(false)
     });
+  }
+
+  protected procurar(texto: string): void {
+    this.termoBusca.set(texto);
+    this.buscar();
   }
 
   protected filtrarPorSituacao(valor: SituacaoVoluntario): void {

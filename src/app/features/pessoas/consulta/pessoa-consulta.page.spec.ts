@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { periodosDaLista } from '../../../shared/ui/filtro-menu/filtro-datas.component';
 import { PessoaConsultaPage } from './pessoa-consulta.page';
 
 const pessoa = (id: number, nome: string, emprestimos_abertos: unknown[]) => ({
@@ -27,6 +28,15 @@ describe('PessoaConsultaPage', () => {
   let fixture: ComponentFixture<PessoaConsultaPage>;
   let api: HttpTestingController;
   const tela = () => fixture.nativeElement as HTMLElement;
+
+  function escolher(menu: string, item: string): void {
+    const botoes = [...tela().querySelectorAll<HTMLElement>('app-filtro-menu .abrir')];
+    botoes.find((b) => b.ariaLabel?.startsWith(menu))!.click();
+    fixture.detectChanges();
+    const itens = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+    itens.filter((i) => i.textContent?.includes(item)).at(-1)!.click();
+    fixture.detectChanges();
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -64,27 +74,21 @@ describe('PessoaConsultaPage', () => {
   });
 
   it('envia o período e o filtro escolhidos', () => {
-    const [inicio, fim] = tela().querySelectorAll<HTMLInputElement>('input[type="date"]');
-    inicio.value = '2026-01-01';
-    inicio.dispatchEvent(new Event('input'));
-    fim.value = '2026-01-31';
-    fim.dispatchEvent(new Event('input'));
-    [...tela().querySelectorAll<HTMLButtonElement>('app-filtro-pills button')]
-      .find((b) => b.textContent?.includes('empréstimo'))!
-      .click();
+    const { de, ate } = periodosDaLista(false)[2];
+    escolher('Cadastro', 'Mês passado');
+    api.expectOne((r) => r.url === '/api/pessoas');
+    escolher('Mostrar', 'empréstimo');
 
     const { params } = api.expectOne((r) => r.url === '/api/pessoas').request;
-    expect(params.get('cadastro_inicio')).toBe('2026-01-01');
-    expect(params.get('cadastro_fim')).toBe('2026-01-31');
+    expect(params.get('cadastro_inicio')).toBe(de);
+    expect(params.get('cadastro_fim')).toBe(ate);
     expect(params.get('com_emprestimo_aberto')).toBe('true');
     expect(params.has('sem_contato')).toBe(false);
   });
 
   it('Conferir CPF mostra o motivo em cada ficha', () => {
     expect(tela().querySelector('.pessoas__problema-cpf')).toBeNull();
-    [...tela().querySelectorAll<HTMLButtonElement>('app-filtro-pills button')]
-      .find((b) => b.textContent?.includes('Conferir CPF'))!
-      .click();
+    escolher('Mostrar', 'Conferir CPF');
 
     const consulta = api.expectOne((r) => r.url === '/api/pessoas');
     expect(consulta.request.params.get('conferir_cpf')).toBe('true');

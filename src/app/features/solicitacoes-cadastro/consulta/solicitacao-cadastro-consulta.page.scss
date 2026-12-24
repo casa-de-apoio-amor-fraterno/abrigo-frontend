@@ -27,12 +27,6 @@
   }
 }
 
-// Ocupa a linha toda: sem isso, o botão "Buscar" cai sozinho na linha de baixo.
-.consulta__busca {
-  flex: 1 1 100%;
-}
-
-// No celular cada data ocupa metade da linha, com o rótulo acima (igual a estadias).
 @media (max-width: 680px) {
   // A foto ajuda a reconhecer a pessoa, e os dois botões não cabem ao lado do nome.
   .consulta__tabela tr {
@@ -57,23 +51,6 @@
     button {
       flex: 1;
       margin: 0;
-    }
-  }
-
-  .consulta__busca-periodo {
-    flex: 1 1 100%;
-  }
-
-  .consulta__busca-data {
-    flex: 1 1 0;
-    min-width: 0;
-    flex-direction: column;
-    align-items: stretch;
-
-    input {
-      width: 100%;
-      min-width: 0;
-      box-sizing: border-box;
     }
   }
 }

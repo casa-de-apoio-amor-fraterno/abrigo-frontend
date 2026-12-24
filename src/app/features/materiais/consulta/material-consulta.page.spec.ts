@@ -36,8 +36,11 @@ describe('consulta de materiais', () => {
     expect(texto).toContain('1 pessoa ajudada');
     expect(texto).toContain('7 pessoas ajudadas');
 
-    const pills = [...tela.nativeElement.querySelectorAll('[role="radio"]')] as HTMLElement[];
-    pills.find((p) => p.textContent?.trim() === 'Alocado')!.click();
+    tela.nativeElement.querySelector('app-filtro-menu .abrir').click();
+    tela.detectChanges();
+    [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
+      .find((i) => i.textContent?.includes('Alocado'))!
+      .click();
     const { params } = api.expectOne((r) => r.url === '/api/materiais').request;
     expect(params.get('situacao')).toBe('Alocado');
     expect(params.get('ordem')).toBe('descricao');

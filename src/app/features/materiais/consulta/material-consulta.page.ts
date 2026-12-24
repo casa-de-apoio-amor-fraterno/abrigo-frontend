@@ -1,12 +1,8 @@
-import { Component, WritableSignal, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, WritableSignal, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Subscription } from 'rxjs';
 
 import { ConsultaMateriaisQuery, MaterialService, OrdemMateriais } from '../material.service';
@@ -17,12 +13,16 @@ import { exportarCsv } from '../../../shared/util/csv';
 import { PaginaConsultaComponent } from '../../../shared/ui/pagina-consulta/pagina-consulta.component';
 import { MaterialDetalheDialogComponent } from '../detalhe-dialog/material-detalhe-dialog.component';
 import { FotoMaterialDirective } from '../../../shared/ui/foto-material/foto-material.directive';
-import { FiltroPillsComponent, OpcaoFiltroPill } from '../../../shared/ui/filtro-pills/filtro-pills.component';
+import {
+  BarraFiltrosComponent,
+  CampoBuscaComponent
+} from '../../../shared/ui/filtro-menu/barra-filtros.component';
+import { FiltroOpcoesComponent, OpcaoFiltro } from '../../../shared/ui/filtro-menu/filtro-opcoes.component';
 import { escutarRefrescoDaLista } from '../../../shared/ui/cadastro-dialog-host/lista-refresh.service';
 
 const ITENS_POR_PAGINA = 20;
 
-const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
+const OPCOES_SITUACAO: OpcaoFiltro[] = [
   { valor: '', rotulo: 'Todas' },
   { valor: 'Disponível', rotulo: 'Disponível' },
   { valor: 'Alocado', rotulo: 'Alocado' },
@@ -30,23 +30,30 @@ const OPCOES_SITUACAO: OpcaoFiltroPill[] = [
   { valor: 'Inutilizado', rotulo: 'Inutilizado' }
 ];
 
+const OPCOES_USO: OpcaoFiltro[] = [
+  { valor: '', rotulo: 'Todos' },
+  { valor: 'sim', rotulo: 'Só disponíveis' }
+];
+
+const OPCOES_ORDEM: OpcaoFiltro[] = [
+  { valor: 'descricao', rotulo: 'Descrição' },
+  { valor: 'mais_usados', rotulo: 'Mais usados' }
+];
+
 @Component({
   selector: 'app-material-consulta-page',
   imports: [
-    FormsModule,
     RouterLink,
     RouterOutlet,
     MatButtonModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatSelectModule,
-    MatSlideToggleModule,
     PaginaConsultaComponent,
-    FiltroPillsComponent,
+    BarraFiltrosComponent,
+    CampoBuscaComponent,
+    FiltroOpcoesComponent,
     FotoMaterialDirective
   ],
-  templateUrl: './material-consulta.page.html',
-  styleUrl: './material-consulta.page.scss'
+  templateUrl: './material-consulta.page.html'
 })
 export class MaterialConsultaPage {
   private readonly materialService = inject(MaterialService);
@@ -57,7 +64,13 @@ export class MaterialConsultaPage {
 
   protected readonly opcoesSituacao = OPCOES_SITUACAO;
   protected readonly situacao = signal<SituacaoMaterial | ''>('');
-  protected readonly locais = signal<MaterialLocal[]>([]);
+  protected readonly opcoesUso = OPCOES_USO;
+  protected readonly opcoesOrdem = OPCOES_ORDEM;
+  private readonly locais = signal<MaterialLocal[]>([]);
+  protected readonly opcoesLocal = computed<OpcaoFiltro[]>(() => [
+    { valor: '', rotulo: 'Todos' },
+    ...this.locais().map((l) => ({ valor: `${l.id}`, rotulo: l.nome }))
+  ]);
   protected readonly idLocal = signal<number | ''>('');
   protected readonly apenasDisponiveis = signal(false);
   protected readonly ordem = signal<OrdemMateriais>('descricao');
@@ -136,6 +149,11 @@ export class MaterialConsultaPage {
 
   protected filtrar<T>(filtro: WritableSignal<T>, valor: T): void {
     filtro.set(valor);
+    this.buscar();
+  }
+
+  protected procurar(texto: string): void {
+    this.termoBusca.set(texto);
     this.buscar();
   }
 

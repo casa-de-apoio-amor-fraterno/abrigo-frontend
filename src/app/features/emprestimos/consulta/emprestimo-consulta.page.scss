@@ -1,28 +1,3 @@
-// Com dois períodos, a busca fica na primeira linha e as datas, juntas, na outra.
-// Igual à consulta de estadias.
-.consulta__busca--com-periodo > input[type='search'] {
-  flex-basis: 100%;
-}
-
-@media (max-width: 680px) {
-  .consulta__busca-periodo {
-    flex: 1 1 100%;
-  }
-
-  .consulta__busca-data {
-    flex: 1 1 0;
-    min-width: 0;
-    flex-direction: column;
-    align-items: stretch;
-
-    input {
-      width: 100%;
-      min-width: 0;
-      box-sizing: border-box;
-    }
-  }
-}
-
 .emprestimos {
   &__detalhe {
     font-size: 12px;
