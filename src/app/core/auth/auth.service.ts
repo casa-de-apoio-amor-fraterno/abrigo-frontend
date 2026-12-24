@@ -16,6 +16,7 @@ export type Perfil = 'geral' | 'assistente_social';
 interface SessaoCaafDto {
   token: string;
   nome: string;
+  foto?: string | null;
   setores: { chave: string; perfil: string }[];
 }
 
@@ -29,6 +30,8 @@ export interface Sessao {
   token: string;
   nome: string;
   perfil: Perfil;
+  /** A do perfil no CAAF, pronta para o `src` da imagem. */
+  foto?: string | null;
   /** Id do usuário no Abrigo (não o do CAAF), gravado nos registros. */
   usuario_id: number;
 }
@@ -116,7 +119,15 @@ export class AuthService {
       .get<UsuarioAbrigoDto>(`${environment.apiBaseUrl}/auth/eu`, {
         headers: { Authorization: `Bearer ${dto.token}` },
       })
-      .pipe(map((u) => ({ token: dto.token, nome: u.nome, perfil: u.perfil, usuario_id: u.id })));
+      .pipe(
+        map((u) => ({
+          token: dto.token,
+          nome: u.nome,
+          foto: dto.foto,
+          perfil: u.perfil,
+          usuario_id: u.id,
+        })),
+      );
   }
 
   private obterUrlCaaf(): Observable<string> {

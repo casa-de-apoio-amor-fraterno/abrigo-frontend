@@ -5,7 +5,7 @@ import { Subject, debounceTime } from 'rxjs';
 
 /**
  * Filtros de uma lista em uma linha só: a busca (atributo `busca`) e, ao lado, os botões.
- * No celular, a busca ocupa a primeira linha e os botões rolam de lado.
+ * No celular, a busca ocupa a primeira linha e os botões, as de baixo, todos à vista.
  */
 @Component({
   selector: 'app-barra-filtros',
@@ -37,14 +37,7 @@ import { Subject, debounceTime } from 'rxjs';
         max-width: none;
       }
       .filtros {
-        flex: 0 1 auto;
-        flex-wrap: nowrap;
-        max-width: calc(100% + 8px);
-        /* Espaço para o contorno do foco não ser cortado. */
-        margin: -4px;
-        padding: 4px;
-        overflow-x: auto;
-        scrollbar-width: none;
+        flex: 1 0 100%;
       }
     }
   `,

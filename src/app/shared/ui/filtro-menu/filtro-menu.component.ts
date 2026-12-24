@@ -140,8 +140,19 @@ export interface GrupoFiltro {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    /* No celular fica só o ícone; o nome continua para o leitor de tela. */
     @media (max-width: 680px) {
+      /* Os botões dividem a largura da linha, com a seta na ponta. */
+      :host(:not(.discreto)) {
+        flex: 1 1 auto;
+      }
+      :host(:not(.discreto)) .abrir {
+        flex: 1;
+      }
+      :host(:not(.discreto)) .texto {
+        flex: 1;
+        text-align: left;
+      }
+      /* No discreto fica só o ícone; o nome continua para o leitor de tela. */
       :host(.discreto) .texto {
         display: none;
       }

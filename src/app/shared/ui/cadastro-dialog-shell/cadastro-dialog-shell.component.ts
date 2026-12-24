@@ -1,8 +1,10 @@
-import { Component, ElementRef, afterRenderEffect, computed, inject, input, model } from '@angular/core';
+import { Component, ElementRef, afterRenderEffect, computed, inject, input, model, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+
+import { trocarAba } from '../trocar-aba/trocar-aba';
 
 export interface CadastroDialogAba {
   id: string;
@@ -33,6 +35,8 @@ export class CadastroDialogShellComponent {
   readonly abas = input<CadastroDialogAba[]>([]);
   readonly abaAtiva = model<string>('');
 
+  private readonly conteudo = viewChild.required('conteudo', { read: ElementRef<HTMLElement> });
+
   protected readonly mostrarPills = computed(() => this.abas().length > 1);
 
   constructor() {
@@ -50,6 +54,9 @@ export class CadastroDialogShellComponent {
   }
 
   protected selecionarAba(id: string): void {
-    this.abaAtiva.set(id);
+    if (id === this.abaAtiva()) return;
+    const ids = this.abas().map((a) => a.id);
+    const avancar = ids.indexOf(id) > ids.indexOf(this.abaAtiva());
+    trocarAba(this.conteudo().nativeElement, avancar, () => this.abaAtiva.set(id));
   }
 }
