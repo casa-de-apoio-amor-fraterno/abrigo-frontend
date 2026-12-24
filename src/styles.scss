@@ -51,6 +51,8 @@ html {
   --abrigo-texto-secundario: rgba(0, 0, 0, 0.6);
   --abrigo-texto-terciario: rgba(0, 0, 0, 0.4);
   --abrigo-sombra: rgba(0, 0, 0, 0.06);
+  --abrigo-grafico-1: #0a9185;
+  --abrigo-grafico-2: #d9660a;
 
   // Só para texto e ícone; o claro delas no tema escuro não serve de fundo.
   --abrigo-erro: #c62828;
@@ -80,6 +82,8 @@ html[data-theme='dark'] {
   --abrigo-texto-secundario: rgba(255, 255, 255, 0.65);
   --abrigo-texto-terciario: rgba(255, 255, 255, 0.45);
   --abrigo-sombra: rgba(0, 0, 0, 0.4);
+  --abrigo-grafico-1: #1fa89c;
+  --abrigo-grafico-2: #d9730f;
 
   --abrigo-erro: #ff9a94;
   --abrigo-aviso: #f5b26b;

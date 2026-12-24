@@ -1,0 +1,186 @@
+:host {
+  display: block;
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 24px;
+
+  h2 {
+    margin: 0;
+    color: var(--abrigo-ink);
+    font-size: 16px;
+  }
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--abrigo-texto-secundario);
+  font-size: 12px;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+i {
+  flex: none;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.quadro {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  color: var(--abrigo-texto-secundario);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.eixo-y {
+  position: relative;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.reserva {
+  display: block;
+  height: 0;
+  visibility: hidden;
+}
+
+.marca {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.area {
+  position: relative;
+  height: 220px;
+  border-radius: 4px;
+  // Arrastar de lado lê os valores; para cima e para baixo rola a página.
+  touch-action: pan-y;
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--abrigo-link);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 680px) {
+    height: 180px;
+  }
+}
+
+.grade,
+.guia,
+.ponto,
+.leitura {
+  position: absolute;
+  pointer-events: none;
+}
+
+.grade {
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--abrigo-border-forte);
+  opacity: 0.6;
+}
+
+svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.linha {
+  fill: none;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.guia {
+  top: 0;
+  bottom: 0;
+  border-left: 2px dotted var(--abrigo-texto-secundario);
+  opacity: 0.6;
+  transform: translateX(-1px);
+}
+
+.ponto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--abrigo-surface);
+  transform: translate(-50%, -50%);
+}
+
+.leitura {
+  z-index: 1;
+  top: -16px;
+  padding: 8px 12px;
+  border: 1px solid var(--abrigo-border-forte);
+  border-radius: 8px;
+  background: var(--abrigo-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  white-space: nowrap;
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+
+  strong {
+    color: var(--abrigo-ink);
+    font-size: 14px;
+  }
+}
+
+// Só para o teclado e o leitor de tela; o mouse é tratado pela área inteira.
+input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.eixo-x {
+  position: relative;
+  grid-column: 2;
+  height: 24px;
+
+  span {
+    position: absolute;
+    top: 8px;
+    white-space: nowrap;
+  }
+
+  // Dos cinco, ficam o primeiro, o do meio e o último.
+  @media (max-width: 680px) {
+    span:nth-child(even):nth-last-child(even) {
+      display: none;
+    }
+  }
+}

@@ -68,5 +68,14 @@
         </div>
       }
     </dl>
+    @if (grafico(); as g) {
+      <section class="relatorios__grafico">
+        @if (g.forma === 'periodo') {
+          <app-grafico-area [titulo]="g.titulo" [rotulos]="rotulos()" [series]="series()" />
+        } @else {
+          <app-grafico-barras [titulo]="g.titulo" [partes]="g.pontos" />
+        }
+      </section>
+    }
   }
 </div>

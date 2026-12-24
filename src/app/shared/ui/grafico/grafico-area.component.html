@@ -1,0 +1,93 @@
+<div class="topo">
+  <h2>{{ titulo() }}</h2>
+  @if (series().length > 1) {
+    <ul class="legenda">
+      @for (d of desenhos(); track d.nome) {
+        <li><i [style.background]="d.cor"></i>{{ d.nome }}</li>
+      }
+    </ul>
+  }
+</div>
+<div class="quadro">
+  <div class="eixo-y" aria-hidden="true">
+    <!-- Reserva a largura do maior texto; os visíveis ficam na altura de cada linha. -->
+    @for (m of marcas(); track m.y) {
+      <span class="reserva">{{ m.texto }}</span>
+    }
+    @for (m of marcas(); track m.y) {
+      <span class="marca" [style.top.%]="m.y">{{ m.texto }}</span>
+    }
+  </div>
+  <div
+    class="area"
+    (pointermove)="apontar($event)"
+    (pointerdown)="apontar($event)"
+    (pointerleave)="apontado.set(null)"
+  >
+    @for (m of marcas(); track m.y) {
+      <div class="grade" [style.top.%]="m.y"></div>
+    }
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      @for (d of desenhos(); track d.nome; let i = $index) {
+        <defs>
+          <linearGradient [attr.id]="id + '-' + i" x1="0" x2="0" y1="0" y2="1">
+            <stop
+              offset="0"
+              [style.stop-color]="d.cor"
+              [style.stop-opacity]="series().length > 1 ? 0.16 : 0.38"
+            />
+            <stop offset="0.95" [style.stop-color]="d.cor" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path [attr.d]="d.area" [attr.fill]="'url(#' + id + '-' + i + ')'" />
+        <path class="linha" [attr.d]="d.linha" [style.stroke]="d.cor" />
+      }
+    </svg>
+    @if (leitura(); as l) {
+      <div class="guia" [style.left.%]="l.x"></div>
+      @for (v of l.valores; track v.nome) {
+        <span
+          class="ponto"
+          [style.left.%]="l.x"
+          [style.top.%]="v.y"
+          [style.background]="v.cor"
+        ></span>
+      }
+      <div class="leitura" [style.left.%]="l.x" [style.transform]="'translateX(-' + l.x + '%)'">
+        @for (v of l.valores; track v.nome) {
+          <p>
+            <i [style.background]="v.cor"></i><strong>{{ v.texto }}</strong> {{ v.nome }}
+          </p>
+        }
+        <small>{{ l.rotulo }}</small>
+      </div>
+    } @else {
+      @for (d of desenhos(); track d.nome) {
+        <span
+          class="ponto"
+          [style.left.%]="d.fim.x"
+          [style.top.%]="d.fim.y"
+          [style.background]="d.cor"
+        ></span>
+      }
+    }
+    <input
+      type="range"
+      min="0"
+      [max]="ultimo()"
+      [value]="apontado() ?? ultimo()"
+      [attr.aria-label]="titulo()"
+      [attr.aria-valuetext]="textoLeitura()"
+      (input)="mover($event)"
+      (focus)="apontado.set(apontado() ?? ultimo())"
+      (blur)="apontado.set(null)"
+    />
+  </div>
+  <div class="eixo-x" aria-hidden="true">
+    @for (r of rotulosX(); track r.indice) {
+      <span [style.left.%]="r.x" [style.transform]="'translateX(-' + r.x + '%)'">{{
+        r.texto
+      }}</span>
+    }
+  </div>
+</div>
